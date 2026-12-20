@@ -1,0 +1,541 @@
+"""Experiment 2 evaluation suite: 2A regression, 2B defect injection & negative controls, 2C holdout."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from reviewgraph.io import load_graph
+from reviewgraph.models import Finding
+from reviewgraph.rules.checker import check_graph
+
+MAIN_EVAL_RULES: tuple[str, ...] = ("R2", "R3", "R5", "R6")
+
+
+def _safe_div(num: int, den: int) -> float | None:
+    if den == 0:
+        return None
+    return num / den
+
+
+def _compute_prf(tp: int, fp: int, fn: int) -> dict[str, Any]:
+    p = _safe_div(tp, tp + fp)
+    r = _safe_div(tp, tp + fn)
+    f1 = _safe_div(2 * tp, 2 * tp + fp + fn)
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": p, "recall": r, "f1": f1}
+
+
+def _fmt_ratio(val: float | None) -> str:
+    return "N/A" if val is None else f"{val:.4f}"
+
+
+def evaluate_predictions_against_gold(
+    predictions: list[Finding],
+    gold_rows: list[dict[str, Any]],
+    clean_case_ids: set[str] | None = None,
+    *,
+    rules_filter: tuple[str, ...] | None = MAIN_EVAL_RULES,
+) -> dict[str, Any]:
+    """Exact 1-to-1 matching by (case_id, rule, node_id, detail) per Spec §7."""
+    clean_ids = set(clean_case_ids or set())
+    allowed_rules = set(rules_filter) if rules_filter is not None else None
+
+    # Deduplicate predictions while counting duplicates
+    seen_pred_keys: dict[tuple[str, str, str, str], Finding] = {}
+    duplicate_count = 0
+    for f in predictions:
+        if allowed_rules is not None and f.rule not in allowed_rules:
+            continue
+        fk = f.full_key()
+        if fk in seen_pred_keys:
+            duplicate_count += 1
+        else:
+            seen_pred_keys[fk] = f
+
+    gold_confirmed: set[tuple[str, str, str, str]] = set()
+    gold_unknown: set[tuple[str, str, str, str]] = set()
+    gold_known_applicable: set[tuple[str, str, str, str]] = set()
+
+    for row in gold_rows:
+        rule = str(row["rule"])
+        if allowed_rules is not None and rule not in allowed_rules:
+            continue
+        fk = (str(row["case_id"]), rule, str(row["node_id"]), str(row.get("detail", "")))
+        gstatus = str(row["gold_status"])
+        if gstatus == "confirmed":
+            gold_confirmed.add(fk)
+            gold_known_applicable.add(fk)
+        elif gstatus == "no_gap":
+            gold_known_applicable.add(fk)
+        elif gstatus == "unknown":
+            gold_unknown.add(fk)
+
+    pred_confirmed = {fk for fk, f in seen_pred_keys.items() if f.status == "confirmed"}
+    pred_needs_review = {fk for fk, f in seen_pred_keys.items() if f.status == "needs_review"}
+
+    # Gold unknown overclaims excluded from main FP
+    overclaims = pred_confirmed & gold_unknown
+    eval_pred_confirmed = pred_confirmed - gold_unknown
+
+    tp_keys = eval_pred_confirmed & gold_confirmed
+    fp_keys = eval_pred_confirmed - gold_confirmed
+    fn_keys = gold_confirmed - eval_pred_confirmed
+
+    # Per-rule breakdown
+    rules_list = sorted(
+        allowed_rules
+        if allowed_rules is not None
+        else ({k[1] for k in gold_confirmed} | {k[1] for k in eval_pred_confirmed})
+    )
+    per_rule: dict[str, dict[str, Any]] = {}
+    for r in rules_list:
+        r_tp = sum(1 for k in tp_keys if k[1] == r)
+        r_fp = sum(1 for k in fp_keys if k[1] == r)
+        r_fn = sum(1 for k in fn_keys if k[1] == r)
+        per_rule[r] = _compute_prf(r_tp, r_fp, r_fn)
+
+    micro = _compute_prf(len(tp_keys), len(fp_keys), len(fn_keys))
+
+    # Clean graph false positive rate
+    clean_fp_case_set = {k[0] for k in eval_pred_confirmed if k[0] in clean_ids}
+    clean_fp_rate = _safe_div(len(clean_fp_case_set), len(clean_ids))
+
+    # Needs-review rate among known applicable items
+    known_nr = gold_known_applicable & pred_needs_review
+    known_nr_rate = _safe_div(len(known_nr), len(gold_known_applicable))
+
+    return {
+        "micro": micro,
+        "per_rule": per_rule,
+        "tp_keys": sorted(tp_keys),
+        "fp_keys": sorted(fp_keys),
+        "fn_keys": sorted(fn_keys),
+        "duplicate_count": duplicate_count,
+        "clean_total": len(clean_ids),
+        "clean_fp_cases": len(clean_fp_case_set),
+        "clean_fp_rate": clean_fp_rate,
+        "known_applicable_total": len(gold_known_applicable),
+        "known_applicable_needs_review": len(known_nr),
+        "known_applicable_needs_review_rate": known_nr_rate,
+        "gold_unknown_total": len(gold_unknown),
+        "gold_unknown_overclaim": len(overclaims),
+    }
+
+
+def _compare_methods(direct_eval: dict[str, Any], full_eval: dict[str, Any]) -> dict[str, list[Any]]:
+    direct_errs = set(tuple(x) for x in direct_eval["fp_keys"]) | set(tuple(x) for x in direct_eval["fn_keys"])
+    full_errs = set(tuple(x) for x in full_eval["fp_keys"]) | set(tuple(x) for x in full_eval["fn_keys"])
+    return {
+        "fixed_by_full": sorted(direct_errs - full_errs),
+        "introduced_by_full": sorted(full_errs - direct_errs),
+        "both_wrong": sorted(direct_errs & full_errs),
+    }
+
+
+def _run_2a_regression(reg_dir: Path) -> dict[str, Any]:
+    exp_file = reg_dir / "expected.yaml"
+    if not exp_file.exists():
+        return {"all_passed": True, "regression_count": 0, "cross_scope_count": 0, "failures": [], "details": []}
+
+    spec_data = yaml.safe_load(exp_file.read_text(encoding="utf-8")) or {}
+    cases = spec_data.get("cases", [])
+    failures: list[str] = []
+    details: list[dict[str, Any]] = []
+    reg_count = 0
+    cross_count = 0
+
+    for item in cases:
+        cid = item["case_id"]
+        group = item.get("group", "regression")
+        if group == "cross_scope":
+            cross_count += 1
+        else:
+            reg_count += 1
+
+        graph = load_graph(reg_dir / item["file"], allow_empty_claims=False)
+        chk = check_graph(graph, mode="full_graph")
+
+        got_findings = {
+            (f.rule, f.node_id, f.detail): (f.status, f.severity)
+            for f in chk.findings
+        }
+        got_suppressed = {(f.rule, f.node_id, f.detail) for f in chk.suppressed}
+
+        exp_findings = {
+            (e["rule"], str(e["node_id"]), str(e.get("detail", ""))): (e["status"], e["severity"])
+            for e in item.get("expected_findings", [])
+        }
+        exp_suppressed = {
+            (e["rule"], str(e["node_id"]), str(e.get("detail", "")))
+            for e in item.get("expected_suppressed", [])
+        }
+
+        case_errs: list[str] = []
+        if got_findings != exp_findings:
+            case_errs.append(f"findings mismatch: got={got_findings}, expected={exp_findings}")
+        if exp_suppressed and not exp_suppressed.issubset(got_suppressed):
+            case_errs.append(f"missing suppressed: expected_sub={exp_suppressed}, got={got_suppressed}")
+        if "expected_score_is_na" in item:
+            got_na = chk.final_score is None
+            if got_na != bool(item["expected_score_is_na"]):
+                case_errs.append(f"score_is_na mismatch: got={got_na}, expected={item['expected_score_is_na']}")
+
+        if case_errs:
+            failures.append(f"[{cid}] " + "; ".join(case_errs))
+        details.append(
+            {
+                "case_id": cid,
+                "group": group,
+                "scope": graph.meta.scope,
+                "passed": len(case_errs) == 0,
+                "score": chk.final_score,
+                "finding_count": len(chk.findings),
+                "errors": case_errs,
+            }
+        )
+
+    return {
+        "all_passed": len(failures) == 0,
+        "regression_count": reg_count,
+        "cross_scope_count": cross_count,
+        "failures": failures,
+        "details": details,
+    }
+
+
+def _run_2b_injection(inj_dir: Path) -> dict[str, Any]:
+    gt_file = inj_dir / "ground_truth.yaml"
+    if not gt_file.exists():
+        return {
+            "mother_count": 0,
+            "negative_controls_passed": True,
+            "neg_failures": [],
+            "full_graph": evaluate_predictions_against_gold([], []),
+            "direct_only": evaluate_predictions_against_gold([], []),
+            "by_group": {},
+            "comparison": {"fixed_by_full": [], "introduced_by_full": [], "both_wrong": []},
+            "diamond_analysis": None,
+            "excluded_cycle_claims": 0,
+            "case_records": [],
+        }
+
+    gt_data = yaml.safe_load(gt_file.read_text(encoding="utf-8")) or {}
+    cases = gt_data.get("cases", [])
+
+    full_preds: list[Finding] = []
+    direct_preds: list[Finding] = []
+    all_gold: list[dict[str, Any]] = []
+    clean_ids: set[str] = set()
+
+    group_preds_full: dict[str, list[Finding]] = {}
+    group_preds_direct: dict[str, list[Finding]] = {}
+    group_gold: dict[str, list[dict[str, Any]]] = {}
+    group_clean: dict[str, set[str]] = {}
+
+    mother_ids: set[str] = set()
+    neg_failures: list[str] = []
+    excluded_cycle_total = 0
+    diamond_analysis: dict[str, Any] | None = None
+    case_records: list[dict[str, Any]] = []
+
+    # Cache mother graph findings for negative-control invariance check
+    mother_confirmed_map: dict[str, set[tuple[str, str, str]]] = {}
+
+    for item in cases:
+        cid = item["case_id"]
+        role = item.get("role", "mutation")
+        group = item.get("group", "direct")
+        is_clean = bool(item.get("is_clean", False))
+
+        graph = load_graph(inj_dir / item["file"], allow_empty_claims=False)
+        graph.meta.case_id = cid
+
+        res_full = check_graph(graph, mode="full_graph")
+        res_direct = check_graph(graph, mode="direct_only")
+        excluded_cycle_total += len(res_full.excluded_cycle_claims)
+
+        if role == "mother":
+            mother_ids.add(cid)
+            mother_confirmed_map[cid] = {
+                f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
+            }
+
+        if role == "negative_control":
+            ref_id = item["reference_case_id"]
+            got_keys = {
+                f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
+            }
+            exp_keys = {
+                (r["rule"], str(r["node_id"]), str(r.get("detail", "")))
+                for r in item.get("gold_rows", [])
+                if r["gold_status"] == "confirmed" and r["rule"] in MAIN_EVAL_RULES
+            }
+            if got_keys != exp_keys:
+                neg_failures.append(f"[{cid}] expected={exp_keys}, got={got_keys}")
+            if item.get("is_diamond_control"):
+                mother_graph = load_graph(inj_dir / item["reference_file"], allow_empty_claims=False)
+                mother_chk = check_graph(mother_graph, mode="full_graph")
+                claim_id = item["diamond_claim_id"]
+                diamond_analysis = {
+                    "case_id": cid,
+                    "claim_id": claim_id,
+                    "base_score": mother_chk.propagation.claim_states[claim_id].score,
+                    "diamond_score": res_full.propagation.claim_states[claim_id].score,
+                    "main_alerts_unchanged": got_keys == exp_keys,
+                    "note": "Noisy-OR 沿双路径聚合会抬高重复来源的启发式 score，R2/R3/R5/R6 证据覆盖告警集合保持不变。",
+                }
+
+        full_preds.extend(res_full.findings)
+        direct_preds.extend(res_direct.findings)
+        gold_rows = item.get("gold_rows", [])
+        all_gold.extend(gold_rows)
+        if is_clean:
+            clean_ids.add(cid)
+
+        group_preds_full.setdefault(group, []).extend(res_full.findings)
+        group_preds_direct.setdefault(group, []).extend(res_direct.findings)
+        group_gold.setdefault(group, []).extend(gold_rows)
+        if is_clean:
+            group_clean.setdefault(group, set()).add(cid)
+
+        case_records.append(
+            {
+                "case_id": cid,
+                "role": role,
+                "group": group,
+                "mother_id": item.get("mother_id"),
+                "change_desc": item.get("change_desc", ""),
+                "full_confirmed": sorted(
+                    f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
+                ),
+                "direct_confirmed": sorted(
+                    f.key() for f in res_direct.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
+                ),
+            }
+        )
+
+    full_eval = evaluate_predictions_against_gold(full_preds, all_gold, clean_case_ids=clean_ids)
+    direct_eval = evaluate_predictions_against_gold(direct_preds, all_gold, clean_case_ids=clean_ids)
+
+    by_group: dict[str, dict[str, Any]] = {}
+    for grp in sorted(group_gold.keys()):
+        g_full = evaluate_predictions_against_gold(
+            group_preds_full.get(grp, []),
+            group_gold[grp],
+            clean_case_ids=group_clean.get(grp, set()),
+        )
+        g_direct = evaluate_predictions_against_gold(
+            group_preds_direct.get(grp, []),
+            group_gold[grp],
+            clean_case_ids=group_clean.get(grp, set()),
+        )
+        by_group[grp] = {
+            "full_graph": g_full,
+            "direct_only": g_direct,
+            "comparison": _compare_methods(g_direct, g_full),
+        }
+
+    return {
+        "mother_count": len(mother_ids),
+        "case_count": len(cases),
+        "negative_controls_passed": len(neg_failures) == 0,
+        "neg_failures": neg_failures,
+        "full_graph": full_eval,
+        "direct_only": direct_eval,
+        "by_group": by_group,
+        "comparison": _compare_methods(direct_eval, full_eval),
+        "diamond_analysis": diamond_analysis,
+        "excluded_cycle_claims": excluded_cycle_total,
+        "case_records": case_records,
+    }
+
+
+def _run_2c_holdout(hold_dir: Path) -> dict[str, Any]:
+    manifest_file = hold_dir / "manifest.yaml"
+    if not manifest_file.exists():
+        return {
+            "executed": False,
+            "reason": "未找到 examples/cases/holdout/manifest.yaml 真实论文留出清单。",
+            "paper_count": 0,
+        }
+
+    manifest = yaml.safe_load(manifest_file.read_text(encoding="utf-8")) or {}
+    papers = manifest.get("papers", [])
+    if not papers or manifest.get("status") == "not_executed":
+        return {
+            "executed": False,
+            "reason": manifest.get("reason", "尚未导入冻结的真实论文留出配对图与独立人工标注。"),
+            "paper_count": 0,
+        }
+
+    full_preds: list[Finding] = []
+    direct_preds: list[Finding] = []
+    all_gold: list[dict[str, Any]] = []
+    clean_ids: set[str] = set()
+    paper_diffs: list[dict[str, Any]] = []
+
+    for p in papers:
+        rev_file = p.get("reviewed_file")
+        if not rev_file:
+            continue
+        graph = load_graph(hold_dir / rev_file, allow_empty_claims=False)
+        res_full = check_graph(graph, mode="full_graph")
+        res_direct = check_graph(graph, mode="direct_only")
+        full_preds.extend(res_full.findings)
+        direct_preds.extend(res_direct.findings)
+        gold_rows = p.get("gold_rows", [])
+        all_gold.extend(gold_rows)
+        if p.get("is_clean"):
+            clean_ids.add(graph.meta.case_id)
+
+        p_full_ev = evaluate_predictions_against_gold(res_full.findings, gold_rows, clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set())
+        p_dir_ev = evaluate_predictions_against_gold(res_direct.findings, gold_rows, clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set())
+        paper_diffs.append(
+            {
+                "paper_id": p["paper_id"],
+                "case_id": graph.meta.case_id,
+                "comparison": _compare_methods(p_dir_ev, p_full_ev),
+            }
+        )
+
+    full_eval = evaluate_predictions_against_gold(full_preds, all_gold, clean_case_ids=clean_ids)
+    direct_eval = evaluate_predictions_against_gold(direct_preds, all_gold, clean_case_ids=clean_ids)
+    is_exploratory = len(papers) < 3
+
+    return {
+        "executed": True,
+        "paper_count": len(papers),
+        "is_exploratory": is_exploratory,
+        "full_graph": full_eval,
+        "direct_only": direct_eval,
+        "comparison": _compare_methods(direct_eval, full_eval),
+        "paper_diffs": paper_diffs,
+    }
+
+
+def _render_cases_markdown(exp2a: dict[str, Any], exp2b: dict[str, Any], exp2c: dict[str, Any]) -> str:
+    lines: list[str] = [
+        "# 实验 2：证据缺口检核与对照评测报告",
+        "",
+        "## 2A 规则回归与跨范围测试",
+        "",
+        f"- 合成回归与对照改动数：`{exp2a['regression_count']}`，跨范围回归数：`{exp2a['cross_scope_count']}`",
+        f"- 总体状态：**{'全部通过 (PASS)' if exp2a['all_passed'] else '存在失败 (FAIL)'}**",
+    ]
+    if exp2a["failures"]:
+        lines.append("\n失败明细：")
+        for err in exp2a["failures"]:
+            lines.append(f"- {err}")
+
+    lines.extend(
+        [
+            "",
+            "## 2B 受控缺陷注入与负对照（`direct_only` vs `full_graph`，评测 R2/R3/R5/R6）",
+            "",
+            f"- 母图数量：`{exp2b['mother_count']}`，总变体/案例数：`{exp2b.get('case_count', 0)}`",
+            f"- 负对照不变性检查：**{'全部通过 (PASS)' if exp2b['negative_controls_passed'] else '存在偏差'}**",
+            f"- 统一排除环内主张数：`{exp2b['excluded_cycle_claims']}`",
+            "",
+            "| 方法 | TP | FP | FN | Precision | Recall | F1 | 干净图误报率 | 已知适用项待核实率 | 人工未知项越界 |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+    )
+
+    for label, ev in [("direct_only (直接检查基线)", exp2b["direct_only"]), ("full_graph (完整图方法)", exp2b["full_graph"])]:
+        m = ev["micro"]
+        lines.append(
+            f"| {label} | {m['tp']} | {m['fp']} | {m['fn']} | "
+            f"{_fmt_ratio(m['precision'])} | {_fmt_ratio(m['recall'])} | {_fmt_ratio(m['f1'])} | "
+            f"{ev['clean_fp_cases']}/{ev['clean_total']} ({_fmt_ratio(ev['clean_fp_rate'])}) | "
+            f"{ev['known_applicable_needs_review']}/{ev['known_applicable_total']} ({_fmt_ratio(ev['known_applicable_needs_review_rate'])}) | "
+            f"{ev['gold_unknown_overclaim']}/{ev['gold_unknown_total']} |"
+        )
+
+    if exp2b["by_group"]:
+        lines.extend(
+            [
+                "",
+                "### 2B 分组对照（直接证据组 vs 多跳证据组）",
+                "",
+                "| 分组 | 方法 | TP | FP | FN | P | R | F1 |",
+                "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+            ]
+        )
+        for grp, data in exp2b["by_group"].items():
+            for mname in ("direct_only", "full_graph"):
+                m = data[mname]["micro"]
+                lines.append(
+                    f"| `{grp}` | `{mname}` | {m['tp']} | {m['fp']} | {m['fn']} | "
+                    f"{_fmt_ratio(m['precision'])} | {_fmt_ratio(m['recall'])} | {_fmt_ratio(m['f1'])} |"
+                )
+
+    comp = exp2b["comparison"]
+    lines.extend(
+        [
+            "",
+            "### 2B 完整图相对直接基线的逐项差异",
+            f"- 完整图纠正的错误（`fixed_by_full`）：`{len(comp['fixed_by_full'])}` 项 — `{comp['fixed_by_full']}`",
+            f"- 完整图引入的错误（`introduced_by_full`）：`{len(comp['introduced_by_full'])}` 项 — `{comp['introduced_by_full']}`",
+            f"- 两者都错（`both_wrong`）：`{len(comp['both_wrong'])}` 项 — `{comp['both_wrong']}`",
+        ]
+    )
+
+    if exp2b["diamond_analysis"] is not None:
+        da = exp2b["diamond_analysis"]
+        lines.extend(
+            [
+                "",
+                "### 2B 菱形重复证据路径单列分析",
+                f"- 案例 `{da['case_id']}` 主张 `{da['claim_id']}`："
+                f"原单路径 score=`{da['base_score']:.4f}` → 双路径菱形 score=`{da['diamond_score']:.4f}`，"
+                f"主规则告警不变=`{da['main_alerts_unchanged']}`。{da['note']}",
+            ]
+        )
+
+    lines.extend(["", "## 2C 真实论文留出评测", ""])
+    if not exp2c["executed"]:
+        lines.append(f"- 状态：**2C 未执行**（原因：{exp2c['reason']}）。绝不用合成案例替代真实留出评测。")
+    else:
+        tag = "（样本 < 3 篇，标为探索性试跑）" if exp2c["is_exploratory"] else "（满足 >= 3 篇独立留出验收条件）"
+        lines.append(f"- 状态：已执行，独立论文数 `{exp2c['paper_count']}` {tag}")
+        for label, ev in [("direct_only", exp2c["direct_only"]), ("full_graph", exp2c["full_graph"])]:
+            m = ev["micro"]
+            lines.append(
+                f"  - `{label}`: TP={m['tp']}, FP={m['fp']}, FN={m['fn']}, "
+                f"P={_fmt_ratio(m['precision'])}, R={_fmt_ratio(m['recall'])}, F1={_fmt_ratio(m['f1'])}"
+            )
+
+    return "\n".join(lines) + "\n"
+
+
+def run_cases_benchmark(cases_root: Path, out_md: Path | None = None) -> dict[str, Any]:
+    """Run Experiment 2 (2A/2B/2C) from frozen inputs and export grouped report + sibling details."""
+    exp2a = _run_2a_regression(cases_root / "regression")
+    exp2b = _run_2b_injection(cases_root / "injection")
+    exp2c = _run_2c_holdout(cases_root / "holdout")
+    md = _render_cases_markdown(exp2a, exp2b, exp2c)
+
+    result = {
+        "exp2a": exp2a,
+        "exp2b": exp2b,
+        "exp2c": exp2c,
+        "markdown": md,
+    }
+
+    if out_md is not None:
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        out_md.write_text(md, encoding="utf-8")
+        details_path = out_md.with_name(out_md.stem + "_details.json")
+        details_path.write_text(
+            json.dumps(
+                {"exp2a": exp2a, "exp2b": exp2b, "exp2c": exp2c},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    return result

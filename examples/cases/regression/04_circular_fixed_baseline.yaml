@@ -1,0 +1,18 @@
+title: "2A-04 Control: Upgrade C2 Baseline to Standard"
+case_id: reg_04_circ_fixed_bl
+scope: reviewed
+source_id: syn-2a-04-ctrl
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: A1, type: Assumption, text: "前置假设", verified: true}
+  - {id: C1, type: Claim, text: "环内主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: standard}
+  - {id: C2, type: Claim, text: "独立环外主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: standard}
+  - {id: E2, type: Experiment, text: "C2 合格基线实验", status: completed, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+  - {id: B_std, type: Baseline, text: "标准基线", strength: standard}
+edges:
+  - {source: C1, target: A1, type: DEPENDS_ON}
+  - {source: C1, target: A1, type: SUPPORTS, weight: 1.0}
+  - {source: E2, target: C2, type: SUPPORTS, weight: 1.0}
+  - {source: E2, target: MT1, type: MEASURED_BY}
+  - {source: E2, target: B_std, type: COMPARES_WITH}

@@ -1,0 +1,18 @@
+title: "Cross-02 Same Experiment Adds Latency Keeping Baseline"
+case_id: cross_02_same_exp_add_lat
+scope: reviewed
+source_id: syn-cross-02
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: A1, type: Assumption, text: "局部块稀疏性", verified: false}
+  - {id: M1, type: Method, text: "动态路由门控", is_core_module: true}
+  - {id: C1, type: Claim, text: "延迟降40%且精度无损", claim_types: [efficiency, accuracy], required_metrics: [latency, accuracy], context_id: longbench_test_v1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "LongBench 精度+延迟", status: completed, context_id: longbench_test_v1, cost: 2.0}
+  - {id: MT1, type: Metric, text: "EM/F1 & Latency", metric_types: [accuracy, latency]}
+  - {id: B1, type: Baseline, text: "FlashAttention-2", strength: sota}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: M1, target: A1, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}

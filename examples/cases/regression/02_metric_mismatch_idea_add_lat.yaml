@@ -1,0 +1,11 @@
+title: "2A-02 Control: Add Latency to Plan"
+case_id: reg_02_idea_lat
+scope: idea
+source_id: syn-2a-02-lat
+nodes:
+  - {id: C1, type: Claim, text: "延迟下降且精度保持", claim_types: [efficiency, accuracy], required_metrics: [latency, accuracy], context_id: ctx1, baseline_required: none}
+  - {id: E1, type: Experiment, text: "计划精度与延迟实验", status: planned, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy & Latency", metric_types: [accuracy, latency]}
+edges:
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: MT1, type: MEASURED_BY}

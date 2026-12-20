@@ -1,0 +1,15 @@
+title: "2A-06 Control: Reversed Duplicate Contradiction"
+case_id: reg_06_contradict_dup
+scope: reviewed
+source_id: syn-2a-06-dup
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: C1, type: Claim, text: "主张 1", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C2, type: Claim, text: "主张 2", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: E1, type: Experiment, text: "E1", status: completed, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+edges:
+  - {source: E1, target: C1, type: SUPPORTS, weight: 1.0}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: C1, target: C2, type: CONTRADICTS}
+  - {source: C2, target: C1, type: CONTRADICTS}

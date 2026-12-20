@@ -1,0 +1,18 @@
+title: "2A-05 Control: Four-Hop Decay Chain Without Assumption"
+case_id: reg_05_four_hop
+scope: reviewed
+source_id: syn-2a-05-4hop
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: E1, type: Experiment, text: "源实验", status: completed, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+  - {id: C1, type: Claim, text: "1跳主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C2, type: Claim, text: "2跳主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C3, type: Claim, text: "3跳主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C4, type: Claim, text: "4跳衰减主张", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+edges:
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 1.0}
+  - {source: C1, target: C2, type: SUPPORTS, weight: 1.0}
+  - {source: C2, target: C3, type: SUPPORTS, weight: 1.0}
+  - {source: C3, target: C4, type: SUPPORTS, weight: 1.0}

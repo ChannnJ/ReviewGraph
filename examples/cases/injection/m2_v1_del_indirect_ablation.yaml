@@ -1,0 +1,22 @@
+title: "2B Mutation M2-V1: Delete Multi-Hop M2 Ablation"
+case_id: m2_v1_del_indirect_ablation
+scope: reviewed
+source_id: syn-2b-m2-v1
+reviewed_range: "删除间接依赖模块 M2 的消融实验 E_ab2->M2"
+nodes:
+  - {id: M1, type: Method, text: "核心模块 M1", is_core_module: true}
+  - {id: M2, type: Method, text: "底层模块 M2", is_core_module: true}
+  - {id: C_sub, type: Claim, text: "子主张：KV 缓存压缩无损", claim_types: [accuracy], required_metrics: [accuracy], context_id: ctx_m2, baseline_required: standard}
+  - {id: C_main, type: Claim, text: "主主张：整体长上下文精度保持", claim_types: [accuracy], required_metrics: [accuracy], context_id: ctx_m2, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "子主张完整实证", status: completed, context_id: ctx_m2, cost: 2.0}
+  - {id: E_ab1, type: Experiment, text: "M1 消融", status: completed, context_id: ctx_m2}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+  - {id: B1, type: Baseline, text: "Standard Baseline", strength: standard}
+edges:
+  - {source: C_main, target: M1, type: DEPENDS_ON}
+  - {source: M1, target: M2, type: DEPENDS_ON}
+  - {source: E1, target: C_sub, type: SUPPORTS, weight: 0.95}
+  - {source: C_sub, target: C_main, type: SUPPORTS, weight: 0.95}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E_ab1, target: M1, type: ABLATES}

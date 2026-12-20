@@ -1,0 +1,25 @@
+title: "Cross-07 Recheck After Adding Completed Acc & Latency Without Baselines"
+case_id: cross_07_recheck_no_bl
+scope: reviewed
+source_id: syn-cross-07
+reviewed_range: "补测后复检全记录"
+nodes:
+  - {id: A1, type: Assumption, text: "局部块稀疏性", verified: false}
+  - {id: M1, type: Method, text: "动态路由门控", is_core_module: true}
+  - {id: C1, type: Claim, text: "延迟降40%且精度无损", claim_types: [efficiency, accuracy], required_metrics: [latency, accuracy], context_id: longbench_test_v1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "原计划实验", status: planned, context_id: longbench_test_v1, cost: 2.0}
+  - {id: E_acc, type: Experiment, text: "补跑精度实验（无对照）", status: completed, context_id: longbench_test_v1, cost: 1.5}
+  - {id: E_lat, type: Experiment, text: "补跑延迟实验（无对照）", status: completed, context_id: longbench_test_v1, cost: 1.5}
+  - {id: MT1, type: Metric, text: "EM/F1", metric_types: [accuracy]}
+  - {id: MT2, type: Metric, text: "Latency ms", metric_types: [latency]}
+  - {id: B1, type: Baseline, text: "FlashAttention-2", strength: sota}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: M1, target: A1, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E_acc, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E_acc, target: MT1, type: MEASURED_BY}
+  - {source: E_lat, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E_lat, target: MT2, type: MEASURED_BY}

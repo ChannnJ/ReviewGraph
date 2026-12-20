@@ -1,0 +1,21 @@
+title: "2B Negative Control 3: Incompatible-Context Strong Baseline Cannot Mask M1-V3 R6"
+case_id: neg_03_m1v3_incompat_bl
+scope: reviewed
+source_id: syn-2b-neg3
+reviewed_range: "在缺基线变体 M1-V3 上添加异条件强基线实验，预期两项 R6 不变"
+nodes:
+  - {id: M1, type: Method, text: "核心模块 M1", is_core_module: true}
+  - {id: C1, type: Claim, text: "直接实验同时覆盖精度与延迟", claim_types: [accuracy, efficiency], required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "同条件主实验（无基线）", status: completed, context_id: ctx_m1, cost: 2.0}
+  - {id: E_other, type: Experiment, text: "异条件强基线实验", status: completed, context_id: ctx_other, cost: 2.0}
+  - {id: E_ab, type: Experiment, text: "M1 消融实验", status: completed, context_id: ctx_m1, cost: 1.5}
+  - {id: MT1, type: Metric, text: "Acc & Latency", metric_types: [accuracy, latency]}
+  - {id: B1, type: Baseline, text: "Strong Baseline", strength: sota}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E_other, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E_other, target: MT1, type: MEASURED_BY}
+  - {source: E_other, target: B1, type: COMPARES_WITH}
+  - {source: E_ab, target: M1, type: ABLATES}

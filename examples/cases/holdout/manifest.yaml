@@ -1,0 +1,6 @@
+# Experiment 2C: Holdout Real CS Papers Registry (Spec §7.2C)
+# Status remains `not_executed` until 3-5 independent CS papers are registered,
+# annotated from full text & appendices BEFORE running, and frozen here.
+status: not_executed
+reason: "尚未完成独立留出真实 CS 论文的全文核查与冻结人工标注；按实验设计规范先诚实报告未执行，绝不以合成案例替代。"
+papers: []

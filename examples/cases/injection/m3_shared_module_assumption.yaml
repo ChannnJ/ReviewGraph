@@ -1,0 +1,31 @@
+title: "2B Mother 3: Clean Shared Module & Verified Assumption Graph"
+case_id: m3_shared
+scope: reviewed
+source_id: syn-2b-m3
+reviewed_range: "M3 共享模块与假设母图全核查"
+nodes:
+  - {id: A1, type: Assumption, text: "共享已验证假设", verified: true}
+  - {id: M1, type: Method, text: "共享核心模块 M1", is_core_module: true}
+  - {id: M2, type: Method, text: "共享核心模块 M2", is_core_module: true}
+  - {id: C1, type: Claim, text: "主张 1：精度提升", claim_types: [accuracy], required_metrics: [accuracy], context_id: ctx_m3, baseline_required: standard}
+  - {id: C2, type: Claim, text: "主张 2：显存降低", claim_types: [efficiency], required_metrics: [memory], context_id: ctx_m3, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "精度对比实验", status: completed, context_id: ctx_m3}
+  - {id: E2, type: Experiment, text: "显存对比实验", status: completed, context_id: ctx_m3}
+  - {id: E_ab1, type: Experiment, text: "M1 消融", status: completed, context_id: ctx_m3}
+  - {id: E_ab2, type: Experiment, text: "M2 消融", status: completed, context_id: ctx_m3}
+  - {id: MT_acc, type: Metric, text: "Acc", metric_types: [accuracy]}
+  - {id: MT_mem, type: Metric, text: "Peak Mem", metric_types: [memory]}
+  - {id: B1, type: Baseline, text: "SOTA Baseline", strength: sota}
+edges:
+  - {source: M1, target: A1, type: DEPENDS_ON}
+  - {source: M2, target: A1, type: DEPENDS_ON}
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: C2, target: M2, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.95}
+  - {source: E2, target: C2, type: SUPPORTS, weight: 0.95}
+  - {source: E1, target: MT_acc, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E2, target: MT_mem, type: MEASURED_BY}
+  - {source: E2, target: B1, type: COMPARES_WITH}
+  - {source: E_ab1, target: M1, type: ABLATES}
+  - {source: E_ab2, target: M2, type: ABLATES}
