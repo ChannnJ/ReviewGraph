@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python caches & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local superpowers scratch
+.superpowers/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
