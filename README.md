@@ -94,6 +94,12 @@ Scope: reviewed | Mode: full_graph | 辅助评分: 12.2 / 100 (BaseHealth=38.2, 
 
 导出的 Markdown 报告会自动包含按严重度着色（红/黄/橙/蓝虚线/绿）的 Mermaid 论证图源码。
 
+![ReviewGraph CLI 真实运行与测试截图](docs/figures/fig1_cli_check_and_tests.png)
+
+![ReviewGraph 论证图诊断可视化](docs/figures/fig2_argument_graph_mermaid.png)
+
+![实验 3 线性扩展性与分支定界求解器对比](docs/figures/fig3_experiment3_benchmarks.png)
+
 ---
 
 ## 5. 测试与实验结果
