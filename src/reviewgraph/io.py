@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -66,8 +67,13 @@ def _parse_candidate_repairs(raw_list: Any) -> list[CandidateRepairSpec]:
         fixes_raw = item.get("fixes")
         if not isinstance(rid, str) or not rid.strip():
             raise GraphValidationError(f"candidate_repairs[{idx}] requires a non-empty string 'id'.")
-        if not isinstance(cost, (int, float)) or isinstance(cost, bool) or cost <= 0:
-            raise GraphValidationError(f"candidate_repairs['{rid}'] 'cost' must be a positive number.")
+        if (
+            not isinstance(cost, (int, float))
+            or isinstance(cost, bool)
+            or not math.isfinite(cost)
+            or cost <= 0
+        ):
+            raise GraphValidationError(f"candidate_repairs['{rid}'] 'cost' must be a finite positive number.")
         if not isinstance(fixes_raw, list) or not fixes_raw:
             raise GraphValidationError(f"candidate_repairs['{rid}'] requires a non-empty 'fixes' list.")
         fixes: list[tuple[str, str, str]] = []
@@ -192,10 +198,11 @@ def load_graph_from_dict(
         if (
             not isinstance(importance, (int, float))
             or isinstance(importance, bool)
+            or not math.isfinite(importance)
             or importance <= 0
         ):
             raise GraphValidationError(
-                f"Node '{node_id}' field 'importance' must be a positive number, got {importance}."
+                f"Node '{node_id}' field 'importance' must be a finite positive number, got {importance}."
             )
 
         status = nd.get("status", "unknown")
@@ -205,9 +212,14 @@ def load_graph_from_dict(
             )
 
         cost = nd.get("cost", 1.0)
-        if not isinstance(cost, (int, float)) or isinstance(cost, bool) or cost < 0:
+        if (
+            not isinstance(cost, (int, float))
+            or isinstance(cost, bool)
+            or not math.isfinite(cost)
+            or cost < 0
+        ):
             raise GraphValidationError(
-                f"Node '{node_id}' field 'cost' must be a non-negative number, got {cost}."
+                f"Node '{node_id}' field 'cost' must be a finite non-negative number, got {cost}."
             )
 
         is_proof = nd.get("is_proof", False)
@@ -260,12 +272,31 @@ def load_graph_from_dict(
         if not isinstance(etype, str) or etype not in VALID_EDGE_TYPES:
             raise GraphValidationError(f"Unknown edge type '{etype}' at edges[{idx}].")
         weight = ed.get("weight", 1.0)
-        if not isinstance(weight, (int, float)) or isinstance(weight, bool):
-            raise GraphValidationError(f"edges[{idx}] field 'weight' must be numeric.")
+        if (
+            not isinstance(weight, (int, float))
+            or isinstance(weight, bool)
+            or not math.isfinite(weight)
+        ):
+            raise GraphValidationError(f"edges[{idx}] field 'weight' must be a finite number.")
         if etype == "SUPPORTS" and not (0.0 < float(weight) <= 1.0):
             raise GraphValidationError(
                 f"edges[{idx}] SUPPORTS weight must be in (0, 1], got {weight}."
             )
+        if src in graph.nodes and dst in graph.nodes:
+            src_type = graph.nodes[src].type
+            dst_type = graph.nodes[dst].type
+            if etype == "MEASURED_BY" and (src_type != "Experiment" or dst_type != "Metric"):
+                raise GraphValidationError(
+                    f"edges[{idx}] MEASURED_BY must connect Experiment -> Metric, got {src_type} -> {dst_type}."
+                )
+            if etype == "ABLATES" and (src_type != "Experiment" or dst_type != "Method"):
+                raise GraphValidationError(
+                    f"edges[{idx}] ABLATES must connect Experiment -> Method, got {src_type} -> {dst_type}."
+                )
+            if etype == "COMPARES_WITH" and (src_type != "Experiment" or dst_type != "Baseline"):
+                raise GraphValidationError(
+                    f"edges[{idx}] COMPARES_WITH must connect Experiment -> Baseline, got {src_type} -> {dst_type}."
+                )
         source_ref = ed.get("source_ref")
         graph.add_edge(
             Edge(

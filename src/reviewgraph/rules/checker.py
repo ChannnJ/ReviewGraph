@@ -149,11 +149,13 @@ def _reachable_claims_from(graph: ArgumentGraph, start_id: str) -> set[str]:
 def _partition_experiments_by_context_and_status(
     experiments: list[Node],
     claim_ctx: str | None,
+    scope: str = "reviewed",
 ) -> tuple[list[Node], list[Node], list[Node]]:
     """Partition candidate experiments into (completed_compat, planned_compat, ambiguous).
 
     Known-incompatible experiments (`exp.context_id != claim_ctx` when both non-null)
-    are strictly ignored.
+    are strictly ignored. Under non-`idea` scopes, `status == "planned"` with unknown
+    `context_id` cannot serve as completed evidence and is NOT treated as ambiguous.
     """
     completed_compat: list[Node] = []
     planned_compat: list[Node] = []
@@ -165,7 +167,9 @@ def _partition_experiments_by_context_and_status(
             continue
 
         if claim_ctx is None or exp.context_id is None:
-            # Context is unknown; could potentially match
+            # Context is unknown; only include if status could actually change outcome
+            if exp.status == "planned" and scope != "idea":
+                continue
             if exp.status in ("completed", "unknown", "planned"):
                 ambiguous.append(exp)
             continue
@@ -262,7 +266,7 @@ def check_graph(
         cid = claim.id
         candidate_exps = _reachable_support_experiments(graph, cid, structure.cycle_nodes, mode=mode)
         completed_compat, planned_compat, ambiguous = _partition_experiments_by_context_and_status(
-            candidate_exps, claim.context_id
+            candidate_exps, claim.context_id, scope=scope
         )
 
         # Effective experiments according to scope
@@ -797,7 +801,9 @@ def check_graph(
                 )
                 continue
 
-            comp_ab, plan_ab, ambig_ab = _partition_experiments_by_context_and_status(ablate_exps, ctx_id)
+            comp_ab, plan_ab, ambig_ab = _partition_experiments_by_context_and_status(
+                ablate_exps, ctx_id, scope=scope
+            )
             if scope == "reviewed":
                 if comp_ab:
                     no_gap_items.append(

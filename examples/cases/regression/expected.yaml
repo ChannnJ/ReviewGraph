@@ -80,7 +80,9 @@ cases:
       - {rule: R6, node_id: C2, detail: accuracy, status: confirmed, severity: Major}
     expected_suppressed:
       - {rule: R2, node_id: C1, detail: ""}
+      - {rule: R3, node_id: C1, detail: accuracy}
       - {rule: R6, node_id: C1, detail: accuracy}
+      - {rule: R7, node_id: C1, detail: ""}
 
   - case_id: reg_04_circ_fixed_bl
     group: regression
@@ -120,6 +122,8 @@ cases:
       - {rule: R4, node_id: '["C1","C2"]', detail: "", status: confirmed, severity: Critical}
     expected_suppressed:
       - {rule: R3, node_id: C2, detail: accuracy}
+      - {rule: R6, node_id: C2, detail: accuracy}
+      - {rule: R7, node_id: C2, detail: ""}
 
   - case_id: reg_06_contradict_dup
     group: regression

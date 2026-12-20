@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 
 from reviewgraph.graph import ArgumentGraph
@@ -31,25 +32,60 @@ class RepairAction:
     source: str  # "auto_atomic" | "auto_composite" | "custom"
 
 
-def _existing_exp_cost_for_claim(graph: ArgumentGraph, claim_id: str) -> float | None:
-    """Return minimum positive cost among completed compatible Experiments supporting `claim_id`."""
+def _existing_exp_cost_for_claim(
+    graph: ArgumentGraph,
+    claim_id: str,
+    cycle_nodes: set[str],
+    mode: str = "full_graph",
+) -> float | None:
+    """Return min positive cost among reachable completed compatible Experiments supporting `claim_id`."""
     claim = graph.nodes.get(claim_id)
     if claim is None:
         return None
+
     costs: list[float] = []
-    for edge in graph.in_edges(claim_id, "SUPPORTS"):
-        src = graph.nodes[edge.source]
-        if (
-            src.type == "Experiment"
-            and src.status == "completed"
-            and (claim.context_id is None or src.context_id == claim.context_id)
-            and src.cost > 0
-        ):
-            costs.append(src.cost)
+    if mode == "direct_only":
+        for edge in graph.in_edges(claim_id, "SUPPORTS"):
+            if edge.source in cycle_nodes:
+                continue
+            src = graph.nodes[edge.source]
+            if (
+                src.type == "Experiment"
+                and src.status == "completed"
+                and (claim.context_id is None or src.context_id == claim.context_id)
+                and src.cost > 0
+            ):
+                costs.append(src.cost)
+        return min(costs) if costs else None
+
+    visited: set[str] = {claim_id}
+    queue: deque[str] = deque([claim_id])
+    while queue:
+        cur = queue.popleft()
+        for edge in graph.in_edges(cur, "SUPPORTS"):
+            src_id = edge.source
+            if src_id in cycle_nodes:
+                continue
+            src = graph.nodes[src_id]
+            if (
+                src.type == "Experiment"
+                and src.status == "completed"
+                and (claim.context_id is None or src.context_id == claim.context_id)
+                and src.cost > 0
+            ):
+                costs.append(src.cost)
+            if src_id not in visited:
+                visited.add(src_id)
+                queue.append(src_id)
     return min(costs) if costs else None
 
 
-def _atomic_action_for_finding(graph: ArgumentGraph, finding: Finding) -> RepairAction | None:
+def _atomic_action_for_finding(
+    graph: ArgumentGraph,
+    finding: Finding,
+    cycle_nodes: set[str],
+    mode: str = "full_graph",
+) -> RepairAction | None:
     if finding.rule in STRUCTURAL_MANUAL_RULES:
         return None
 
@@ -64,7 +100,7 @@ def _atomic_action_for_finding(graph: ArgumentGraph, finding: Finding) -> Repair
         cost = base_cost
         aid = f"auto_r2_{nid}"
     elif rule == "R3":
-        exp_cost = _existing_exp_cost_for_claim(graph, nid)
+        exp_cost = _existing_exp_cost_for_claim(graph, nid, cycle_nodes, mode=mode)
         cost = max(0.5, 0.5 * exp_cost) if exp_cost is not None else base_cost
         desc = f"为主张 {nid} 补测必需指标 '{det}'"
         aid = f"auto_r3_{nid}_{det}"
@@ -73,7 +109,7 @@ def _atomic_action_for_finding(graph: ArgumentGraph, finding: Finding) -> Repair
         cost = base_cost
         aid = f"auto_r5_{nid}_{det}"
     elif rule == "R6":
-        exp_cost = _existing_exp_cost_for_claim(graph, nid)
+        exp_cost = _existing_exp_cost_for_claim(graph, nid, cycle_nodes, mode=mode)
         cost = max(0.5, 0.5 * exp_cost) if exp_cost is not None else base_cost
         desc = f"为主张 {nid} 测量指标 '{det}' 的实验补充合格基线对比"
         aid = f"auto_r6_{nid}_{det}"
@@ -138,9 +174,15 @@ def generate_candidates(
     actions_by_id: dict[str, RepairAction] = {}
     atomic_by_key: dict[tuple[str, str, str], RepairAction] = {}
 
+    cycle_nodes = (
+        set(check_result.structure.cycle_nodes)
+        if check_result.structure is not None
+        else set()
+    )
+
     # 1. Atomic actions
     for f in target_findings:
-        act = _atomic_action_for_finding(graph, f)
+        act = _atomic_action_for_finding(graph, f, cycle_nodes=cycle_nodes, mode=check_result.mode)
         if act is not None:
             actions_by_id[act.id] = act
             atomic_by_key[f.key()] = act
@@ -197,7 +239,7 @@ def generate_candidates(
         actions_by_id[spec.id] = RepairAction(
             id=spec.id,
             description=spec.description or f"自定义修复动作 {spec.id}",
-            cost=round(spec.cost, 4),
+            cost=float(spec.cost),
             covers=matched_keys,
             source="custom",
         )

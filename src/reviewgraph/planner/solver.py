@@ -9,6 +9,7 @@ Supports two optimization modes (Spec §5.4):
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 import time
 
 from reviewgraph.graph import ArgumentGraph
@@ -106,6 +107,12 @@ def _dominance_prune(
     return pruned_actions, pruned_masks
 
 
+def _validate_actions(actions: list[RepairAction]) -> None:
+    for act in actions:
+        if not math.isfinite(act.cost) or act.cost <= 0:
+            raise ValueError(f"RepairAction '{act.id}' cost must be a finite positive number, got {act.cost}.")
+
+
 def solve_greedy(
     target_weights: dict[tuple[str, str, str], int],
     actions: list[RepairAction],
@@ -132,6 +139,7 @@ def solve_greedy(
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
         )
 
+    _validate_actions(actions)
     keys, weights, masks, full_mask = _build_bitmasks(target_weights, actions)
     steps = 0
 
@@ -284,6 +292,7 @@ def solve_exact_bnb(
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
         )
 
+    _validate_actions(actions)
     if len(actions) > max_candidates:
         fallback = solve_greedy(target_weights, actions, budget=budget, manual_refactor_items=manual)
         fallback.fell_back_to_greedy = True

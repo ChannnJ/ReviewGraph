@@ -176,8 +176,8 @@ def _run_2a_regression(reg_dir: Path) -> dict[str, Any]:
         case_errs: list[str] = []
         if got_findings != exp_findings:
             case_errs.append(f"findings mismatch: got={got_findings}, expected={exp_findings}")
-        if exp_suppressed and not exp_suppressed.issubset(got_suppressed):
-            case_errs.append(f"missing suppressed: expected_sub={exp_suppressed}, got={got_suppressed}")
+        if "expected_suppressed" in item and got_suppressed != exp_suppressed:
+            case_errs.append(f"suppressed mismatch: got={got_suppressed}, expected={exp_suppressed}")
         if "expected_score_is_na" in item:
             got_na = chk.final_score is None
             if got_na != bool(item["expected_score_is_na"]):
@@ -241,8 +241,8 @@ def _run_2b_injection(inj_dir: Path) -> dict[str, Any]:
     diamond_analysis: dict[str, Any] | None = None
     case_records: list[dict[str, Any]] = []
 
-    # Cache mother graph findings for negative-control invariance check
-    mother_confirmed_map: dict[str, set[tuple[str, str, str]]] = {}
+    # Cache confirmed main-rule findings for all cases (mothers & mutations) for negative-control invariance check
+    case_confirmed_map: dict[str, set[tuple[str, str, str]]] = {}
 
     for item in cases:
         cid = item["case_id"]
@@ -257,22 +257,26 @@ def _run_2b_injection(inj_dir: Path) -> dict[str, Any]:
         res_direct = check_graph(graph, mode="direct_only")
         excluded_cycle_total += len(res_full.excluded_cycle_claims)
 
+        full_main_confirmed = {
+            f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
+        }
+        case_confirmed_map[cid] = full_main_confirmed
+
         if role == "mother":
             mother_ids.add(cid)
-            mother_confirmed_map[cid] = {
-                f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
-            }
 
         if role == "negative_control":
             ref_id = item["reference_case_id"]
-            got_keys = {
-                f.key() for f in res_full.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES
-            }
+            got_keys = full_main_confirmed
             exp_keys = {
                 (r["rule"], str(r["node_id"]), str(r.get("detail", "")))
                 for r in item.get("gold_rows", [])
                 if r["gold_status"] == "confirmed" and r["rule"] in MAIN_EVAL_RULES
             }
+            if ref_id in case_confirmed_map and got_keys != case_confirmed_map[ref_id]:
+                neg_failures.append(
+                    f"[{cid}] diverged from reference '{ref_id}': got={got_keys}, ref={case_confirmed_map[ref_id]}"
+                )
             if got_keys != exp_keys:
                 neg_failures.append(f"[{cid}] expected={exp_keys}, got={got_keys}")
             if item.get("is_diamond_control"):
@@ -376,11 +380,16 @@ def _run_2c_holdout(hold_dir: Path) -> dict[str, Any]:
     all_gold: list[dict[str, Any]] = []
     clean_ids: set[str] = set()
     paper_diffs: list[dict[str, Any]] = []
+    valid_paper_count = 0
+    paired_count = 0
+    excerpt_needs_review_count = 0
+    excerpt_overclaims = 0
 
     for p in papers:
         rev_file = p.get("reviewed_file")
         if not rev_file:
             continue
+        valid_paper_count += 1
         graph = load_graph(hold_dir / rev_file, allow_empty_claims=False)
         res_full = check_graph(graph, mode="full_graph")
         res_direct = check_graph(graph, mode="direct_only")
@@ -391,28 +400,66 @@ def _run_2c_holdout(hold_dir: Path) -> dict[str, Any]:
         if p.get("is_clean"):
             clean_ids.add(graph.meta.case_id)
 
-        p_full_ev = evaluate_predictions_against_gold(res_full.findings, gold_rows, clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set())
-        p_dir_ev = evaluate_predictions_against_gold(res_direct.findings, gold_rows, clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set())
+        p_full_ev = evaluate_predictions_against_gold(
+            res_full.findings,
+            gold_rows,
+            clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set(),
+        )
+        p_dir_ev = evaluate_predictions_against_gold(
+            res_direct.findings,
+            gold_rows,
+            clean_case_ids={graph.meta.case_id} if p.get("is_clean") else set(),
+        )
+        pair_info: dict[str, Any] | None = None
+        exc_file = p.get("excerpt_file")
+        if exc_file:
+            paired_count += 1
+            exc_graph = load_graph(hold_dir / exc_file, allow_empty_claims=False)
+            exc_chk = check_graph(exc_graph, mode="full_graph")
+            nr_n = sum(1 for f in exc_chk.findings if f.status == "needs_review" and f.rule in MAIN_EVAL_RULES)
+            oc_n = sum(1 for f in exc_chk.findings if f.status == "confirmed" and f.rule in MAIN_EVAL_RULES)
+            excerpt_needs_review_count += nr_n
+            excerpt_overclaims += oc_n
+            pair_info = {
+                "excerpt_case_id": exc_graph.meta.case_id,
+                "excerpt_needs_review": nr_n,
+                "excerpt_overclaims": oc_n,
+                "excerpt_score_is_na": exc_chk.final_score is None,
+            }
+
         paper_diffs.append(
             {
                 "paper_id": p["paper_id"],
                 "case_id": graph.meta.case_id,
                 "comparison": _compare_methods(p_dir_ev, p_full_ev),
+                "excerpt_pair": pair_info,
             }
         )
 
+    if valid_paper_count == 0:
+        return {
+            "executed": False,
+            "reason": "留出清单中没有包含有效 reviewed_file 的独立论文。",
+            "paper_count": 0,
+        }
+
     full_eval = evaluate_predictions_against_gold(full_preds, all_gold, clean_case_ids=clean_ids)
     direct_eval = evaluate_predictions_against_gold(direct_preds, all_gold, clean_case_ids=clean_ids)
-    is_exploratory = len(papers) < 3
+    is_exploratory = valid_paper_count < 3
 
     return {
         "executed": True,
-        "paper_count": len(papers),
+        "paper_count": valid_paper_count,
         "is_exploratory": is_exploratory,
         "full_graph": full_eval,
         "direct_only": direct_eval,
         "comparison": _compare_methods(direct_eval, full_eval),
         "paper_diffs": paper_diffs,
+        "excerpt_pairing": {
+            "paired_count": paired_count,
+            "excerpt_needs_review_count": excerpt_needs_review_count,
+            "excerpt_overclaims": excerpt_overclaims,
+        },
     }
 
 

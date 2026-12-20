@@ -122,16 +122,24 @@ def _find_uncertainty_reasons_for_claim(
     claim_id: str,
     mode: str,
 ) -> list[str]:
-    """Identify unknown assumptions or experiments that could alter `claim_id`'s score."""
+    """Channel-aware check for unknown assumptions/experiments that could alter `claim_id`'s score.
+
+    Channel semantics match §5.2:
+      - "score" channel follows SUPPORTS edges (experiments/sub-claims) and switches into
+        both "score" and "trust" on traversed nodes since score(v) is multiplied by dep(v).
+      - "trust" channel follows DEPENDS_ON edges ONLY; for Method/Problem/Assumption/Experiment,
+        trust(v) = base_trust(v) * dep(v) does NOT depend on SUPPORTS edges, preventing false
+        needs_review from unknown experiments pointing to a Method.
+    """
     claim = graph.nodes[claim_id]
     claim_ctx = claim.context_id
     reasons: list[str] = []
 
-    visited: set[str] = {claim_id}
-    queue: deque[tuple[str, int]] = deque([(claim_id, 0)])
+    visited: set[tuple[str, str]] = {(claim_id, "score"), (claim_id, "trust")}
+    queue: deque[tuple[str, str, int]] = deque([(claim_id, "score", 0), (claim_id, "trust", 0)])
 
     while queue:
-        cur_id, depth = queue.popleft()
+        cur_id, channel, depth = queue.popleft()
         if mode == "direct_only" and depth >= 1:
             continue
 
@@ -140,34 +148,48 @@ def _find_uncertainty_reasons_for_claim(
                 continue
             src_node = graph.nodes[src_id]
 
-            if src_node.type == "Experiment":
-                # Known-incompatible context experiments cannot affect this claim
-                if (
-                    claim_ctx is not None
-                    and src_node.context_id is not None
-                    and src_node.context_id != claim_ctx
-                ):
+            if channel == "score" and edge.type == "SUPPORTS":
+                if src_node.type == "Experiment":
+                    # Known-incompatible context experiments cannot affect this claim
+                    if (
+                        claim_ctx is not None
+                        and src_node.context_id is not None
+                        and src_node.context_id != claim_ctx
+                    ):
+                        continue
+                    if src_node.status == "planned":
+                        continue
+                    if src_node.status == "unknown":
+                        reasons.append(f"候选实验 {src_id} 完成状态未知 (status=unknown)")
+                    if claim_ctx is None:
+                        reasons.append(f"主张 {claim_id} 的实验条件 context_id 未知")
+                    elif src_node.context_id is None:
+                        reasons.append(f"候选实验 {src_id} 的实验条件 context_id 未知")
                     continue
-                # Planned experiments are known non-completed in reviewed scope
-                if src_node.status == "planned":
-                    continue
-                if src_node.status == "unknown":
-                    reasons.append(f"候选实验 {src_id} 完成状态未知 (status=unknown)")
-                if claim_ctx is None:
-                    reasons.append(f"主张 {claim_id} 的实验条件 context_id 未知")
-                elif src_node.context_id is None:
-                    reasons.append(f"候选实验 {src_id} 的实验条件 context_id 未知")
-                continue
 
-            if src_node.type == "Assumption" and edge.type == "DEPENDS_ON":
-                if src_node.verified is None:
+                if mode == "direct_only":
+                    # direct_only does not traverse beyond 1-hop SUPPORTS
+                    continue
+
+                for next_ch in ("score", "trust"):
+                    if (src_id, next_ch) not in visited:
+                        visited.add((src_id, next_ch))
+                        queue.append((src_id, next_ch, depth + 1))
+
+            elif channel == "trust" and edge.type == "DEPENDS_ON":
+                if src_node.type == "Assumption" and src_node.verified is None:
                     reasons.append(f"依赖假设 {src_id} 验证状态未知 (verified=null)")
 
-            if src_id not in visited:
-                visited.add(src_id)
-                queue.append((src_id, depth + 1))
+                if mode == "direct_only":
+                    continue
 
-    # Deduplicate while preserving order
+                # Claim's trust equals its score, so DEPENDS_ON -> Claim enters both channels
+                next_channels = ("score", "trust") if src_node.type == "Claim" else ("trust",)
+                for next_ch in next_channels:
+                    if (src_id, next_ch) not in visited:
+                        visited.add((src_id, next_ch))
+                        queue.append((src_id, next_ch, depth + 1))
+
     return list(dict.fromkeys(reasons))
 
 
@@ -265,10 +287,17 @@ def propagate_support(
                     if src_id in excluded_exps:
                         continue
                     src_node = graph.nodes[src_id]
-                    if mode == "direct_only" and src_node.type == "Claim":
-                        continue
+                    if mode == "direct_only":
+                        if src_node.type == "Claim":
+                            continue
+                        if src_node.type == "Experiment":
+                            src_sc = scores.get(src_id, 0.0)
+                        else:
+                            # Do not leak multi-hop SUPPORTS into Method/Problem/Assumption in direct_only
+                            src_sc = _base_values(graph, src_id, excluded_exps)[0]
+                    else:
+                        src_sc = scores.get(src_id, 0.0)
                     has_support = True
-                    src_sc = scores.get(src_id, 0.0)
                     contrib = min(1.0, max(0.0, gamma * edge.weight * src_sc))
                     noisy_complement *= 1.0 - contrib
                 elif edge.type == "DEPENDS_ON":
