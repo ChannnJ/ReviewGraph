@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from reviewgraph.benchmark.performance import (
+    generate_random_argument_graph,
+    run_experiment_3a,
+    run_experiment_3b,
+    run_performance_benchmark,
+)
+from reviewgraph.cli import main
+
+
+def test_random_graph_generator_respects_size_and_determinism() -> None:
+    g1 = generate_random_argument_graph(num_nodes=100, edge_factor=3, seed=7)
+    g2 = generate_random_argument_graph(num_nodes=100, edge_factor=3, seed=7)
+    assert len(g1.nodes) == 100
+    assert len(g1.edges) == len(g2.edges)
+    assert [(e.source, e.target, e.type) for e in g1.edges] == [
+        (e.source, e.target, e.type) for e in g2.edges
+    ]
+
+
+def test_experiment_3a_quick_runs_and_records_timings_and_memory() -> None:
+    rows = run_experiment_3a(sizes=(50, 200), densities=(2, 8), seed=42)
+    assert len(rows) == 4
+    for r in rows:
+        assert r["nodes"] in (50, 200)
+        assert r["edges"] > 0
+        assert r["structure_ms"] >= 0.0
+        assert r["dp_ms"] >= 0.0
+        assert r["peak_kb"] > 0.0
+
+
+def test_experiment_3b_exact_never_exceeds_greedy_cost_and_bnb_prunes_brute_force() -> None:
+    rows = run_experiment_3b(quick=True, seed=42)
+    assert len(rows) >= 3
+    trap_found = False
+    pruning_checked = False
+    for r in rows:
+        assert r["exact_cost"] <= r["greedy_cost"] + 1e-6
+        assert r["approx_ratio"] >= 1.0 - 1e-6
+        if r["approx_ratio"] > 1.05:
+            trap_found = True
+        if r["brute_nodes"] is not None:
+            pruning_checked = True
+            assert r["bnb_nodes"] < r["brute_nodes"]
+    assert trap_found, "Expected at least one greedy-trap instance with approx_ratio > 1.05"
+    assert pruning_checked
+
+
+def test_cli_benchmark_all_generates_complete_markdown(tmp_path: Path) -> None:
+    out_md = tmp_path / "bench_all.md"
+    rc = main(["benchmark", "--suite", "all", "--quick", "--out", str(out_md)])
+    assert rc == 0
+    assert out_md.exists()
+    content = out_md.read_text(encoding="utf-8")
+    assert "实验 2" in content
+    assert "实验 3" in content
+    assert "3A" in content and "3B" in content
+    perf = run_performance_benchmark(quick=True)
+    assert "3A" in perf["markdown"] and "3B" in perf["markdown"]
