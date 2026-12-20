@@ -1,6 +1,72 @@
-# Experiment 2C: Holdout Real CS Papers Registry (Spec §7.2C)
-# Status remains `not_executed` until 3-5 independent CS papers are registered,
-# annotated from full text & appendices BEFORE running, and frozen here.
-status: not_executed
-reason: "尚未完成独立留出真实 CS 论文的全文核查与冻结人工标注；按实验设计规范先诚实报告未执行，绝不以合成案例替代。"
-papers: []
+# Experiment 2C: Frozen Holdout Registry of 3 Independent Public CS Papers (Spec §7.2C)
+# Frozen BEFORE first benchmark run. Single-round AI-assisted human-auditable annotation;
+# annotation provenance & single-annotator bias are explicitly disclosed in the report.
+status: frozen
+protocol_note: >-
+  3 篇公开可核查 CS 论文覆盖 3 个不同任务（NLP 参数高效微调、CV 轻量网络、Graph ML）。
+  均未参与本项目的规则设计或调参；每篇按先摘要(excerpt)后正文(reviewed)配对构建，先写人工金标准再冻结运行。
+  局限披露：本轮标注由单一协作者结合原文检索完成两轮核对，尚未经第二名独立人工评审仲裁。
+papers:
+  - paper_id: p1_lora
+    title: "LoRA: Low-Rank Adaptation of Large Language Models"
+    source_id: "arXiv:2106.09685v2"
+    url: "https://arxiv.org/abs/2106.09685"
+    task: "NLP / Parameter-Efficient Fine-Tuning"
+    inclusion_reason: "涵盖精度、训练显存与推理延迟三类实证主张及明确消融表，检验健康标杆论文误报率"
+    excerpt_file: p1_lora_excerpt.yaml
+    reviewed_file: p1_lora_reviewed.yaml
+    is_clean: true
+    group: direct
+    gold_rows:
+      - {case_id: holdout_lora_reviewed, rule: R2, node_id: C1, detail: "", gold_status: no_gap, source_ref: "Table 4; Sec 5.1", rationale: "GPT-3 175B 主实验已完成"}
+      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 4", rationale: "WikiSQL/MNLI/SAMSum 精度已汇报"}
+      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C1, detail: memory, gold_status: no_gap, source_ref: "Sec 5.1", rationale: "VRAM 1.2TB->350GB 已汇报"}
+      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 4", rationale: "含 Full FT / Prefix / Adapter 强基线"}
+      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C1, detail: memory, gold_status: no_gap, source_ref: "Sec 5.1", rationale: "与 Full FT 显存直接对照"}
+      - {case_id: holdout_lora_reviewed, rule: R2, node_id: C2, detail: "", gold_status: no_gap, source_ref: "Table 1", rationale: "GPT-2 medium 推理延迟表已完成"}
+      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C2, detail: latency, gold_status: no_gap, source_ref: "Table 1", rationale: "单批前向 ms 延迟已实测"}
+      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C2, detail: latency, gold_status: no_gap, source_ref: "Table 1", rationale: "与 AdapterL/AdapterH 基线对比"}
+      - {case_id: holdout_lora_reviewed, rule: R5, node_id: M_lora, detail: gpt3_175b, gold_status: no_gap, source_ref: "Table 5-6", rationale: "对适配矩阵与秩 r 做了同条件消融"}
+      - {case_id: holdout_lora_reviewed, rule: R5, node_id: M_lora, detail: gpt2_medium_infer, gold_status: no_gap, source_ref: "Table 1", rationale: "推理阶段权重合并前后验证"}
+
+  - paper_id: p2_mobilenet
+    title: "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications"
+    source_id: "arXiv:1704.04861v1"
+    url: "https://arxiv.org/abs/1704.04861"
+    task: "Computer Vision / Efficient Architecture"
+    inclusion_reason: "经典轻量视觉论文，摘要宣称 latency/accuracy 权衡但 ImageNet 主表以 Mult-Adds (FLOPs) 代理而非毫秒延迟"
+    excerpt_file: p2_mobilenet_excerpt.yaml
+    reviewed_file: p2_mobilenet_reviewed.yaml
+    is_clean: false
+    group: direct
+    gold_rows:
+      - {case_id: holdout_mobilenet_reviewed, rule: R2, node_id: C1, detail: "", gold_status: no_gap, source_ref: "Table 8", rationale: "ImageNet 主对比表已完成"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R3, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 8", rationale: "汇报了 Top-1 Accuracy"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R3, node_id: C1, detail: latency, gold_status: confirmed, source_ref: "Abstract S4; Table 6-8", rationale: "Table 6-8 仅汇报 Mult-Adds (flops) 代理指标，未测硬件毫秒级延迟 latency"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R6, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 8", rationale: "对比了 GoogleNet / VGG-16"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_dsc, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 4", rationale: "全卷积 vs 深度可分离卷积消融"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_width, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 5-6", rationale: "变窄 vs 变浅与 α 消融"}
+      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_res, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 7", rationale: "分辨率乘子 ρ 消融"}
+
+  - paper_id: p3_gat
+    title: "Graph Attention Networks"
+    source_id: "arXiv:1710.10903v3"
+    url: "https://arxiv.org/abs/1710.10903"
+    task: "Graph Machine Learning"
+    inclusion_reason: "含直推/归纳双实验条件、多跳子主张支撑（检验 direct_only vs full_graph）及 Table 2 未单列 Const-GAT 消融的细粒度对照"
+    excerpt_file: p3_gat_excerpt.yaml
+    reviewed_file: p3_gat_reviewed.yaml
+    is_clean: false
+    group: multihop
+    gold_rows:
+      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_trans, detail: "", gold_status: no_gap, source_ref: "Table 2", rationale: "直推引文网对比表已完成"}
+      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_trans, detail: accuracy, gold_status: no_gap, source_ref: "Table 2", rationale: "汇报了三数据集分类精度"}
+      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_trans, detail: accuracy, gold_status: no_gap, source_ref: "Table 2", rationale: "对比 GCN/MoNet/Planetoid"}
+      - {case_id: holdout_gat_reviewed, rule: R5, node_id: M_attn, detail: citation_transductive, gold_status: confirmed, source_ref: "Table 2 vs Table 3", rationale: "Table 3 在 PPI 上列出了 Const-GAT 消融，但 Table 2 在引文网条件下未单列 Const-GAT 消融"}
+      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_ind, detail: "", gold_status: no_gap, source_ref: "Table 3", rationale: "PPI 归纳实验已完成"}
+      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_ind, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "汇报了 PPI Micro-F1"}
+      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_ind, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "对比 GraphSAGE 等强基线"}
+      - {case_id: holdout_gat_reviewed, rule: R5, node_id: M_attn, detail: ppi_inductive, gold_status: no_gap, source_ref: "Table 3", rationale: "PPI 条件下包含 Const-GAT 消融"}
+      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_general, detail: "", gold_status: no_gap, source_ref: "Table 3; Sec 3.3", rationale: "经由子主张 C_ind 多跳支撑"}
+      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_general, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "经由 C_ind -> E_tab3 覆盖精度"}
+      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_general, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "E_tab3 包含 GraphSAGE 强基线"}

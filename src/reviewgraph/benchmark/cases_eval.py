@@ -548,12 +548,50 @@ def _render_cases_markdown(exp2a: dict[str, Any], exp2b: dict[str, Any], exp2c: 
     else:
         tag = "（样本 < 3 篇，标为探索性试跑）" if exp2c["is_exploratory"] else "（满足 >= 3 篇独立留出验收条件）"
         lines.append(f"- 状态：已执行，独立论文数 `{exp2c['paper_count']}` {tag}")
+        lines.extend(
+            [
+                "",
+                "| 方法 | TP | FP | FN | Precision | Recall | F1 | 干净图误报率 |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            ]
+        )
         for label, ev in [("direct_only", exp2c["direct_only"]), ("full_graph", exp2c["full_graph"])]:
             m = ev["micro"]
             lines.append(
-                f"  - `{label}`: TP={m['tp']}, FP={m['fp']}, FN={m['fn']}, "
-                f"P={_fmt_ratio(m['precision'])}, R={_fmt_ratio(m['recall'])}, F1={_fmt_ratio(m['f1'])}"
+                f"| `{label}` | {m['tp']} | {m['fp']} | {m['fn']} | "
+                f"{_fmt_ratio(m['precision'])} | {_fmt_ratio(m['recall'])} | {_fmt_ratio(m['f1'])} | "
+                f"{ev['clean_fp_cases']}/{ev['clean_total']} ({_fmt_ratio(ev['clean_fp_rate'])}) |"
             )
+
+        ep = exp2c.get("excerpt_pairing", {})
+        if ep.get("paired_count", 0) > 0:
+            lines.extend(
+                [
+                    "",
+                    "### 2C 摘要 (`excerpt`) 与全文 (`reviewed`) 配对分析",
+                    f"- 配对论文数：`{ep['paired_count']}`",
+                    f"- 摘要模式下标记为待核实（`needs_review`）的主规则条目数：`{ep['excerpt_needs_review_count']}`",
+                    f"- 摘要模式下越界断言为确认缺陷（`confirmed`）的次数：`{ep['excerpt_overclaims']}`",
+                ]
+            )
+
+        if exp2c.get("paper_diffs"):
+            lines.extend(
+                [
+                    "",
+                    "### 2C 逐篇差异对照（`direct_only` vs `full_graph`）",
+                    "",
+                    "| 论文 | 完整图纠正 (`fixed_by_full`) | 完整图引入 (`introduced_by_full`) | 两者都错 (`both_wrong`) | 摘要待核实 / 越界 |",
+                    "| :--- | :--- | :--- | :--- | :---: |",
+                ]
+            )
+            for pd in exp2c["paper_diffs"]:
+                c = pd["comparison"]
+                ex = pd.get("excerpt_pair")
+                ex_str = f"{ex['excerpt_needs_review']} / {ex['excerpt_overclaims']}" if ex else "-"
+                lines.append(
+                    f"| `{pd['paper_id']}` | `{c['fixed_by_full']}` | `{c['introduced_by_full']}` | `{c['both_wrong']}` | {ex_str} |"
+                )
 
     return "\n".join(lines) + "\n"
 

@@ -1,0 +1,29 @@
+title: "LoRA (arXiv:2106.09685v2) — Abstract Excerpt"
+case_id: holdout_lora_excerpt
+scope: excerpt
+source_id: "arXiv:2106.09685v2"
+nodes:
+  - id: M_lora
+    type: Method
+    text: "冻结预训练权重并注入可训练低秩分解矩阵 ΔW=BA"
+    is_core_module: true
+    source_ref: "Abstract S2"
+  - id: C1
+    type: Claim
+    text: "在 GPT-3 175B 上将训练显存降至 1/3 且下游精度持平或超过全量微调"
+    claim_types: [accuracy, efficiency]
+    required_metrics: [accuracy, memory]
+    context_id: gpt3_175b
+    baseline_required: sota
+    source_ref: "Abstract S3-S4"
+  - id: C2
+    type: Claim
+    text: "部署时可将低秩矩阵合并回原权重，不引入额外推理延迟"
+    claim_types: [efficiency]
+    required_metrics: [latency]
+    context_id: gpt2_medium_infer
+    baseline_required: standard
+    source_ref: "Abstract S5"
+edges:
+  - {source: C1, target: M_lora, type: DEPENDS_ON, source_ref: "Abstract S2-S4"}
+  - {source: C2, target: M_lora, type: DEPENDS_ON, source_ref: "Abstract S5"}

@@ -106,23 +106,28 @@ python -m pytest -v
 ### 实验 1：单元、解析解与边界异常测试
 - 覆盖空图、单节点、无 Claim 报错、自环与多点 SCC 内自环去重、嵌套多环、5 组手算 DAG DP 解析解（误差 $< 10^{-6}$）、8 条 CS 规则正反例、级联抑制、非法 YAML / 非有限浮点数（`inf`/`nan`）/ 关联边类型错配校验、以及 LLM 抽取器离线 mock 测试。
 
-### 实验 2：证据缺口检核与对照评测（`reviewgraph benchmark --suite cases`）
+### 实验 2：证据缺口检核与对照评测（`reviewgraph benchmark --suite cases`，完整报告见 `docs/experiments/experiment2_cases.md`）
 - **2A 规则回归与跨范围测试**：16 项合成回归与对照改动 + 8 项跨范围回归（`reviewed` / `excerpt` / `idea` / `planned` 复检）全部通过（PASS）。
 - **2B 受控缺陷注入与负对照**（3 张干净母图 + 10 项注入/负对照，共同评测 `R2/R3/R5/R6`）：
   - 直接检查基线 `direct_only`：TP=8, FP=3, FN=1, P=0.7273, R=0.8889, F1=0.8000（干净图误报率 2/6 = 33.3%）；
   - 完整图方法 `full_graph`：TP=9, FP=0, FN=0, P=1.0000, R=1.0000, F1=1.0000（干净图误报率 0/6 = 0%）；多跳组纠正 4 项错误、引入 0 项错误；
   - 负对照（顺序打乱、无关实验、异条件强基线、菱形双路径）主规则告警 100% 保持不变；菱形双路径启发式得分变化（`0.7650 -> 0.8280`）单列披露。
-- **2C 真实论文留出评测**：当前诚实报告 **`2C 未执行`**（待按规范冻结 3–5 篇独立 CS 论文的全文核查与人工配对标注后运行，绝不以合成样例替代）。
+- **2C 真实论文留出评测**（3 篇独立公开 CS 论文，先冻结 SHA-256 再首次运行，见 `examples/cases/holdout/`）：
+  - 论文清单：`LoRA (arXiv:2106.09685v2)`、`MobileNets (arXiv:1704.04861v1)`、`Graph Attention Networks (arXiv:1710.10903v3)`；
+  - **主评测对照（R2/R3/R5/R6）**：`direct_only`（TP=2, FP=1, FN=0, P=0.6667, R=1.0000, F1=0.8000）vs `full_graph`（TP=2, FP=0, FN=0, P=1.0000, R=1.0000, F1=1.0000，干净标杆论文 LoRA 误报率 0/1）；
+  - **关键发现**：在 MobileNets 上检出 `R3(C1, latency)`（Table 6–8 仅报 Mult-Adds 代理指标而未报毫秒延迟）；在 GAT 上检出 `R5(M_attn, citation_transductive)`（Table 3 有 Const-GAT 消融而 Table 2 未单列），且 `full_graph` 纠正了 `direct_only` 在多跳总主张 `C_general` 上的 1 次误报；
+  - **摘要配对（`excerpt` vs `reviewed`）**：3 篇配对论文在仅看摘要时共给出 `13` 项主规则 `needs_review` 提示（LoRA 4、MobileNets 4、GAT 5）、**`0` 次越界误报**；
+  - *局限披露*：本轮 2C 标注由单方两轮核对完成，尚未引入第二名独立人工评审仲裁。
 
-### 实验 3：核心算法扩展性与求解器对比（`reviewgraph benchmark --suite performance`）
-- **3A 线性扩展性**：在 5,000 节点、40,000 边规模下，Tarjan + 缩点拓扑 + DAG DP 总耗时约 `223ms`，峰值内存约 `2.3MB`，单 `(V+E)` 均摊耗时保持稳定。
+### 实验 3：核心算法扩展性与求解器对比（`reviewgraph benchmark --suite performance`，完整报告见 `docs/experiments/experiment3_performance.md`）
+- **3A 线性扩展性**：在 5,000 节点、40,000 边规模下，Tarjan + 缩点拓扑 + DAG DP 总耗时约 `169.9ms`，峰值内存约 `2.3MB`，单 `(V+E)` 均摊耗时保持稳定。
 - **3B 贪心近似 vs 精确分支定界 vs 暴力回溯**：
   - 在 `greedy_trap_b2` / `b3` 上，精确 B&B 比贪心节省 **17.5%** 实验成本（`8.0 vs 9.4`，`12.0 vs 14.1`）；
-  - 在 `rand_U14_K16` 上，暴力回溯探索 `131,071` 个节点，精确 B&B 仅探索 `362` 个节点（**剪枝缩减率 99.72%**），耗时 `1.54ms`；
-  - 在 `rand_U18_K24` 上，精确 B&B 耗时仅 `15.58ms` 求得全局最优解。
+  - 在 `rand_U14_K16` 上，暴力回溯探索 `131,071` 个节点，精确 B&B 仅探索 `362` 个节点（**剪枝缩减率 99.72%**），耗时 `1.94ms`；
+  - 在 `rand_U18_K24` 上，精确 B&B 耗时仅 `14.49ms` 求得全局最优解。
 
-### 实验 4：LLM 文本抽取评估（待接入 API Key 实跑）
-- 抽取器、System Prompt、Schema 守卫及离线 mock 单测已完成；待配置临时环境变量实跑 3–5 篇公开 CS 摘要后，将脱敏快照与真实失败案例分析固化至 `examples/llm_eval/`。
+### 实验 4：LLM 文本抽取评估（输入样本已就绪，待配置 API Key 实跑）
+- 抽取器、System Prompt、Schema 守卫、离线 mock 单测以及 3 篇公开 CS 摘要纯文本样本（`examples/llm_eval/sample1~3_*.txt`）已就绪；配置临时环境变量 `REVIEWGRAPH_API_KEY` 后即可一键实跑抽取并将脱敏快照与失败案例分析固化至 `examples/llm_eval/`。
 
 ---
 
@@ -131,7 +136,7 @@ python -m pytest -v
 - 当前仅检查结构覆盖（是否测量所需指标、是否含同条件合格基线与消融），不校验数值幅度（如“降低 40%”）和统计显著性；
 - 菱形多路径来自同一底层实验时，Noisy-OR 独立性假设会略微抬高启发式支撑度（已在 2B 负对照中显式披露）；
 - 尚未包含外部文献库新颖度查重（可作为后续扩展模块接入）；
-- 实验 2C（独立真实 CS 论文留出集）与实验 4（在线 LLM 抽取实跑快照）待下一步补充完成。
+- 实验 2C 当前由单方两轮核对标注 3 篇论文，后续可引入第二人交叉复核并扩充更多子方向样本；实验 4 待接入临时 API Key 实跑并补充在线抽取失败案例快照。
 
 ---
 

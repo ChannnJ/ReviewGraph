@@ -78,14 +78,27 @@ def test_2b_three_mother_graphs_mutations_and_negative_controls_all_pass() -> No
     assert exp2b["diamond_analysis"] is not None
 
 
-def test_2c_reports_not_executed_honestly_when_holdout_empty_and_runs_when_populated(tmp_path: Path) -> None:
-    # Default repo holdout is empty -> explicitly reports 2C 未执行
+def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path: Path) -> None:
+    # 1. Default repo holdout now has 3 frozen real public CS papers (LoRA, MobileNets, GAT)
     result = run_cases_benchmark(CASES_DIR)
-    assert result["exp2c"]["executed"] is False
-    assert "2C 未执行" in result["markdown"]
+    assert result["exp2c"]["executed"] is True
+    assert result["exp2c"]["paper_count"] == 3
+    assert result["exp2c"]["is_exploratory"] is False
+    assert result["exp2c"]["excerpt_pairing"]["paired_count"] == 3
+    assert result["exp2c"]["excerpt_pairing"]["excerpt_overclaims"] == 0
+    assert len(result["exp2c"]["comparison"]["fixed_by_full"]) >= 1
 
-    # Populate a synthetic holdout copy in tmp_path to verify 2C runner works end-to-end
-    hdir = tmp_path / "holdout"
+    # 2. Empty holdout directory must still honestly report "2C 未执行"
+    empty_root = tmp_path / "empty_cases"
+    (empty_root / "regression").mkdir(parents=True)
+    (empty_root / "injection").mkdir(parents=True)
+    (empty_root / "holdout").mkdir(parents=True)
+    res_empty = run_cases_benchmark(empty_root)
+    assert res_empty["exp2c"]["executed"] is False
+    assert "2C 未执行" in res_empty["markdown"]
+
+    # 3. Single-paper holdout in tmp_path is labeled exploratory (< 3 papers)
+    hdir = tmp_path / "single_cases" / "holdout"
     hdir.mkdir(parents=True)
     paper_rev = hdir / "paper1_reviewed.yaml"
     paper_rev.write_text(
@@ -130,10 +143,9 @@ def test_2c_reports_not_executed_honestly_when_holdout_empty_and_runs_when_popul
         ),
         encoding="utf-8",
     )
-    # Create minimal empty regression/injection dirs to isolate 2C test
-    (tmp_path / "regression").mkdir()
-    (tmp_path / "injection").mkdir()
-    res_pop = run_cases_benchmark(tmp_path)
+    (tmp_path / "single_cases" / "regression").mkdir()
+    (tmp_path / "single_cases" / "injection").mkdir()
+    res_pop = run_cases_benchmark(tmp_path / "single_cases")
     assert res_pop["exp2c"]["executed"] is True
     assert res_pop["exp2c"]["paper_count"] == 1
     assert "探索性试跑" in res_pop["markdown"]

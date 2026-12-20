@@ -1,0 +1,32 @@
+title: "MobileNets (arXiv:1704.04861v1) — Abstract Excerpt"
+case_id: holdout_mobilenet_excerpt
+scope: excerpt
+source_id: "arXiv:1704.04861v1"
+nodes:
+  - id: M_dsc
+    type: Method
+    text: "深度可分离卷积 (Depthwise Separable Convolution)"
+    is_core_module: true
+    source_ref: "Abstract S2"
+  - id: M_width
+    type: Method
+    text: "宽度乘子 α"
+    is_core_module: true
+    source_ref: "Abstract S3"
+  - id: M_res
+    type: Method
+    text: "分辨率乘子 ρ"
+    is_core_module: true
+    source_ref: "Abstract S3"
+  - id: C1
+    type: Claim
+    text: "在 ImageNet 上相比主流模型实现优异的延迟（latency）与精度权衡"
+    claim_types: [accuracy, efficiency]
+    required_metrics: [accuracy, latency]
+    context_id: imagenet_224
+    baseline_required: sota
+    source_ref: "Abstract S4-S5"
+edges:
+  - {source: C1, target: M_dsc, type: DEPENDS_ON, source_ref: "Abstract S2"}
+  - {source: C1, target: M_width, type: DEPENDS_ON, source_ref: "Abstract S3"}
+  - {source: C1, target: M_res, type: DEPENDS_ON, source_ref: "Abstract S3"}

@@ -1,0 +1,6 @@
+Title: LoRA: Low-Rank Adaptation of Large Language Models (arXiv:2106.09685)
+S1: An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains, yet full fine-tuning of GPT-3 175B becomes prohibitively expensive.
+S2: We propose Low-Rank Adaptation (LoRA), which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture.
+S3: Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times.
+S4: LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3 despite having fewer trainable parameters.
+S5: Unlike adapters, LoRA introduces no additional inference latency because the learned matrices can be merged into the frozen weights at deployment.

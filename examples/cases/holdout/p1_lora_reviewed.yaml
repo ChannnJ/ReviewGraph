@@ -1,0 +1,92 @@
+title: "LoRA (arXiv:2106.09685v2) — Full-Text Reviewed"
+case_id: holdout_lora_reviewed
+scope: reviewed
+source_id: "arXiv:2106.09685v2"
+reviewed_range: "正文 Section 4-7、Table 1, 2, 4, 5, 6 及显存/延迟记录"
+nodes:
+  - id: A_lowrank
+    type: Assumption
+    text: "下游任务微调权重更新具有低本征秩"
+    verified: true
+    source_ref: "Section 7.2 Table 6"
+  - id: M_lora
+    type: Method
+    text: "低秩分解适配模块 ΔW=BA"
+    is_core_module: true
+    source_ref: "Section 4.1"
+  - id: C1
+    type: Claim
+    text: "在 GPT-3 175B 上将训练显存降至约 1/3（1.2TB->350GB）且精度持平或超越全量微调"
+    claim_types: [accuracy, efficiency]
+    required_metrics: [accuracy, memory]
+    context_id: gpt3_175b
+    baseline_required: sota
+    source_ref: "Abstract S3-S4; Section 5.1"
+  - id: C2
+    type: Claim
+    text: "合并权重后相比 Adapter 基线不引入额外推理延迟"
+    claim_types: [efficiency]
+    required_metrics: [latency]
+    context_id: gpt2_medium_infer
+    baseline_required: standard
+    source_ref: "Abstract S5; Section 4.2"
+  - id: E_gpt3
+    type: Experiment
+    text: "GPT-3 175B WikiSQL/MNLI/SAMSum 精度与显存实测"
+    status: completed
+    context_id: gpt3_175b
+    cost: 4.0
+    source_ref: "Table 4; Section 5.1"
+  - id: E_lat
+    type: Experiment
+    text: "GPT-2 medium 单批前向推理延迟（ms）对比"
+    status: completed
+    context_id: gpt2_medium_infer
+    cost: 1.5
+    source_ref: "Table 1"
+  - id: E_ab_gpt3
+    type: Experiment
+    text: "GPT-3 175B 适配权重位置与秩 r 消融实验"
+    status: completed
+    context_id: gpt3_175b
+    cost: 3.0
+    source_ref: "Table 5; Table 6"
+  - id: E_ab_lat
+    type: Experiment
+    text: "GPT-2 推理阶段合并权重前后对比验证"
+    status: completed
+    context_id: gpt2_medium_infer
+    cost: 1.0
+    source_ref: "Table 1; Section 4.1"
+  - id: MT_gpt3
+    type: Metric
+    text: "下游精度 + 训练显存 (350GB vs 1.2TB)"
+    metric_types: [accuracy, memory]
+    source_ref: "Table 4; Section 5.1"
+  - id: MT_lat
+    type: Metric
+    text: "单批前向推理延迟 (ms)"
+    metric_types: [latency]
+    source_ref: "Table 1"
+  - id: B_ft_gpt3
+    type: Baseline
+    text: "Full Fine-Tuning / Prefix / Adapter (GPT-3 175B)"
+    strength: sota
+    source_ref: "Table 4"
+  - id: B_adapter_lat
+    type: Baseline
+    text: "AdapterL / AdapterH (GPT-2 medium)"
+    strength: standard
+    source_ref: "Table 1"
+edges:
+  - {source: M_lora, target: A_lowrank, type: DEPENDS_ON, source_ref: "Section 4.1"}
+  - {source: C1, target: M_lora, type: DEPENDS_ON, source_ref: "Section 4.1"}
+  - {source: C2, target: M_lora, type: DEPENDS_ON, source_ref: "Section 4.1"}
+  - {source: E_gpt3, target: C1, type: SUPPORTS, weight: 0.95, source_ref: "Table 4"}
+  - {source: E_gpt3, target: MT_gpt3, type: MEASURED_BY, source_ref: "Table 4"}
+  - {source: E_gpt3, target: B_ft_gpt3, type: COMPARES_WITH, source_ref: "Table 4"}
+  - {source: E_ab_gpt3, target: M_lora, type: ABLATES, source_ref: "Table 5-6"}
+  - {source: E_lat, target: C2, type: SUPPORTS, weight: 0.95, source_ref: "Table 1"}
+  - {source: E_lat, target: MT_lat, type: MEASURED_BY, source_ref: "Table 1"}
+  - {source: E_lat, target: B_adapter_lat, type: COMPARES_WITH, source_ref: "Table 1"}
+  - {source: E_ab_lat, target: M_lora, type: ABLATES, source_ref: "Table 1"}

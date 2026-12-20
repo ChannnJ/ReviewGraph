@@ -1,0 +1,87 @@
+title: "Graph Attention Networks (arXiv:1710.10903v3) — Full-Text Reviewed"
+case_id: holdout_gat_reviewed
+scope: reviewed
+source_id: "arXiv:1710.10903v3"
+reviewed_range: "正文 Section 3 及 Table 2 (Transductive)、Table 3 (Inductive PPI)"
+nodes:
+  - id: M_attn
+    type: Method
+    text: "掩码图自注意力层 (Masked Self-Attentional Layer)"
+    is_core_module: true
+    source_ref: "Section 2.1"
+  - id: C_trans
+    type: Claim
+    text: "在直推引文基准（Cora/Citeseer/Pubmed）上达到或匹配 SOTA 分类精度"
+    claim_types: [accuracy]
+    required_metrics: [accuracy]
+    context_id: citation_transductive
+    baseline_required: sota
+    source_ref: "Abstract S5; Section 3.3 Table 2"
+  - id: C_ind
+    type: Claim
+    text: "在归纳 PPI 蛋白质交互基准上达到 SOTA Micro-F1"
+    claim_types: [accuracy, generalization]
+    required_metrics: [accuracy]
+    context_id: ppi_inductive
+    baseline_required: sota
+    source_ref: "Abstract S5; Section 3.3 Table 3"
+  - id: C_general
+    type: Claim
+    text: "掩码图自注意力可有效泛化到测试期完全未见过的归纳图结构"
+    claim_types: [generalization]
+    required_metrics: [accuracy]
+    context_id: ppi_inductive
+    baseline_required: sota
+    source_ref: "Abstract S4; Section 3.3"
+  - id: E_tab2
+    type: Experiment
+    text: "Cora/Citeseer/Pubmed 直推分类对比（未在 Table 2 列 Const-GAT 消融）"
+    status: completed
+    context_id: citation_transductive
+    cost: 2.0
+    source_ref: "Table 2"
+  - id: E_tab3
+    type: Experiment
+    text: "PPI 归纳多标签分类对比（含 GraphSAGE 与 Const-GAT）"
+    status: completed
+    context_id: ppi_inductive
+    cost: 2.5
+    source_ref: "Table 3"
+  - id: E_const_gat
+    type: Experiment
+    text: "Const-GAT 常量注意力消融对照（PPI 提升 3.9%）"
+    status: completed
+    context_id: ppi_inductive
+    cost: 1.5
+    source_ref: "Table 3; Section 3.3"
+  - id: MT_trans
+    type: Metric
+    text: "Classification Accuracy (%)"
+    metric_types: [accuracy]
+    source_ref: "Table 2"
+  - id: MT_ppi
+    type: Metric
+    text: "Micro-averaged F1 Score"
+    metric_types: [accuracy]
+    source_ref: "Table 3"
+  - id: B_gcn
+    type: Baseline
+    text: "GCN / MoNet / Planetoid"
+    strength: sota
+    source_ref: "Table 2"
+  - id: B_graphsage
+    type: Baseline
+    text: "GraphSAGE (LSTM/Pool/Mean)"
+    strength: sota
+    source_ref: "Table 3"
+edges:
+  - {source: C_trans, target: M_attn, type: DEPENDS_ON, source_ref: "Section 2.1"}
+  - {source: C_ind, target: M_attn, type: DEPENDS_ON, source_ref: "Section 2.1"}
+  - {source: E_tab2, target: C_trans, type: SUPPORTS, weight: 0.95, source_ref: "Table 2"}
+  - {source: E_tab2, target: MT_trans, type: MEASURED_BY, source_ref: "Table 2"}
+  - {source: E_tab2, target: B_gcn, type: COMPARES_WITH, source_ref: "Table 2"}
+  - {source: E_tab3, target: C_ind, type: SUPPORTS, weight: 0.95, source_ref: "Table 3"}
+  - {source: E_tab3, target: MT_ppi, type: MEASURED_BY, source_ref: "Table 3"}
+  - {source: E_tab3, target: B_graphsage, type: COMPARES_WITH, source_ref: "Table 3"}
+  - {source: E_const_gat, target: M_attn, type: ABLATES, source_ref: "Table 3"}
+  - {source: C_ind, target: C_general, type: SUPPORTS, weight: 0.9, source_ref: "Section 3.3"}
