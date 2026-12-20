@@ -1,0 +1,145 @@
+title: Untitled Argument Graph
+scope: idea
+nodes:
+- id: P1
+  type: Problem
+  text: KV-cache memory growth during long-context generation bottlenecks large language
+    model deployment on edge GPUs.
+  source_ref: S1
+- id: A1
+  type: Assumption
+  text: Attention scores in middle layers remain temporally stable across consecutive
+    decoding steps.
+  source_ref: S2
+  verified: null
+- id: M1
+  type: Method
+  text: 'SpecCache: predictive KV-cache eviction for edge LLMs combining a lightweight
+    eviction predictor and dynamic quantization.'
+  source_ref: S2
+  is_core_module: false
+- id: M2
+  type: Method
+  text: A lightweight eviction predictor module.
+  source_ref: S2
+  is_core_module: false
+- id: M3
+  type: Method
+  text: A dynamic quantization module.
+  source_ref: S2
+  is_core_module: false
+- id: C1
+  type: Claim
+  text: SpecCache aims to reduce peak memory usage by 50% on LongBench.
+  source_ref: S3
+  required_metrics:
+  - memory
+  context_id: LongBench
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: SpecCache aims to reduce end-to-end decoding latency on LongBench.
+  source_ref: S3
+  required_metrics:
+  - latency
+  context_id: LongBench
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: SpecCache aims to avoid degrading perplexity on LongBench.
+  source_ref: S3
+  required_metrics:
+  - accuracy
+  context_id: LongBench
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Evaluate SpecCache perplexity and peak memory usage against H2O and StreamingLLM
+    on LongBench.
+  source_ref: S4
+  status: planned
+  context_id: LongBench
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Conduct an ablation study on the eviction predictor module.
+  source_ref: S4
+  status: planned
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Peak memory usage.
+  source_ref: S4
+  metric_types: []
+- id: MT2
+  type: Metric
+  text: End-to-end decoding latency.
+  source_ref: S3
+  metric_types: []
+- id: MT3
+  type: Metric
+  text: Perplexity.
+  source_ref: S4
+  metric_types: []
+- id: B1
+  type: Baseline
+  text: H2O.
+  source_ref: S4
+  strength: unknown
+- id: B2
+  type: Baseline
+  text: StreamingLLM.
+  source_ref: S4
+  strength: unknown
+edges:
+- source: M1
+  target: A1
+  type: DEPENDS_ON
+  source_ref: S2
+- source: M1
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S2
+- source: M1
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S2
+- source: M2
+  target: A1
+  type: DEPENDS_ON
+  source_ref: S2
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S4
+- source: E1
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S4
+- source: E1
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S4
+- source: E1
+  target: B2
+  type: COMPARES_WITH
+  source_ref: S4
+- source: E2
+  target: M2
+  type: ABLATES
+  source_ref: S4

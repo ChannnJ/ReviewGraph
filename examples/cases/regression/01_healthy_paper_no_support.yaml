@@ -1,0 +1,18 @@
+title: "2A-01 Control: Remove Support"
+case_id: reg_01_no_support
+scope: reviewed
+source_id: syn-2a-01-ctrl
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: A1, type: Assumption, text: "已验证前置假设", verified: true}
+  - {id: M1, type: Method, text: "核心路由模块", is_core_module: true}
+  - {id: C1, type: Claim, text: "精度与延迟双优", claim_types: [accuracy, efficiency], required_metrics: [accuracy, latency], context_id: ctx1, baseline_required: standard, importance: 1.0}
+  - {id: E1, type: Experiment, text: "独立消融实验（未连向 C1）", status: completed, context_id: ctx1, cost: 2.0}
+  - {id: MT1, type: Metric, text: "Acc & Latency", metric_types: [accuracy, latency]}
+  - {id: B1, type: Baseline, text: "SOTA Baseline", strength: sota}
+edges:
+  - {source: M1, target: A1, type: DEPENDS_ON}
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E1, target: M1, type: ABLATES}

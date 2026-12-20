@@ -1,0 +1,23 @@
+title: "2B Negative Control 4: Diamond Duplicate Evidence Path from Single Experiment"
+case_id: neg_04_m1_diamond
+scope: reviewed
+source_id: syn-2b-neg4
+reviewed_range: "同一来源 E1 经两条子主张路径汇聚到 C1，核查告警集合不变并记录对分数的影响"
+nodes:
+  - {id: M1, type: Method, text: "核心模块 M1", is_core_module: true}
+  - {id: C_p1, type: Claim, text: "中间路径 1", required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: C_p2, type: Claim, text: "中间路径 2", required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: C1, type: Claim, text: "汇聚主主张", claim_types: [accuracy, efficiency], required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "单一共享实验", status: completed, context_id: ctx_m1, cost: 2.0}
+  - {id: E_ab, type: Experiment, text: "M1 消融实验", status: completed, context_id: ctx_m1, cost: 1.5}
+  - {id: MT1, type: Metric, text: "Acc & Latency", metric_types: [accuracy, latency]}
+  - {id: B1, type: Baseline, text: "Strong Baseline", strength: sota}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: E1, target: C_p1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: C_p2, type: SUPPORTS, weight: 0.9}
+  - {source: C_p1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: C_p2, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E_ab, target: M1, type: ABLATES}

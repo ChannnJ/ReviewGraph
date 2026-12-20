@@ -1,0 +1,77 @@
+title: "MobileNets (arXiv:1704.04861v1) — Full-Text Reviewed"
+case_id: holdout_mobilenet_reviewed
+scope: reviewed
+source_id: "arXiv:1704.04861v1"
+reviewed_range: "正文 Section 3-4 及 ImageNet 分类主表 Table 3-8"
+nodes:
+  - id: M_dsc
+    type: Method
+    text: "深度可分离卷积 (Depthwise Separable Convolution)"
+    is_core_module: true
+    source_ref: "Section 3.1"
+  - id: M_width
+    type: Method
+    text: "宽度乘子 α"
+    is_core_module: true
+    source_ref: "Section 3.3"
+  - id: M_res
+    type: Method
+    text: "分辨率乘子 ρ"
+    is_core_module: true
+    source_ref: "Section 3.4"
+  - id: C1
+    type: Claim
+    text: "在 ImageNet 上相比主流模型实现优异的延迟（latency）与精度权衡"
+    claim_types: [accuracy, efficiency]
+    required_metrics: [accuracy, latency]
+    context_id: imagenet_224
+    baseline_required: sota
+    source_ref: "Abstract S4-S5; Section 4.1"
+  - id: E_tab8
+    type: Experiment
+    text: "ImageNet 与 GoogleNet/VGG-16 对比实验（汇报 Top-1 精度与 Mult-Adds，未报硬件 ms 延迟）"
+    status: completed
+    context_id: imagenet_224
+    cost: 3.0
+    source_ref: "Table 8"
+  - id: E_ab_dsc
+    type: Experiment
+    text: "全卷积 MobileNet vs 深度可分离 MobileNet 消融"
+    status: completed
+    context_id: imagenet_224
+    cost: 2.0
+    source_ref: "Table 4"
+  - id: E_ab_width
+    type: Experiment
+    text: "宽度乘子变窄 vs 变浅消融及 α 缩放表"
+    status: completed
+    context_id: imagenet_224
+    cost: 2.0
+    source_ref: "Table 5; Table 6"
+  - id: E_ab_res
+    type: Experiment
+    text: "分辨率乘子 ρ 缩放表"
+    status: completed
+    context_id: imagenet_224
+    cost: 2.0
+    source_ref: "Table 7"
+  - id: MT_tab8
+    type: Metric
+    text: "ImageNet Top-1 Accuracy & Million Mult-Adds (FLOPs 代理指标)"
+    metric_types: [accuracy, flops]
+    source_ref: "Table 8"
+  - id: B_popular
+    type: Baseline
+    text: "GoogleNet / VGG-16"
+    strength: sota
+    source_ref: "Table 8"
+edges:
+  - {source: C1, target: M_dsc, type: DEPENDS_ON, source_ref: "Section 3.1"}
+  - {source: C1, target: M_width, type: DEPENDS_ON, source_ref: "Section 3.3"}
+  - {source: C1, target: M_res, type: DEPENDS_ON, source_ref: "Section 3.4"}
+  - {source: E_tab8, target: C1, type: SUPPORTS, weight: 0.9, source_ref: "Table 8"}
+  - {source: E_tab8, target: MT_tab8, type: MEASURED_BY, source_ref: "Table 8"}
+  - {source: E_tab8, target: B_popular, type: COMPARES_WITH, source_ref: "Table 8"}
+  - {source: E_ab_dsc, target: M_dsc, type: ABLATES, source_ref: "Table 4"}
+  - {source: E_ab_width, target: M_width, type: ABLATES, source_ref: "Table 5-6"}
+  - {source: E_ab_res, target: M_res, type: ABLATES, source_ref: "Table 7"}

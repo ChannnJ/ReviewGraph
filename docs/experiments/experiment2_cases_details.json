@@ -1,0 +1,1365 @@
+{
+  "exp2a": {
+    "all_passed": true,
+    "regression_count": 16,
+    "cross_scope_count": 8,
+    "failures": [],
+    "details": [
+      {
+        "case_id": "reg_01_healthy",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 80.8,
+        "finding_count": 0,
+        "errors": []
+      },
+      {
+        "case_id": "reg_01_no_support",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 0.0,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "reg_02_idea",
+        "group": "regression",
+        "scope": "idea",
+        "passed": true,
+        "score": null,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "reg_02_idea_mem",
+        "group": "regression",
+        "scope": "idea",
+        "passed": true,
+        "score": null,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "reg_02_idea_lat",
+        "group": "regression",
+        "scope": "idea",
+        "passed": true,
+        "score": null,
+        "finding_count": 0,
+        "errors": []
+      },
+      {
+        "case_id": "reg_03_ablation",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 59.8,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "reg_03_ablation_same",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 66.8,
+        "finding_count": 2,
+        "errors": []
+      },
+      {
+        "case_id": "reg_03_ablation_diff",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 59.8,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "reg_04_circ_weak",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 20.5,
+        "finding_count": 2,
+        "errors": []
+      },
+      {
+        "case_id": "reg_04_circ_fixed_bl",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 27.5,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "reg_05_fragile",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 21.5,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "reg_05_verified",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 85.0,
+        "finding_count": 0,
+        "errors": []
+      },
+      {
+        "case_id": "reg_05_four_hop",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 60.7,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "reg_06_contradict",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 12.5,
+        "finding_count": 2,
+        "errors": []
+      },
+      {
+        "case_id": "reg_06_contradict_dup",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 12.5,
+        "finding_count": 2,
+        "errors": []
+      },
+      {
+        "case_id": "reg_06_contradict_removed",
+        "group": "regression",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 27.5,
+        "finding_count": 1,
+        "errors": []
+      },
+      {
+        "case_id": "cross_01_acc_only",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 12.2,
+        "finding_count": 4,
+        "errors": []
+      },
+      {
+        "case_id": "cross_01b_acc_and_mem",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 12.2,
+        "finding_count": 4,
+        "errors": []
+      },
+      {
+        "case_id": "cross_02_same_exp_add_lat",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 27.2,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "cross_03_new_lat_no_bl",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 29.2,
+        "finding_count": 4,
+        "errors": []
+      },
+      {
+        "case_id": "cross_04_other_ctx_lat",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 12.2,
+        "finding_count": 4,
+        "errors": []
+      },
+      {
+        "case_id": "cross_05_excerpt",
+        "group": "cross_scope",
+        "scope": "excerpt",
+        "passed": true,
+        "score": null,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "cross_06_planned_only",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 0.0,
+        "finding_count": 3,
+        "errors": []
+      },
+      {
+        "case_id": "cross_07_recheck_no_bl",
+        "group": "cross_scope",
+        "scope": "reviewed",
+        "passed": true,
+        "score": 22.2,
+        "finding_count": 5,
+        "errors": []
+      }
+    ]
+  },
+  "exp2b": {
+    "mother_count": 3,
+    "case_count": 13,
+    "negative_controls_passed": true,
+    "neg_failures": [],
+    "full_graph": {
+      "micro": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_rule": {
+        "R2": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R3": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R5": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R6": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "tp_keys": [
+        [
+          "m1_v1_del_support",
+          "R2",
+          "C1",
+          ""
+        ],
+        [
+          "m1_v2_replace_metric",
+          "R3",
+          "C1",
+          "latency"
+        ],
+        [
+          "m1_v3_remove_baseline",
+          "R6",
+          "C1",
+          "accuracy"
+        ],
+        [
+          "m1_v3_remove_baseline",
+          "R6",
+          "C1",
+          "latency"
+        ],
+        [
+          "m2_v1_del_indirect_ablation",
+          "R5",
+          "M2",
+          "ctx_m2"
+        ],
+        [
+          "m3_v1_del_ablation",
+          "R5",
+          "M1",
+          "ctx_m3"
+        ],
+        [
+          "m3_v2_multi_cycle_and_r2",
+          "R2",
+          "C2",
+          ""
+        ],
+        [
+          "neg_03_m1v3_incompat_bl",
+          "R6",
+          "C1",
+          "accuracy"
+        ],
+        [
+          "neg_03_m1v3_incompat_bl",
+          "R6",
+          "C1",
+          "latency"
+        ]
+      ],
+      "fp_keys": [],
+      "fn_keys": [],
+      "duplicate_count": 0,
+      "clean_total": 6,
+      "clean_fp_cases": 0,
+      "clean_fp_rate": 0.0,
+      "known_applicable_total": 29,
+      "known_applicable_needs_review": 0,
+      "known_applicable_needs_review_rate": 0.0,
+      "gold_unknown_total": 0,
+      "gold_unknown_overclaim": 0
+    },
+    "direct_only": {
+      "micro": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.7272727272727273,
+        "recall": 0.8888888888888888,
+        "f1": 0.8
+      },
+      "per_rule": {
+        "R2": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.5714285714285714
+        },
+        "R3": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R5": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        "R6": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "tp_keys": [
+        [
+          "m1_v1_del_support",
+          "R2",
+          "C1",
+          ""
+        ],
+        [
+          "m1_v2_replace_metric",
+          "R3",
+          "C1",
+          "latency"
+        ],
+        [
+          "m1_v3_remove_baseline",
+          "R6",
+          "C1",
+          "accuracy"
+        ],
+        [
+          "m1_v3_remove_baseline",
+          "R6",
+          "C1",
+          "latency"
+        ],
+        [
+          "m3_v1_del_ablation",
+          "R5",
+          "M1",
+          "ctx_m3"
+        ],
+        [
+          "m3_v2_multi_cycle_and_r2",
+          "R2",
+          "C2",
+          ""
+        ],
+        [
+          "neg_03_m1v3_incompat_bl",
+          "R6",
+          "C1",
+          "accuracy"
+        ],
+        [
+          "neg_03_m1v3_incompat_bl",
+          "R6",
+          "C1",
+          "latency"
+        ]
+      ],
+      "fp_keys": [
+        [
+          "m2_multihop",
+          "R2",
+          "C_main",
+          ""
+        ],
+        [
+          "m2_v1_del_indirect_ablation",
+          "R2",
+          "C_main",
+          ""
+        ],
+        [
+          "neg_04_m1_diamond",
+          "R2",
+          "C1",
+          ""
+        ]
+      ],
+      "fn_keys": [
+        [
+          "m2_v1_del_indirect_ablation",
+          "R5",
+          "M2",
+          "ctx_m2"
+        ]
+      ],
+      "duplicate_count": 0,
+      "clean_total": 6,
+      "clean_fp_cases": 2,
+      "clean_fp_rate": 0.3333333333333333,
+      "known_applicable_total": 29,
+      "known_applicable_needs_review": 0,
+      "known_applicable_needs_review_rate": 0.0,
+      "gold_unknown_total": 0,
+      "gold_unknown_overclaim": 0
+    },
+    "by_group": {
+      "direct": {
+        "full_graph": {
+          "micro": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "per_rule": {
+            "R2": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R3": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R5": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R6": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "tp_keys": [
+            [
+              "m1_v1_del_support",
+              "R2",
+              "C1",
+              ""
+            ],
+            [
+              "m1_v2_replace_metric",
+              "R3",
+              "C1",
+              "latency"
+            ],
+            [
+              "m1_v3_remove_baseline",
+              "R6",
+              "C1",
+              "accuracy"
+            ],
+            [
+              "m1_v3_remove_baseline",
+              "R6",
+              "C1",
+              "latency"
+            ],
+            [
+              "m3_v1_del_ablation",
+              "R5",
+              "M1",
+              "ctx_m3"
+            ],
+            [
+              "m3_v2_multi_cycle_and_r2",
+              "R2",
+              "C2",
+              ""
+            ],
+            [
+              "neg_03_m1v3_incompat_bl",
+              "R6",
+              "C1",
+              "accuracy"
+            ],
+            [
+              "neg_03_m1v3_incompat_bl",
+              "R6",
+              "C1",
+              "latency"
+            ]
+          ],
+          "fp_keys": [],
+          "fn_keys": [],
+          "duplicate_count": 0,
+          "clean_total": 4,
+          "clean_fp_cases": 0,
+          "clean_fp_rate": 0.0,
+          "known_applicable_total": 21,
+          "known_applicable_needs_review": 0,
+          "known_applicable_needs_review_rate": 0.0,
+          "gold_unknown_total": 0,
+          "gold_unknown_overclaim": 0
+        },
+        "direct_only": {
+          "micro": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "per_rule": {
+            "R2": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R3": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R5": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R6": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "tp_keys": [
+            [
+              "m1_v1_del_support",
+              "R2",
+              "C1",
+              ""
+            ],
+            [
+              "m1_v2_replace_metric",
+              "R3",
+              "C1",
+              "latency"
+            ],
+            [
+              "m1_v3_remove_baseline",
+              "R6",
+              "C1",
+              "accuracy"
+            ],
+            [
+              "m1_v3_remove_baseline",
+              "R6",
+              "C1",
+              "latency"
+            ],
+            [
+              "m3_v1_del_ablation",
+              "R5",
+              "M1",
+              "ctx_m3"
+            ],
+            [
+              "m3_v2_multi_cycle_and_r2",
+              "R2",
+              "C2",
+              ""
+            ],
+            [
+              "neg_03_m1v3_incompat_bl",
+              "R6",
+              "C1",
+              "accuracy"
+            ],
+            [
+              "neg_03_m1v3_incompat_bl",
+              "R6",
+              "C1",
+              "latency"
+            ]
+          ],
+          "fp_keys": [],
+          "fn_keys": [],
+          "duplicate_count": 0,
+          "clean_total": 4,
+          "clean_fp_cases": 0,
+          "clean_fp_rate": 0.0,
+          "known_applicable_total": 21,
+          "known_applicable_needs_review": 0,
+          "known_applicable_needs_review_rate": 0.0,
+          "gold_unknown_total": 0,
+          "gold_unknown_overclaim": 0
+        },
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        }
+      },
+      "multihop": {
+        "full_graph": {
+          "micro": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "per_rule": {
+            "R2": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "R3": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "R5": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "R6": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            }
+          },
+          "tp_keys": [
+            [
+              "m2_v1_del_indirect_ablation",
+              "R5",
+              "M2",
+              "ctx_m2"
+            ]
+          ],
+          "fp_keys": [],
+          "fn_keys": [],
+          "duplicate_count": 0,
+          "clean_total": 2,
+          "clean_fp_cases": 0,
+          "clean_fp_rate": 0.0,
+          "known_applicable_total": 8,
+          "known_applicable_needs_review": 0,
+          "known_applicable_needs_review_rate": 0.0,
+          "gold_unknown_total": 0,
+          "gold_unknown_overclaim": 0
+        },
+        "direct_only": {
+          "micro": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "per_rule": {
+            "R2": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0,
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0
+            },
+            "R3": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "R5": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "R6": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            }
+          },
+          "tp_keys": [],
+          "fp_keys": [
+            [
+              "m2_multihop",
+              "R2",
+              "C_main",
+              ""
+            ],
+            [
+              "m2_v1_del_indirect_ablation",
+              "R2",
+              "C_main",
+              ""
+            ],
+            [
+              "neg_04_m1_diamond",
+              "R2",
+              "C1",
+              ""
+            ]
+          ],
+          "fn_keys": [
+            [
+              "m2_v1_del_indirect_ablation",
+              "R5",
+              "M2",
+              "ctx_m2"
+            ]
+          ],
+          "duplicate_count": 0,
+          "clean_total": 2,
+          "clean_fp_cases": 2,
+          "clean_fp_rate": 1.0,
+          "known_applicable_total": 8,
+          "known_applicable_needs_review": 0,
+          "known_applicable_needs_review_rate": 0.0,
+          "gold_unknown_total": 0,
+          "gold_unknown_overclaim": 0
+        },
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "m2_multihop",
+              "R2",
+              "C_main",
+              ""
+            ],
+            [
+              "m2_v1_del_indirect_ablation",
+              "R2",
+              "C_main",
+              ""
+            ],
+            [
+              "m2_v1_del_indirect_ablation",
+              "R5",
+              "M2",
+              "ctx_m2"
+            ],
+            [
+              "neg_04_m1_diamond",
+              "R2",
+              "C1",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        }
+      }
+    },
+    "comparison": {
+      "fixed_by_full": [
+        [
+          "m2_multihop",
+          "R2",
+          "C_main",
+          ""
+        ],
+        [
+          "m2_v1_del_indirect_ablation",
+          "R2",
+          "C_main",
+          ""
+        ],
+        [
+          "m2_v1_del_indirect_ablation",
+          "R5",
+          "M2",
+          "ctx_m2"
+        ],
+        [
+          "neg_04_m1_diamond",
+          "R2",
+          "C1",
+          ""
+        ]
+      ],
+      "introduced_by_full": [],
+      "both_wrong": []
+    },
+    "diamond_analysis": {
+      "case_id": "neg_04_m1_diamond",
+      "claim_id": "C1",
+      "base_score": 0.765,
+      "diamond_score": 0.827961699375,
+      "main_alerts_unchanged": true,
+      "note": "Noisy-OR 沿双路径聚合会抬高重复来源的启发式 score，R2/R3/R5/R6 证据覆盖告警集合保持不变。"
+    },
+    "excluded_cycle_claims": 1,
+    "case_records": [
+      {
+        "case_id": "m1_direct",
+        "role": "mother",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "干净母图 1（直接实证）",
+        "full_confirmed": [],
+        "direct_confirmed": []
+      },
+      {
+        "case_id": "m2_multihop",
+        "role": "mother",
+        "group": "multihop",
+        "mother_id": "m2_multihop",
+        "change_desc": "干净母图 2（多跳子主张与多跳模块依赖）",
+        "full_confirmed": [],
+        "direct_confirmed": [
+          [
+            "R2",
+            "C_main",
+            ""
+          ]
+        ]
+      },
+      {
+        "case_id": "m3_shared",
+        "role": "mother",
+        "group": "direct",
+        "mother_id": "m3_shared",
+        "change_desc": "干净母图 3（共享模块与已验证假设）",
+        "full_confirmed": [],
+        "direct_confirmed": []
+      },
+      {
+        "case_id": "m1_v1_del_support",
+        "role": "mutation",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "删除 M1 的 E1->C1 SUPPORTS 边",
+        "full_confirmed": [
+          [
+            "R2",
+            "C1",
+            ""
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R2",
+            "C1",
+            ""
+          ]
+        ]
+      },
+      {
+        "case_id": "m1_v2_replace_metric",
+        "role": "mutation",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "将 MT1 中 latency 替换为 memory",
+        "full_confirmed": [
+          [
+            "R3",
+            "C1",
+            "latency"
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R3",
+            "C1",
+            "latency"
+          ]
+        ]
+      },
+      {
+        "case_id": "m1_v3_remove_baseline",
+        "role": "mutation",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "删除 M1 的 E1->B1 COMPARES_WITH 边",
+        "full_confirmed": [
+          [
+            "R6",
+            "C1",
+            "accuracy"
+          ],
+          [
+            "R6",
+            "C1",
+            "latency"
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R6",
+            "C1",
+            "accuracy"
+          ],
+          [
+            "R6",
+            "C1",
+            "latency"
+          ]
+        ]
+      },
+      {
+        "case_id": "m2_v1_del_indirect_ablation",
+        "role": "mutation",
+        "group": "multihop",
+        "mother_id": "m2_multihop",
+        "change_desc": "删除 M2 中间接依赖模块 M2 的 E_ab2->M2 ABLATES 边",
+        "full_confirmed": [
+          [
+            "R5",
+            "M2",
+            "ctx_m2"
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R2",
+            "C_main",
+            ""
+          ]
+        ]
+      },
+      {
+        "case_id": "m3_v1_del_ablation",
+        "role": "mutation",
+        "group": "direct",
+        "mother_id": "m3_shared",
+        "change_desc": "删除 M3 的 E_ab1->M1 ABLATES 边",
+        "full_confirmed": [
+          [
+            "R5",
+            "M1",
+            "ctx_m3"
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R5",
+            "M1",
+            "ctx_m3"
+          ]
+        ]
+      },
+      {
+        "case_id": "m3_v2_multi_cycle_and_r2",
+        "role": "mutation",
+        "group": "direct",
+        "mother_id": "m3_shared",
+        "change_desc": "多缺陷组：C1->A1 回边构成环路（抑制 C1 的 R2/R3/R6），同时删除 C2 的实验 E2",
+        "full_confirmed": [
+          [
+            "R2",
+            "C2",
+            ""
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R2",
+            "C2",
+            ""
+          ]
+        ]
+      },
+      {
+        "case_id": "neg_01_m1_shuffled",
+        "role": "negative_control",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "负对照 1：打乱 M1 节点和边顺序",
+        "full_confirmed": [],
+        "direct_confirmed": []
+      },
+      {
+        "case_id": "neg_02_m1_irrelevant_exp",
+        "role": "negative_control",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "负对照 2：加入无关孤立实验",
+        "full_confirmed": [],
+        "direct_confirmed": []
+      },
+      {
+        "case_id": "neg_03_m1v3_incompat_bl",
+        "role": "negative_control",
+        "group": "direct",
+        "mother_id": "m1_direct",
+        "change_desc": "负对照 3：向缺基线变体加入不相容条件下的强基线，预期 R6 告警集合不变",
+        "full_confirmed": [
+          [
+            "R6",
+            "C1",
+            "accuracy"
+          ],
+          [
+            "R6",
+            "C1",
+            "latency"
+          ]
+        ],
+        "direct_confirmed": [
+          [
+            "R6",
+            "C1",
+            "accuracy"
+          ],
+          [
+            "R6",
+            "C1",
+            "latency"
+          ]
+        ]
+      },
+      {
+        "case_id": "neg_04_m1_diamond",
+        "role": "negative_control",
+        "group": "multihop",
+        "mother_id": "m1_direct",
+        "change_desc": "负对照 4：同一来源 E1 经 C_p1/C_p2 两条路径到达 C1 的菱形结构",
+        "full_confirmed": [],
+        "direct_confirmed": [
+          [
+            "R2",
+            "C1",
+            ""
+          ]
+        ]
+      }
+    ]
+  },
+  "exp2c": {
+    "executed": true,
+    "paper_count": 3,
+    "is_exploratory": false,
+    "full_graph": {
+      "micro": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_rule": {
+        "R2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "R3": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R5": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "tp_keys": [
+        [
+          "holdout_gat_reviewed",
+          "R5",
+          "M_attn",
+          "citation_transductive"
+        ],
+        [
+          "holdout_mobilenet_reviewed",
+          "R3",
+          "C1",
+          "latency"
+        ]
+      ],
+      "fp_keys": [],
+      "fn_keys": [],
+      "duplicate_count": 0,
+      "clean_total": 1,
+      "clean_fp_cases": 0,
+      "clean_fp_rate": 0.0,
+      "known_applicable_total": 28,
+      "known_applicable_needs_review": 0,
+      "known_applicable_needs_review_rate": 0.0,
+      "gold_unknown_total": 0,
+      "gold_unknown_overclaim": 0
+    },
+    "direct_only": {
+      "micro": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "per_rule": {
+        "R2": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        },
+        "R3": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R5": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "R6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "tp_keys": [
+        [
+          "holdout_gat_reviewed",
+          "R5",
+          "M_attn",
+          "citation_transductive"
+        ],
+        [
+          "holdout_mobilenet_reviewed",
+          "R3",
+          "C1",
+          "latency"
+        ]
+      ],
+      "fp_keys": [
+        [
+          "holdout_gat_reviewed",
+          "R2",
+          "C_general",
+          ""
+        ]
+      ],
+      "fn_keys": [],
+      "duplicate_count": 0,
+      "clean_total": 1,
+      "clean_fp_cases": 0,
+      "clean_fp_rate": 0.0,
+      "known_applicable_total": 28,
+      "known_applicable_needs_review": 0,
+      "known_applicable_needs_review_rate": 0.0,
+      "gold_unknown_total": 0,
+      "gold_unknown_overclaim": 0
+    },
+    "comparison": {
+      "fixed_by_full": [
+        [
+          "holdout_gat_reviewed",
+          "R2",
+          "C_general",
+          ""
+        ]
+      ],
+      "introduced_by_full": [],
+      "both_wrong": []
+    },
+    "paper_diffs": [
+      {
+        "paper_id": "p1_lora",
+        "case_id": "holdout_lora_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_lora_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p2_mobilenet",
+        "case_id": "holdout_mobilenet_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_mobilenet_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p3_gat",
+        "case_id": "holdout_gat_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_gat_reviewed",
+              "R2",
+              "C_general",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_gat_excerpt",
+          "excerpt_needs_review": 5,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      }
+    ],
+    "excerpt_pairing": {
+      "paired_count": 3,
+      "excerpt_needs_review_count": 13,
+      "excerpt_overclaims": 0
+    }
+  }
+}

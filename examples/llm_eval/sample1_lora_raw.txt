@@ -1,0 +1,207 @@
+ {
+  "scope": "excerpt",
+  "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "Full fine-tuning of large pre-trained language models such as GPT-3 175B is prohibitively expensive.",
+      "source_ref": "S1"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "Low-Rank Adaptation (LoRA) freezes pre-trained model weights and injects trainable rank decomposition matrices into each Transformer layer.",
+      "source_ref": "S2"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "Merge the learned matrices into the frozen model weights at deployment.",
+      "source_ref": "S5"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "LoRA can reduce the number of trainable parameters by a factor of 10,000 compared to GPT-3 175B fine-tuned with Adam.",
+      "claim_type": "efficiency",
+      "required_metrics": [],
+      "baseline_required": true,
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "LoRA can reduce GPU memory requirements by a factor of 3 compared to GPT-3 175B fine-tuned with Adam.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "memory"
+      ],
+      "baseline_required": true,
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "LoRA achieves model quality on par with or better than full fine-tuning on RoBERTa, DeBERTa, GPT-2, and GPT-3 despite having fewer trainable parameters.",
+      "claim_type": "accuracy",
+      "required_metrics": [
+        "accuracy"
+      ],
+      "baseline_required": true,
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "text": "Unlike adapters, LoRA introduces no additional inference latency.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "latency"
+      ],
+      "baseline_required": true,
+      "context_id": null,
+      "source_ref": "S5"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Compare LoRA with GPT-3 175B fine-tuned using Adam in terms of trainable parameter count and GPU memory requirements.",
+      "status": "completed",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Compare LoRA with full fine-tuning in terms of model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3.",
+      "status": "completed",
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "GPU memory requirement.",
+      "metric_type": "memory",
+      "source_ref": "S3"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "Model quality; the specific evaluation metric is not stated.",
+      "metric_type": "accuracy",
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "text": "Additional inference latency.",
+      "metric_type": "latency",
+      "source_ref": "S5"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "GPT-3 175B fully fine-tuned with Adam.",
+      "strength": "unknown",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "Full fine-tuning of RoBERTa, DeBERTa, GPT-2, and GPT-3.",
+      "strength": "unknown",
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "B3",
+      "type": "Baseline",
+      "text": "Adapter-based model adaptation.",
+      "strength": "unknown",
+      "context_id": null,
+      "source_ref": "S5"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M2",
+      "target": "M1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "C2",
+      "target": "M1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "C3",
+      "target": "M1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "C4",
+      "target": "M1",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "C4",
+      "target": "M2",
+      "type": "DEPENDS_ON"
+    },
+    {
+      "source": "E1",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 1.0
+    },
+    {
+      "source": "E1",
+      "target": "C2",
+      "type": "SUPPORTS",
+      "weight": 1.0
+    },
+    {
+      "source": "E2",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 1.0
+    },
+    {
+      "source": "M2",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY"
+    },
+    {
+      "source": "E2",
+      "target": "MT2",
+      "type": "MEASURED_BY"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH"
+    },
+    {
+      "source": "E2",
+      "target": "B2",
+      "type": "COMPARES_WITH"
+    }
+  ]
+}

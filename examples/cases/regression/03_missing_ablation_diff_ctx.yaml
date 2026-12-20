@@ -1,0 +1,20 @@
+title: "2A-03 Control: Add Different-Context Ablation for M1"
+case_id: reg_03_ablation_diff
+scope: reviewed
+source_id: syn-2a-03-diff
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: M1, type: Method, text: "模块 1", is_core_module: true}
+  - {id: M2, type: Method, text: "模块 2", is_core_module: true}
+  - {id: M3, type: Method, text: "模块 3", is_core_module: true}
+  - {id: C1, type: Claim, text: "三模块协同提升精度", claim_types: [accuracy], required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: E1, type: Experiment, text: "端到端主实验", status: completed, context_id: ctx1}
+  - {id: E_ab1, type: Experiment, text: "异条件 M1 消融", status: completed, context_id: ctx_other}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: C1, target: M2, type: DEPENDS_ON}
+  - {source: C1, target: M3, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.95}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E_ab1, target: M1, type: ABLATES}

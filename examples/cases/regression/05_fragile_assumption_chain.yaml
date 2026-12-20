@@ -1,0 +1,19 @@
+title: "2A-05 Fragile Shared Assumption Chain"
+case_id: reg_05_fragile
+scope: reviewed
+source_id: syn-2a-05
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: A1, type: Assumption, text: "共享未验证假设", verified: false}
+  - {id: C1, type: Claim, text: "主张 1", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C2, type: Claim, text: "主张 2", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: E1, type: Experiment, text: "E1", status: completed, context_id: ctx1}
+  - {id: E2, type: Experiment, text: "E2", status: completed, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+edges:
+  - {source: C1, target: A1, type: DEPENDS_ON}
+  - {source: C2, target: A1, type: DEPENDS_ON}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 1.0}
+  - {source: E2, target: C2, type: SUPPORTS, weight: 1.0}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E2, target: MT1, type: MEASURED_BY}

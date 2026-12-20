@@ -1,0 +1,5 @@
+Title: SpecCache: Predictive KV-Cache Eviction for Edge LLMs (Idea Draft)
+S1: Deploying large language models on edge GPUs is bottlenecked by KV-cache memory growth during long-context generation.
+S2: Assuming that attention scores in middle layers remain temporally stable across consecutive decoding steps, we plan to design a lightweight eviction predictor module and a dynamic quantization module.
+S3: Our proposed method aims to cut peak memory usage by 50% and achieve faster end-to-end decoding latency without degrading perplexity on LongBench.
+S4: In our planned experiments, we will evaluate perplexity and peak memory against standard H2O and StreamingLLM baselines on LongBench, and conduct an ablation on the eviction predictor.

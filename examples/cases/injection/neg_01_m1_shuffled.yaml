@@ -1,0 +1,18 @@
+title: "2B Negative Control 1: Shuffled Node and Edge Order of M1"
+case_id: neg_01_m1_shuffled
+scope: reviewed
+source_id: syn-2b-neg1
+reviewed_range: "打乱 M1 节点与边顺序"
+nodes:
+  - {id: B1, type: Baseline, text: "Strong Baseline", strength: sota}
+  - {id: MT1, type: Metric, text: "Acc & Latency", metric_types: [accuracy, latency]}
+  - {id: E_ab, type: Experiment, text: "M1 消融实验", status: completed, context_id: ctx_m1, cost: 1.5}
+  - {id: C1, type: Claim, text: "直接实验同时覆盖精度与延迟", claim_types: [accuracy, efficiency], required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "主对比实验", status: completed, context_id: ctx_m1, cost: 2.0}
+  - {id: M1, type: Method, text: "核心模块 M1", is_core_module: true}
+edges:
+  - {source: E_ab, target: M1, type: ABLATES}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: C1, type: SUPPORTS, weight: 0.9}
+  - {source: C1, target: M1, type: DEPENDS_ON}

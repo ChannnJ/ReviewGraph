@@ -1,0 +1,52 @@
+title: "FastSparseAttn: Dynamic Token Routing for Long-Context LLMs"
+scope: reviewed
+source_id: synthetic-fast-sparse
+reviewed_range: "模拟案例的全部方法、实验与对照记录"
+nodes:
+  - id: A1
+    type: Assumption
+    text: "长文本注意力矩阵具有局部块稀疏性"
+    verified: false
+  - id: M1
+    type: Method
+    text: "轻量动态路由门控模块"
+    is_core_module: true
+  - id: C1
+    type: Claim
+    text: "端到端推理延迟降低 40% 且精度无损"
+    claim_types: [efficiency, accuracy]
+    required_metrics: [latency, accuracy]
+    context_id: longbench_test_v1
+    baseline_required: standard
+    importance: 1.0
+  - id: E1
+    type: Experiment
+    text: "LongBench 基准精度对比实验"
+    status: completed
+    context_id: longbench_test_v1
+    cost: 2.0
+  - id: MT1
+    type: Metric
+    text: "Exact Match / F1"
+    metric_types: [accuracy]
+  - id: B1
+    type: Baseline
+    text: "FlashAttention-2"
+    strength: sota
+edges:
+  - source: C1
+    target: M1
+    type: DEPENDS_ON
+  - source: M1
+    target: A1
+    type: DEPENDS_ON
+  - source: E1
+    target: C1
+    type: SUPPORTS
+    weight: 0.9
+  - source: E1
+    target: MT1
+    type: MEASURED_BY
+  - source: E1
+    target: B1
+    type: COMPARES_WITH

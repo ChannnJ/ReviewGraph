@@ -1,0 +1,13 @@
+title: "2A-06 Control: Remove Contradictions"
+case_id: reg_06_contradict_removed
+scope: reviewed
+source_id: syn-2a-06-rem
+reviewed_range: "全案例已核查"
+nodes:
+  - {id: C1, type: Claim, text: "主张 1", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: C2, type: Claim, text: "主张 2", required_metrics: [accuracy], context_id: ctx1, baseline_required: none}
+  - {id: E1, type: Experiment, text: "E1", status: completed, context_id: ctx1}
+  - {id: MT1, type: Metric, text: "Accuracy", metric_types: [accuracy]}
+edges:
+  - {source: E1, target: C1, type: SUPPORTS, weight: 1.0}
+  - {source: E1, target: MT1, type: MEASURED_BY}

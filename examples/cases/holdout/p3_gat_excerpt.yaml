@@ -1,0 +1,38 @@
+title: "Graph Attention Networks (arXiv:1710.10903v3) — Abstract Excerpt"
+case_id: holdout_gat_excerpt
+scope: excerpt
+source_id: "arXiv:1710.10903v3"
+nodes:
+  - id: M_attn
+    type: Method
+    text: "掩码图自注意力层 (Masked Self-Attentional Layer)"
+    is_core_module: true
+    source_ref: "Abstract S1-S2"
+  - id: C_trans
+    type: Claim
+    text: "在直推引文基准（Cora/Citeseer/Pubmed）上达到或匹配 SOTA 分类精度"
+    claim_types: [accuracy]
+    required_metrics: [accuracy]
+    context_id: citation_transductive
+    baseline_required: sota
+    source_ref: "Abstract S5"
+  - id: C_ind
+    type: Claim
+    text: "在归纳 PPI 蛋白质交互基准上达到 SOTA Micro-F1"
+    claim_types: [accuracy, generalization]
+    required_metrics: [accuracy]
+    context_id: ppi_inductive
+    baseline_required: sota
+    source_ref: "Abstract S4-S5"
+  - id: C_general
+    type: Claim
+    text: "掩码图自注意力可有效泛化到测试期完全未见过的归纳图结构"
+    claim_types: [generalization]
+    required_metrics: [accuracy]
+    context_id: ppi_inductive
+    baseline_required: sota
+    source_ref: "Abstract S4"
+edges:
+  - {source: C_trans, target: M_attn, type: DEPENDS_ON, source_ref: "Abstract S1-S5"}
+  - {source: C_ind, target: M_attn, type: DEPENDS_ON, source_ref: "Abstract S1-S5"}
+  - {source: C_ind, target: C_general, type: SUPPORTS, weight: 0.9, source_ref: "Abstract S4-S5"}

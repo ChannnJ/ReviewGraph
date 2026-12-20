@@ -1,0 +1,17 @@
+title: "2B Mutation M1-V1: Delete Support Edge"
+case_id: m1_v1_del_support
+scope: reviewed
+source_id: syn-2b-m1-v1
+reviewed_range: "删除 E1->C1 SUPPORTS"
+nodes:
+  - {id: M1, type: Method, text: "核心模块 M1", is_core_module: true}
+  - {id: C1, type: Claim, text: "直接实验同时覆盖精度与延迟", claim_types: [accuracy, efficiency], required_metrics: [accuracy, latency], context_id: ctx_m1, baseline_required: standard}
+  - {id: E1, type: Experiment, text: "主对比实验（断连）", status: completed, context_id: ctx_m1, cost: 2.0}
+  - {id: E_ab, type: Experiment, text: "M1 消融实验", status: completed, context_id: ctx_m1, cost: 1.5}
+  - {id: MT1, type: Metric, text: "Acc & Latency", metric_types: [accuracy, latency]}
+  - {id: B1, type: Baseline, text: "Strong Baseline", strength: sota}
+edges:
+  - {source: C1, target: M1, type: DEPENDS_ON}
+  - {source: E1, target: MT1, type: MEASURED_BY}
+  - {source: E1, target: B1, type: COMPARES_WITH}
+  - {source: E_ab, target: M1, type: ABLATES}

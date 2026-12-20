@@ -1,0 +1,197 @@
+ {
+  "scope": "idea",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "KV-cache memory growth during long-context generation bottlenecks large language model deployment on edge GPUs.",
+      "source_ref": "S1"
+    },
+    {
+      "id": "A1",
+      "type": "Assumption",
+      "text": "Attention scores in middle layers remain temporally stable across consecutive decoding steps.",
+      "verified": null,
+      "source_ref": "S2"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "SpecCache: predictive KV-cache eviction for edge LLMs combining a lightweight eviction predictor and dynamic quantization.",
+      "source_ref": "S2"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "A lightweight eviction predictor module.",
+      "source_ref": "S2"
+    },
+    {
+      "id": "M3",
+      "type": "Method",
+      "text": "A dynamic quantization module.",
+      "source_ref": "S2"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "SpecCache aims to reduce peak memory usage by 50% on LongBench.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "memory"
+      ],
+      "baseline_required": "unknown",
+      "context_id": "LongBench",
+      "source_ref": "S3"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "SpecCache aims to reduce end-to-end decoding latency on LongBench.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "latency"
+      ],
+      "baseline_required": "unknown",
+      "context_id": "LongBench",
+      "source_ref": "S3"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "SpecCache aims to avoid degrading perplexity on LongBench.",
+      "claim_type": "accuracy",
+      "required_metrics": [
+        "accuracy"
+      ],
+      "baseline_required": "unknown",
+      "context_id": "LongBench",
+      "source_ref": "S3"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Evaluate SpecCache perplexity and peak memory usage against H2O and StreamingLLM on LongBench.",
+      "status": "planned",
+      "context_id": "LongBench",
+      "source_ref": "S4"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Conduct an ablation study on the eviction predictor module.",
+      "status": "planned",
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "Peak memory usage.",
+      "metric_type": "memory",
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "End-to-end decoding latency.",
+      "metric_type": "latency",
+      "source_ref": "S3"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "text": "Perplexity.",
+      "metric_type": "accuracy",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "H2O.",
+      "strength": "unknown",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "StreamingLLM.",
+      "strength": "unknown",
+      "source_ref": "S4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "A1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "M1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "M1",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "M2",
+      "target": "A1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C3",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT3",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "B2",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "M2",
+      "type": "ABLATES",
+      "source_ref": "S4"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+title: Untitled Argument Graph
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Prior graph convolution methods, particularly spectral-based graph neural
+    networks, face challenges involving costly matrix operations and the need to know
+    the graph structure upfront.
+  source_ref: '[''S1'', ''S2'', ''S3'']'
+- id: M1
+  type: Method
+  text: Graph Attention Networks (GATs), neural network architectures that operate
+    on graph-structured data using masked self-attentional layers.
+  source_ref: '[''S1'']'
+  is_core_module: false
+- id: M2
+  type: Method
+  text: Stack masked self-attentional layers in which nodes attend over their neighborhoods'
+    features, allowing different weights to be assigned to different neighboring nodes.
+  source_ref: '[''S2'']'
+  is_core_module: false
+- id: C1
+  type: Claim
+  text: GATs enable differential weighting of neighboring nodes without requiring
+    costly matrix operations.
+  source_ref: '[''S2'']'
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: GATs do not require knowledge of the graph structure upfront and are readily
+    applicable to both inductive and transductive problems.
+  source_ref: '[''S2'', ''S3'']'
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: 'GAT models achieve or match state-of-the-art results across four established
+    inductive and transductive graph benchmarks: Cora, Citeseer, Pubmed, and PPI.'
+  source_ref: '[''S4'']'
+  context_id: graph_benchmarks_cora_citeseer_pubmed_ppi
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Evaluate GAT models on the Cora citation network dataset.
+  source_ref: '[''S4'']'
+  status: completed
+  context_id: cora
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Evaluate GAT models on the Citeseer citation network dataset.
+  source_ref: '[''S4'']'
+  status: completed
+  context_id: citeseer
+  cost: 1.0
+- id: E3
+  type: Experiment
+  text: Evaluate GAT models on the Pubmed citation network dataset.
+  source_ref: '[''S4'']'
+  status: completed
+  context_id: pubmed
+  cost: 1.0
+- id: E4
+  type: Experiment
+  text: Evaluate GAT models on a protein-protein interaction (PPI) dataset.
+  source_ref: '[''S4'']'
+  status: completed
+  context_id: ppi
+  cost: 1.0
+- id: B1
+  type: Baseline
+  text: Previously established state-of-the-art results on the four graph benchmarks;
+    specific competing methods are not identified.
+  source_ref: '[''S4'']'
+  strength: unknown
+edges:
+- source: M1
+  target: M2
+  type: DEPENDS_ON
+- source: C1
+  target: M2
+  type: DEPENDS_ON
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+- source: C2
+  target: M2
+  type: DEPENDS_ON
+- source: C3
+  target: M1
+  type: DEPENDS_ON
+- source: E1
+  target: M1
+  type: DEPENDS_ON
+- source: E2
+  target: M1
+  type: DEPENDS_ON
+- source: E3
+  target: M1
+  type: DEPENDS_ON
+- source: E4
+  target: M1
+  type: DEPENDS_ON
+- source: E1
+  target: C3
+  type: SUPPORTS
+- source: E2
+  target: C3
+  type: SUPPORTS
+- source: E3
+  target: C3
+  type: SUPPORTS
+- source: E4
+  target: C3
+  type: SUPPORTS
+- source: E1
+  target: B1
+  type: COMPARES_WITH
+- source: E2
+  target: B1
+  type: COMPARES_WITH
+- source: E3
+  target: B1
+  type: COMPARES_WITH
+- source: E4
+  target: B1
+  type: COMPARES_WITH
