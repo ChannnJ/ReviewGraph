@@ -64,7 +64,6 @@ def _default_openai_compatible_call(
     endpoint = base_url.rstrip("/") + "/chat/completions"
     payload = {
         "model": model,
-        "temperature": 0.0,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_text},
@@ -76,6 +75,7 @@ def _default_openai_compatible_call(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            "User-Agent": "OpenAI/Python ReviewGraph/0.1",
         },
         method="POST",
     )

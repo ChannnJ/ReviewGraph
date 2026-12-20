@@ -1,0 +1,303 @@
+ {
+  "scope": "excerpt",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "description": "Develop efficient, lightweight deep neural networks for mobile and embedded vision applications.",
+      "context_id": null,
+      "source_ref": "S1"
+    },
+    {
+      "id": "P2",
+      "type": "Problem",
+      "description": "Manage the tradeoff between inference latency and model accuracy.",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "description": "MobileNets, a class of efficient convolutional neural networks for mobile and embedded vision applications.",
+      "context_id": null,
+      "source_ref": "S1"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "description": "A streamlined architecture using depthwise separable convolutions to build lightweight deep neural networks.",
+      "context_id": null,
+      "source_ref": "S2"
+    },
+    {
+      "id": "M3",
+      "type": "Method",
+      "description": "Width multiplier, a global hyperparameter for controlling the latency-accuracy tradeoff.",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "M4",
+      "type": "Method",
+      "description": "Resolution multiplier, a global hyperparameter for controlling the latency-accuracy tradeoff.",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "description": "MobileNets provide efficient, lightweight deep neural networks for mobile and embedded vision applications.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "latency"
+      ],
+      "baseline_required": "unknown",
+      "context_id": null,
+      "source_ref": "S1"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "description": "The width multiplier and resolution multiplier enable efficient tradeoffs between latency and accuracy.",
+      "claim_type": "efficiency",
+      "required_metrics": [
+        "latency",
+        "accuracy"
+      ],
+      "baseline_required": "unknown",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "description": "MobileNets achieve strong performance compared with other popular models on ImageNet classification.",
+      "claim_type": "accuracy",
+      "required_metrics": [
+        "accuracy"
+      ],
+      "baseline_required": true,
+      "context_id": "imagenet_classification",
+      "source_ref": "S4"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "description": "MobileNets are effective across multiple vision applications, including object detection, fine-grained classification, face attributes, and large-scale geo-localization.",
+      "claim_type": "generalization",
+      "required_metrics": [],
+      "baseline_required": "unknown",
+      "context_id": "multiple_vision_applications",
+      "source_ref": "S5"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "description": "Extensive experiments examining resource and accuracy tradeoffs.",
+      "status": "completed",
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "description": "Comparative evaluation of MobileNets against other popular models on ImageNet classification.",
+      "status": "completed",
+      "context_id": "imagenet_classification",
+      "source_ref": "S4"
+    },
+    {
+      "id": "E3",
+      "type": "Experiment",
+      "description": "Evaluation of MobileNets for object detection.",
+      "status": "completed",
+      "context_id": "object_detection",
+      "source_ref": "S5"
+    },
+    {
+      "id": "E4",
+      "type": "Experiment",
+      "description": "Evaluation of MobileNets for fine-grained classification.",
+      "status": "completed",
+      "context_id": "fine_grained_classification",
+      "source_ref": "S5"
+    },
+    {
+      "id": "E5",
+      "type": "Experiment",
+      "description": "Evaluation of MobileNets for face attributes.",
+      "status": "completed",
+      "context_id": "face_attributes",
+      "source_ref": "S5"
+    },
+    {
+      "id": "E6",
+      "type": "Experiment",
+      "description": "Evaluation of MobileNets for large-scale geo-localization.",
+      "status": "completed",
+      "context_id": "large_scale_geo_localization",
+      "source_ref": "S5"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "description": "Latency.",
+      "metric_type": "latency",
+      "context_id": null,
+      "source_ref": "S3"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "description": "Model accuracy in resource-accuracy tradeoff experiments.",
+      "metric_type": "accuracy",
+      "context_id": null,
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "description": "ImageNet classification accuracy.",
+      "metric_type": "accuracy",
+      "context_id": "imagenet_classification",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "description": "Other popular models used for comparison on ImageNet classification, not individually identified in the excerpt.",
+      "strength": "unknown",
+      "context_id": "imagenet_classification",
+      "source_ref": "S4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "P1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S1"
+    },
+    {
+      "source": "M1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "M3",
+      "target": "P2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "M4",
+      "target": "P2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S1"
+    },
+    {
+      "source": "C1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C2",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C2",
+      "target": "M4",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C3",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "C4",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "E1",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "C2",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E3",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "source": "E4",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "source": "E5",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "source": "E6",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "source": "E1",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "MT3",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    }
+  ]
+}

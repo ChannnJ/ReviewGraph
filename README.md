@@ -126,8 +126,10 @@ python -m pytest -v
   - 在 `rand_U14_K16` 上，暴力回溯探索 `131,071` 个节点，精确 B&B 仅探索 `362` 个节点（**剪枝缩减率 99.72%**），耗时 `1.94ms`；
   - 在 `rand_U18_K24` 上，精确 B&B 耗时仅 `14.49ms` 求得全局最优解。
 
-### 实验 4：LLM 文本抽取评估（输入样本已就绪，待配置 API Key 实跑）
-- 抽取器、System Prompt、Schema 守卫、离线 mock 单测以及 3 篇公开 CS 摘要纯文本样本（`examples/llm_eval/sample1~3_*.txt`）已就绪；配置临时环境变量 `REVIEWGRAPH_API_KEY` 后即可一键实跑抽取并将脱敏快照与失败案例分析固化至 `examples/llm_eval/`。
+### 实验 4：LLM 文本抽取评估与失败案例分析（完整报告见 `docs/experiments/experiment4_llm_eval.md`）
+- 使用 OpenAI 兼容接口（模型 `gpt-6.3-astra`）对 4 篇样本（LoRA / MobileNets / GAT 摘要 + SpecCache Idea 草稿）完成真实在线抽取，脱敏快照存放在 `examples/llm_eval/`：
+  - **通过率与护栏验证**：2/4 通过严格 Schema 校验（`sample3_gat`、`sample4_idea`），2/4 因模型将枚举字段 `baseline_required` 误输出为布尔值 `true` 被确定性校验器精准拦截；4/4 均未越权升级 `scope=reviewed` 且未伪造未知字段；
+  - **真实捕获 4 类失败模式**：① 枚举转布尔漂移；② 字段名单复数漂移（`metric_type` 导致 `metric_types` 置空）；③ 多数据集 `context_id` 粒度失配（`sample3_gat`）；④ `is_core_module` 与 `E1 -> Claim` 的 `SUPPORTS` 边漏抽（`sample4_idea`）——实证说明“LLM 辅助初稿抽取 + 确定性 Schema 校验 + 人工复核 YAML + 确定性图引擎”的必要性。
 
 ---
 
@@ -136,7 +138,7 @@ python -m pytest -v
 - 当前仅检查结构覆盖（是否测量所需指标、是否含同条件合格基线与消融），不校验数值幅度（如“降低 40%”）和统计显著性；
 - 菱形多路径来自同一底层实验时，Noisy-OR 独立性假设会略微抬高启发式支撑度（已在 2B 负对照中显式披露）；
 - 尚未包含外部文献库新颖度查重（可作为后续扩展模块接入）；
-- 实验 2C 当前由单方两轮核对标注 3 篇论文，后续可引入第二人交叉复核并扩充更多子方向样本；实验 4 待接入临时 API Key 实跑并补充在线抽取失败案例快照。
+- 实验 2C 当前由单方两轮核对标注 3 篇论文，后续可引入第二人交叉复核并扩充更多子方向样本；实验 4 的 `SYSTEM_PROMPT` 后续可增加 JSON Schema 示例以减少模型字段名单复数与枚举漂移。
 
 ---
 
