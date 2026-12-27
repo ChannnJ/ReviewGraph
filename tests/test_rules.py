@@ -117,6 +117,7 @@ def test_r1_suppresses_r2_r3_r6_r7_only_for_cycle_claims() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "A1", "type": "Assumption", "verified": True},
                 {
@@ -158,6 +159,7 @@ def test_r4_deduplicates_reverse_contradicts_and_requires_active_endpoints() -> 
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "C1", "type": "Claim", "required_metrics": ["accuracy"], "context_id": "ctx1", "baseline_required": "none"},
                 {"id": "C2", "type": "Claim", "required_metrics": ["accuracy"], "context_id": "ctx1", "baseline_required": "none"},
@@ -187,6 +189,7 @@ def test_r3_is_proof_provides_formal_proof_without_metric_node() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {
                     "id": "C1",
@@ -236,6 +239,7 @@ def test_direct_only_vs_full_graph_mode_differs_on_multihop_support_and_depends(
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "M1", "type": "Method", "is_core_module": True},
                 {"id": "M2", "type": "Method", "is_core_module": True},
@@ -270,6 +274,7 @@ def test_cycle_downstream_claim_skips_cycle_nodes_without_infinite_loop() -> Non
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "ctx1"},
                 {"id": "MT1", "type": "Metric", "metric_types": ["accuracy"]},
@@ -292,6 +297,20 @@ def test_cycle_downstream_claim_skips_cycle_nodes_without_infinite_loop() -> Non
 
 
 def test_no_claims_raises_validation_error() -> None:
-    g = load_graph_from_dict({"scope": "reviewed", "nodes": [{"id": "M1", "type": "Method"}], "edges": []})
+    g = load_graph_from_dict({"scope": "reviewed", "reviewed_range": "test fixture", "nodes": [{"id": "M1", "type": "Method"}], "edges": []})
     with pytest.raises(GraphValidationError, match="Claim"):
         check_graph(g)
+
+
+@pytest.mark.parametrize("bad_tau", [float("nan"), float("inf"), -0.1, 1.1])
+def test_check_graph_rejects_invalid_tau(bad_tau: float) -> None:
+    g = load_graph_from_dict(_fast_sparse_dict())
+    with pytest.raises(ValueError, match="tau"):
+        check_graph(g, tau=bad_tau)
+
+
+@pytest.mark.parametrize("bad_gamma", [float("nan"), float("inf"), 0.0, -0.5, 1.2])
+def test_check_graph_rejects_invalid_gamma(bad_gamma: float) -> None:
+    g = load_graph_from_dict(_fast_sparse_dict())
+    with pytest.raises(ValueError, match="gamma"):
+        check_graph(g, gamma=bad_gamma)

@@ -15,6 +15,7 @@ def test_single_hop_healthy_paper_exact_score() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "A1", "type": "Assumption", "verified": True},
                 {"id": "M1", "type": "Method", "is_core_module": True},
@@ -52,6 +53,7 @@ def test_three_hop_decay_chain_exact_score() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {
                     "id": "E1",
@@ -95,6 +97,7 @@ def test_two_independent_experiments_noisy_or_exact_score() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "ctx1"},
                 {"id": "E2", "type": "Experiment", "status": "completed", "context_id": "ctx1"},
@@ -118,6 +121,7 @@ def test_unverified_assumption_bottleneck_truncation_exact_score() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "A1", "type": "Assumption", "verified": False},
                 {"id": "M1", "type": "Method", "is_core_module": True},
@@ -142,6 +146,7 @@ def test_cycle_nodes_forced_to_zero() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "A1", "type": "Assumption", "verified": True},
                 {"id": "C1", "type": "Claim", "required_metrics": ["accuracy"], "context_id": "ctx1"},
@@ -166,6 +171,7 @@ def test_unknown_assumption_or_unknown_experiment_marks_claim_needs_review() -> 
     g1 = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "A1", "type": "Assumption", "verified": None},
                 {"id": "C1", "type": "Claim", "required_metrics": ["accuracy"], "context_id": "ctx1"},
@@ -187,6 +193,7 @@ def test_unknown_assumption_or_unknown_experiment_marks_claim_needs_review() -> 
     g2 = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "C1", "type": "Claim", "required_metrics": ["accuracy"], "context_id": "ctx1"},
                 {"id": "E1", "type": "Experiment", "status": "unknown", "context_id": "ctx1"},
@@ -209,6 +216,7 @@ def test_cross_context_experiment_excluded_from_claim_score() -> None:
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "ctx_a"},
                 {"id": "E2", "type": "Experiment", "status": "unknown", "context_id": "ctx_b"},

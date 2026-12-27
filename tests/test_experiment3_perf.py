@@ -60,3 +60,20 @@ def test_cli_benchmark_all_generates_complete_markdown(tmp_path: Path) -> None:
     assert "3A" in content and "3B" in content
     perf = run_performance_benchmark(quick=True)
     assert "3A" in perf["markdown"] and "3B" in perf["markdown"]
+
+
+def test_experiment_3b_markdown_table_columns_align_without_unescaped_pipe() -> None:
+    import re
+    import markdown as md_lib
+
+    perf = run_performance_benchmark(quick=True)
+    html_out = md_lib.markdown(perf["markdown"], extensions=["tables"])
+    tables = re.findall(r"<table>.*?</table>", html_out, flags=re.DOTALL)
+    assert len(tables) == 2
+    t3b = tables[1]
+    th_count = len(re.findall(r"<th\b", t3b))
+    first_row = re.search(r"<tbody>\s*<tr>(.*?)</tr>", t3b, flags=re.DOTALL)
+    assert first_row is not None
+    td_count = len(re.findall(r"<td\b", first_row.group(1)))
+    assert th_count == td_count == 12
+    assert "14.89%" in perf["markdown"]

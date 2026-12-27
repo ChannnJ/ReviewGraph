@@ -66,6 +66,24 @@ def test_cli_check_compare_mode_displays_greedy_vs_exact(capsys) -> None:
     assert "exact" in out.lower()
 
 
+def test_cli_reports_greedy_fallback_when_exact_search_node_limit_is_reached(capsys) -> None:
+    rc = main(
+        [
+            "check",
+            str(EXAMPLE_YAML),
+            "--solver",
+            "exact",
+            "--max-solver-nodes",
+            "1",
+        ]
+    )
+    assert rc == 0
+    output = capsys.readouterr().out
+    assert "(greedy, min_cost_cover)" in output
+    assert "节点上限 (1)" in output
+    assert "不保证全局最优" in output
+
+
 def test_cli_handles_missing_or_corrupt_file_gracefully_with_nonzero_exit(tmp_path: Path, capsys) -> None:
     rc_missing = main(["check", str(tmp_path / "nope.yaml")])
     assert rc_missing != 0
@@ -76,3 +94,9 @@ def test_cli_handles_missing_or_corrupt_file_gracefully_with_nonzero_exit(tmp_pa
     rc_bad = main(["check", str(bad)])
     assert rc_bad != 0
     assert "Error" in capsys.readouterr().err
+
+
+def test_cli_rejects_nan_budget_without_emitting_a_plan(capsys) -> None:
+    rc = main(["check", str(EXAMPLE_YAML), "--budget", "nan"])
+    assert rc == 1
+    assert "finite non-negative" in capsys.readouterr().err

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -357,23 +358,124 @@ def _run_2b_injection(inj_dir: Path) -> dict[str, Any]:
     }
 
 
-def _run_2c_holdout(hold_dir: Path) -> dict[str, Any]:
+def verify_holdout_checksums(hold_dir: Path, *, required: bool = False) -> dict[str, Any]:
+    """Verify SHA-256 checksums in `FREEZE_CHECKSUMS.txt` with CRLF/LF compatibility.
+
+    Args:
+        hold_dir: Directory containing the holdout manifest and frozen files.
+        required: If True (formal frozen holdout), missing `FREEZE_CHECKSUMS.txt`
+            returns status="failed" so evaluation aborts instead of proceeding silently.
+
+    Returns a structured status dictionary:
+      - status: "passed" | "failed" | "not_provided"
+      - checked_files: number of checksum entries verified
+      - lf_normalized_files: files matched after normalizing CRLF -> LF
+      - failures: list of human-readable error strings (missing or mismatched files)
+    """
+    checksum_file = hold_dir / "FREEZE_CHECKSUMS.txt"
+    if not checksum_file.exists():
+        if required:
+            return {
+                "status": "failed",
+                "checked_files": 0,
+                "lf_normalized_files": [],
+                "failures": [
+                    "正式冻结留出集缺失 FREEZE_CHECKSUMS.txt，无法验证数据完整性（若为探索性试跑数据集，请在 manifest.yaml 显式标注 status: exploratory）。"
+                ],
+            }
+        return {
+            "status": "not_provided",
+            "checked_files": 0,
+            "lf_normalized_files": [],
+            "failures": [],
+        }
+
+    checked = 0
+    lf_normalized: list[str] = []
+    failures: list[str] = []
+
+    for line_no, raw_line in enumerate(checksum_file.read_text(encoding="utf-8").splitlines(), 1):
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        parts = stripped.split()
+        if len(parts) == 2 and len(parts[0]) == 64 and all(c in "0123456789abcdefABCDEF" for c in parts[0]):
+            expected_hash = parts[0].upper()
+            rel_name = parts[1]
+            checked += 1
+            target = hold_dir / rel_name
+            if not target.exists():
+                failures.append(f"缺失冻结文件: {rel_name} (FREEZE_CHECKSUMS.txt 第 {line_no} 行)")
+                continue
+            raw_bytes = target.read_bytes()
+            raw_hash = hashlib.sha256(raw_bytes).hexdigest().upper()
+            if raw_hash == expected_hash:
+                continue
+            lf_bytes = raw_bytes.replace(b"\r\n", b"\n")
+            lf_hash = hashlib.sha256(lf_bytes).hexdigest().upper()
+            if lf_hash == expected_hash:
+                lf_normalized.append(rel_name)
+                continue
+            failures.append(
+                f"SHA-256 不匹配: {rel_name} (期望 {expected_hash[:12]}..., 实测 LF={lf_hash[:12]}...)"
+            )
+
+    if checked == 0:
+        return {
+            "status": "failed",
+            "checked_files": 0,
+            "lf_normalized_files": [],
+            "failures": ["FREEZE_CHECKSUMS.txt 中未解析到有效的 SHA-256 校验记录。"],
+        }
+
+    return {
+        "status": "passed" if not failures else "failed",
+        "checked_files": checked,
+        "lf_normalized_files": lf_normalized,
+        "failures": failures,
+    }
+
+
+def _run_2c_holdout(hold_dir: Path, *, verify_checksums: bool = True) -> dict[str, Any]:
     manifest_file = hold_dir / "manifest.yaml"
     if not manifest_file.exists():
         return {
             "executed": False,
             "reason": "未找到 examples/cases/holdout/manifest.yaml 真实论文留出清单。",
             "paper_count": 0,
+            "checksum": verify_holdout_checksums(hold_dir),
         }
 
     manifest = yaml.safe_load(manifest_file.read_text(encoding="utf-8")) or {}
+    raw_status = manifest.get("status", "frozen")
+    manifest_status = str(raw_status).strip().lower() if raw_status is not None else "frozen"
+    if manifest_status not in {"frozen", "exploratory", "not_executed"}:
+        raise ValueError(
+            f"实验 2C manifest.yaml 包含无效 status '{raw_status}'（仅允许 'frozen'、'exploratory' 或 'not_executed'）。"
+        )
+
     papers = manifest.get("papers", [])
-    if not papers or manifest.get("status") == "not_executed":
+    if not papers or manifest_status == "not_executed":
         return {
             "executed": False,
             "reason": manifest.get("reason", "尚未导入冻结的真实论文留出配对图与独立人工标注。"),
             "paper_count": 0,
+            "manifest_status": manifest_status,
+            "checksum": verify_holdout_checksums(hold_dir, required=False),
         }
+
+    is_exploratory_manifest = manifest_status == "exploratory"
+    require_checksums = not is_exploratory_manifest
+    checksum_info = (
+        verify_holdout_checksums(hold_dir, required=require_checksums)
+        if verify_checksums
+        else {"status": "skipped", "checked_files": 0, "lf_normalized_files": [], "failures": []}
+    )
+    if checksum_info["status"] == "failed":
+        raise ValueError(
+            "实验 2C 冻结文件 SHA-256 校验失败，已中止评测以防使用缺失或被改动的数据：\n- "
+            + "\n- ".join(checksum_info["failures"])
+        )
 
     full_preds: list[Finding] = []
     direct_preds: list[Finding] = []
@@ -441,16 +543,20 @@ def _run_2c_holdout(hold_dir: Path) -> dict[str, Any]:
             "executed": False,
             "reason": "留出清单中没有包含有效 reviewed_file 的独立论文。",
             "paper_count": 0,
+            "manifest_status": manifest_status,
+            "checksum": checksum_info,
         }
 
     full_eval = evaluate_predictions_against_gold(full_preds, all_gold, clean_case_ids=clean_ids)
     direct_eval = evaluate_predictions_against_gold(direct_preds, all_gold, clean_case_ids=clean_ids)
-    is_exploratory = valid_paper_count < 3
+    is_exploratory = is_exploratory_manifest or (valid_paper_count < 3)
 
     return {
         "executed": True,
         "paper_count": valid_paper_count,
+        "manifest_status": manifest_status,
         "is_exploratory": is_exploratory,
+        "checksum": checksum_info,
         "full_graph": full_eval,
         "direct_only": direct_eval,
         "comparison": _compare_methods(direct_eval, full_eval),
@@ -546,8 +652,25 @@ def _render_cases_markdown(exp2a: dict[str, Any], exp2b: dict[str, Any], exp2c: 
     if not exp2c["executed"]:
         lines.append(f"- 状态：**2C 未执行**（原因：{exp2c['reason']}）。绝不用合成案例替代真实留出评测。")
     else:
-        tag = "（样本 < 3 篇，标为探索性试跑）" if exp2c["is_exploratory"] else "（满足 >= 3 篇独立留出验收条件）"
+        if exp2c.get("manifest_status") == "exploratory":
+            tag = "（显式探索模式，非正式冻结留出评测）"
+        elif exp2c["is_exploratory"]:
+            tag = "（样本 < 3 篇，标为探索性试跑）"
+        else:
+            tag = "（满足 >= 3 篇独立留出案例数；小样本单人标注仅用于案例分析，不宣称泛化能力）"
         lines.append(f"- 状态：已执行，独立论文数 `{exp2c['paper_count']}` {tag}")
+        chk_info = exp2c.get("checksum", {})
+        if chk_info.get("status") == "passed":
+            lf_note = (
+                f"（其中 {len(chk_info['lf_normalized_files'])} 个文件经 CRLF→LF 归一化匹配）"
+                if chk_info.get("lf_normalized_files")
+                else ""
+            )
+            lines.append(f"- 冻结完整性校验：**PASS**（`{chk_info['checked_files']}/{chk_info['checked_files']}` 项 SHA-256 匹配{lf_note}）")
+        elif chk_info.get("status") == "not_provided":
+            lines.append("- 冻结完整性校验：**未执行（`not_provided`）**（探索模式未提供 `FREEZE_CHECKSUMS.txt`，不能视为正式冻结校验通过）")
+        elif chk_info.get("status") == "skipped":
+            lines.append("- 冻结完整性校验：**已跳过（`skipped`）**（不能视为正式冻结校验通过）")
         lines.extend(
             [
                 "",

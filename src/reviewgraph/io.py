@@ -26,6 +26,55 @@ from reviewgraph.models import (
 )
 
 
+_TOP_LEVEL_FIELDS = frozenset(
+    {
+        "title",
+        "scope",
+        "source_id",
+        "case_id",
+        "reviewed_range",
+        "candidate_repairs",
+        "nodes",
+        "edges",
+    }
+)
+_NODE_FIELDS_BY_TYPE: dict[str, frozenset[str]] = {
+    "Problem": frozenset(),
+    "Assumption": frozenset({"verified"}),
+    "Method": frozenset({"is_core_module"}),
+    "Claim": frozenset(
+        {"claim_types", "required_metrics", "context_id", "baseline_required", "importance"}
+    ),
+    "Experiment": frozenset({"status", "context_id", "cost", "is_proof"}),
+    "Metric": frozenset({"metric_types"}),
+    "Baseline": frozenset({"strength"}),
+}
+_COMMON_NODE_FIELDS = frozenset({"id", "type", "text", "source_ref"})
+_EDGE_FIELDS = frozenset({"source", "target", "type", "weight", "source_ref"})
+_CANDIDATE_REPAIR_FIELDS = frozenset({"id", "description", "cost", "fixes"})
+_CANDIDATE_FIX_FIELDS = frozenset({"rule", "node_id", "detail"})
+_FIELD_HINTS = {
+    "metric_type": "metric_types",
+    "claim_type": "claim_types",
+    "required_metric": "required_metrics",
+    "description": "text",
+}
+
+
+def _reject_unknown_fields(raw: dict[str, Any], allowed: frozenset[str], context: str) -> None:
+    unknown = [field for field in raw if not isinstance(field, str) or field not in allowed]
+    if not unknown:
+        return
+    unknown.sort(key=lambda field: str(field))
+    details: list[str] = []
+    for field in unknown:
+        if isinstance(field, str) and field in _FIELD_HINTS:
+            details.append(f"'{field}' (use '{_FIELD_HINTS[field]}')")
+        else:
+            details.append(repr(field))
+    raise GraphValidationError(f"{context} contains unknown field(s): {', '.join(details)}.")
+
+
 def _validate_str_list(
     raw: Any,
     field_name: str,
@@ -61,6 +110,7 @@ def _parse_candidate_repairs(raw_list: Any) -> list[CandidateRepairSpec]:
     for idx, item in enumerate(raw_list):
         if not isinstance(item, dict):
             raise GraphValidationError(f"candidate_repairs[{idx}] must be a mapping.")
+        _reject_unknown_fields(item, _CANDIDATE_REPAIR_FIELDS, f"candidate_repairs[{idx}]")
         rid = item.get("id")
         desc = item.get("description", "")
         cost = item.get("cost")
@@ -82,6 +132,7 @@ def _parse_candidate_repairs(raw_list: Any) -> list[CandidateRepairSpec]:
                 raise GraphValidationError(
                     f"candidate_repairs['{rid}'].fixes[{f_idx}] requires 'rule' and 'node_id'."
                 )
+            _reject_unknown_fields(f, _CANDIDATE_FIX_FIELDS, f"candidate_repairs['{rid}'].fixes[{f_idx}]")
             rule = str(f["rule"])
             node_id = f["node_id"]
             if isinstance(node_id, list):
@@ -110,6 +161,7 @@ def load_graph_from_dict(
     """Parse and strictly validate a dictionary into an ArgumentGraph."""
     if not isinstance(data, dict):
         raise GraphValidationError("Top-level graph document must be a mapping.")
+    _reject_unknown_fields(data, _TOP_LEVEL_FIELDS, "Top-level graph document")
 
     scope = data.get("scope", "excerpt")
     if not isinstance(scope, str) or scope not in VALID_SCOPES:
@@ -117,15 +169,23 @@ def load_graph_from_dict(
             f"Invalid scope '{scope}'. Allowed: {sorted(VALID_SCOPES)}."
         )
 
+    raw_reviewed_range = data.get("reviewed_range")
+    if scope == "reviewed" and (
+        not isinstance(raw_reviewed_range, str) or not raw_reviewed_range.strip()
+    ):
+        raise GraphValidationError(
+            "A reviewed graph requires a non-empty string 'reviewed_range' describing the manually reviewed material."
+        )
+    if raw_reviewed_range is not None and not isinstance(raw_reviewed_range, str):
+        raise GraphValidationError("'reviewed_range' must be a string when provided.")
+
     case_id = str(data.get("case_id") or data.get("source_id") or default_case_id)
     meta = GraphMeta(
         title=str(data.get("title", "Untitled Argument Graph")),
         case_id=case_id,
         scope=scope,
         source_id=None if data.get("source_id") is None else str(data["source_id"]),
-        reviewed_range=(
-            None if data.get("reviewed_range") is None else str(data["reviewed_range"])
-        ),
+        reviewed_range=raw_reviewed_range,
         candidate_repairs=_parse_candidate_repairs(data.get("candidate_repairs")),
     )
 
@@ -148,6 +208,8 @@ def load_graph_from_dict(
             raise GraphValidationError(
                 f"Unknown node type '{node_type}' for node '{node_id}'."
             )
+
+        allowed_node_fields = _COMMON_NODE_FIELDS | _NODE_FIELDS_BY_TYPE[node_type]
 
         verified = nd.get("verified", None)
         if verified is not None and not isinstance(verified, bool):
@@ -234,6 +296,8 @@ def load_graph_from_dict(
                 f"Node '{node_id}' has invalid baseline strength '{strength}'."
             )
 
+        _reject_unknown_fields(nd, allowed_node_fields, f"Node '{node_id}' ({node_type})")
+
         source_ref = nd.get("source_ref")
         node = Node(
             id=node_id,
@@ -271,6 +335,7 @@ def load_graph_from_dict(
             raise GraphValidationError(f"edges[{idx}] requires string 'source' and 'target'.")
         if not isinstance(etype, str) or etype not in VALID_EDGE_TYPES:
             raise GraphValidationError(f"Unknown edge type '{etype}' at edges[{idx}].")
+        _reject_unknown_fields(ed, _EDGE_FIELDS, f"edges[{idx}]")
         weight = ed.get("weight", 1.0)
         if (
             not isinstance(weight, (int, float))

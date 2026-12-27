@@ -9,6 +9,7 @@ from reviewgraph.extractor.llm_extractor import ExtractionError, SYSTEM_PROMPT, 
 def test_extractor_parses_valid_json_and_prevents_reviewed_scope_upgrade() -> None:
     def mock_client(system_prompt: str, user_text: str) -> str:
         assert "excerpt" in system_prompt
+        assert "metric_types (always a list; never metric_type)" in system_prompt
         return json.dumps(
             {
                 "title": "Extracted Draft",

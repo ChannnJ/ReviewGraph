@@ -114,7 +114,9 @@ def _make_greedy_trap_instance(blocks: int = 2) -> tuple[str, dict[tuple[str, st
         f4 = ("R5", f"M{b}_4", "ctx")
         for f in (f1, f2, f3, f4):
             target_weights[f] = 15
-        # Trap action covers 3 items at cost 2.9 (unit 2.9/45=0.0644), optimal pair covers 2+2 at cost 2.0+2.0=4.0 vs 4.9
+        # Trap action covers 3 items at cost 2.9 (unit 2.9/45=0.0644);
+        # greedy picks trap_b (2.9) + single_b (1.8) = 4.7 per block vs optimal optL+optR = 4.0
+        # (greedy extra cost +17.5% over optimal; exact saves 0.7/4.7 = 14.89% relative to greedy).
         actions.append(RepairAction(f"trap_{b}", f"Trap bundle {b}", 2.9, frozenset([f1, f2, f3]), "auto"))
         actions.append(RepairAction(f"optL_{b}", f"Opt left {b}", 2.0, frozenset([f1, f2]), "auto"))
         actions.append(RepairAction(f"optR_{b}", f"Opt right {b}", 2.0, frozenset([f3, f4]), "auto"))
@@ -208,6 +210,8 @@ def _render_perf_markdown(rows_3a: list[dict[str, Any]], rows_3b: list[dict[str,
     lines: list[str] = [
         "# 实验 3：核心算法复杂度与修复规划求解器对比基准",
         "",
+        "> 说明：耗时与峰值内存反映当前本机环境下的单次复测趋势，受硬件、负载及 `tracemalloc` 追踪开销影响，不作为跨设备固定时延保证。精确分支定界最坏仍为指数级复杂度，CLI 默认受 100,000 搜索节点上限保护并在超限时回退贪心近似。",
+        "",
         "## 3A 图分析引擎线性扩展性验证（Tarjan SCC + 缩点 Kahn 拓扑 + DAG DP）",
         "",
         "| 节点数 V | 边数 E | 密度 (E/V) | 检出环数 | Tarjan+拓扑 (ms) | DAG DP (ms) | 总耗时 (ms) | 单 (V+E) 均摊 (μs) | 峰值内存 (KB) |",
@@ -225,16 +229,21 @@ def _render_perf_markdown(rows_3a: list[dict[str, Any]], rows_3b: list[dict[str,
             "",
             "## 3B 修复规划器对比（加权贪心 vs 精确分支定界 B&B vs 无剪枝暴力回溯）",
             "",
-            "| 实例 | 漏洞数 |U| | 候选数 k | 贪心成本 | 精确最优成本 | 近似比 (Greedy/Exact) | 贪心耗时 (ms) | B&B 耗时 (ms) | B&B 探索节点 | 暴力探索节点 | B&B 剪枝缩减率 |",
-            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+            "| 实例 | 漏洞数 (\\|U\\|) | 候选数 k | 贪心成本 | 精确最优成本 | 近似比 (Greedy/Exact) | 相对贪心节省 | 贪心耗时 (ms) | B&B 耗时 (ms) | B&B 探索节点 | 暴力探索节点 | B&B 剪枝缩减率 |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
         ]
     )
     for r in rows_3b:
         bf_n = str(r["brute_nodes"]) if r["brute_nodes"] is not None else "Skipped (k>16)"
         pr_s = f"{r['pruning_pct']:.2f}%" if r["pruning_pct"] is not None else "-"
+        save_pct = (
+            (r["greedy_cost"] - r["exact_cost"]) / r["greedy_cost"] * 100.0
+            if r["greedy_cost"] > 0
+            else 0.0
+        )
         lines.append(
             f"| `{r['instance']}` | {r['findings_u']} | {r['candidates_k']} | "
-            f"{r['greedy_cost']:.2f} | {r['exact_cost']:.2f} | {r['approx_ratio']:.4f} | "
+            f"{r['greedy_cost']:.2f} | {r['exact_cost']:.2f} | {r['approx_ratio']:.4f} | {save_pct:.2f}% | "
             f"{r['greedy_ms']:.3f} | {r['bnb_ms']:.3f} | {r['bnb_nodes']} | {bf_n} | {pr_s} |"
         )
 

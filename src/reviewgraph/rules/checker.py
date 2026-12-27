@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import deque
 import json
+import math
 
 from reviewgraph.algorithms.propagation import propagate_support
 from reviewgraph.algorithms.structure import analyze_structure
@@ -203,6 +204,10 @@ def check_graph(
     """Run all 8 ReviewGraph rules, cascade suppression, and auxiliary health scoring."""
     if mode not in ("full_graph", "direct_only"):
         raise ValueError(f"Unsupported check mode '{mode}'. Use 'full_graph' or 'direct_only'.")
+    if not isinstance(tau, (int, float)) or isinstance(tau, bool) or not math.isfinite(tau) or not (0.0 <= tau <= 1.0):
+        raise ValueError(f"Threshold tau must be a finite number in [0, 1], got {tau}.")
+    if not isinstance(gamma, (int, float)) or isinstance(gamma, bool) or not math.isfinite(gamma) or not (0.0 < gamma <= 1.0):
+        raise ValueError(f"Decay factor gamma must be a finite number in (0, 1], got {gamma}.")
 
     claims = sorted(graph.nodes_by_type("Claim"), key=lambda n: n.id)
     if not claims:

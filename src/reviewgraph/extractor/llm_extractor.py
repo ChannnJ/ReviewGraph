@@ -41,6 +41,15 @@ Rules:
 6. Allowed claim_types: accuracy, efficiency, generalization, robustness, interpretability, theory.
 7. Allowed required_metrics and metric_types: accuracy, latency, memory, flops, cross_domain, ood_robustness, human_eval, case_study, formal_proof.
 8. Include short source_ref (e.g. "S1", "S2") referencing sentences in the input where possible.
+9. Use only these exact field names. Every node has id, type, text, and optional source_ref. Add only the fields for its type:
+   - Problem: no additional fields.
+   - Assumption: verified.
+   - Method: is_core_module.
+   - Claim: claim_types, required_metrics, context_id, baseline_required, importance.
+   - Experiment: status, context_id, cost, is_proof.
+   - Metric: metric_types (always a list; never metric_type).
+   - Baseline: strength.
+   Edges use source, target, type, optional weight, and optional source_ref. Do not use aliases such as claim_type or description for a node.
 """
 
 

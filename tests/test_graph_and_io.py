@@ -140,6 +140,31 @@ def test_reviewed_claim_requires_nonempty_unique_valid_metrics() -> None:
         load_graph_from_dict(bad_metric)
 
 
+@pytest.mark.parametrize("reviewed_range", [None, "", "   ", 123])
+def test_reviewed_scope_requires_nonempty_string_range(reviewed_range: object) -> None:
+    data = _fast_sparse_dict()
+    if reviewed_range is None:
+        data.pop("reviewed_range")
+    else:
+        data["reviewed_range"] = reviewed_range
+    with pytest.raises(GraphValidationError, match="reviewed_range"):
+        load_graph_from_dict(data)
+
+
+def test_unknown_node_field_is_rejected_with_singular_field_hint() -> None:
+    data = _fast_sparse_dict()
+    data["nodes"][4]["metric_type"] = "latency"
+    with pytest.raises(GraphValidationError, match="metric_type.*metric_types"):
+        load_graph_from_dict(data)
+
+
+def test_non_string_unknown_key_is_rejected_as_schema_error() -> None:
+    data = _fast_sparse_dict()
+    data["nodes"][4][17] = "unexpected"
+    with pytest.raises(GraphValidationError, match="unknown field"):
+        load_graph_from_dict(data)
+
+
 def test_invalid_inputs_raise_graph_validation_error(tmp_path: Path) -> None:
     # Broken YAML
     bad_yaml = tmp_path / "broken.yaml"
@@ -194,3 +219,23 @@ def test_load_graph_json_and_roundtrip_dump(tmp_path: Path) -> None:
     g2 = load_graph_from_dict(dumped)
     assert set(g2.nodes.keys()) == set(g.nodes.keys())
     assert len(g2.edges) == len(g.edges)
+
+
+def test_unknown_field_hints_cover_description_and_required_metric() -> None:
+    with pytest.raises(GraphValidationError, match="use 'text'"):
+        load_graph_from_dict(
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "P1", "type": "Problem", "description": "wrong alias"}],
+                "edges": [],
+            }
+        )
+
+    with pytest.raises(GraphValidationError, match="use 'required_metrics'"):
+        load_graph_from_dict(
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "C1", "type": "Claim", "required_metric": ["latency"]}],
+                "edges": [],
+            }
+        )

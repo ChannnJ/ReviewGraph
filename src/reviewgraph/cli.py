@@ -35,6 +35,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_check.add_argument("--budget", type=float, default=None, help="Optional repair cost budget.")
     p_check.add_argument(
+        "--max-solver-nodes",
+        type=int,
+        default=100_000,
+        help="Maximum exact branch-and-bound search nodes before falling back to greedy (default: 100000).",
+    )
+    p_check.add_argument(
         "--target",
         choices=["all", "critical"],
         default="all",
@@ -67,10 +73,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     # reviewgraph benchmark
-    p_bench = sub.add_parser("benchmark", help="Run reproducible Experiment 2 (cases) and Experiment 3 (performance).")
+    p_bench = sub.add_parser("benchmark", help="Run reproducible Experiment 2 (cases), Experiment 3 (performance), and Experiment 4 (offline LLM replay).")
     p_bench.add_argument(
         "--suite",
-        choices=["cases", "performance", "all"],
+        choices=["cases", "performance", "llm-replay", "all"],
         default="all",
         help="Benchmark suite to run (default: all).",
     )
@@ -80,6 +86,12 @@ def _build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Path to examples/cases directory (auto-detected by default).",
+    )
+    p_bench.add_argument(
+        "--llm-eval-dir",
+        type=str,
+        default=None,
+        help="Path to examples/llm_eval directory for offline LLM replay (auto-detected by default).",
     )
     p_bench.add_argument(
         "--quick",
@@ -93,6 +105,17 @@ def _find_default_cases_dir() -> Path:
     candidates = [
         Path.cwd() / "examples" / "cases",
         Path(__file__).resolve().parents[2] / "examples" / "cases",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+
+def _find_default_llm_eval_dir() -> Path:
+    candidates = [
+        Path.cwd() / "examples" / "llm_eval",
+        Path(__file__).resolve().parents[2] / "examples" / "llm_eval",
     ]
     for c in candidates:
         if c.exists():
@@ -114,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
                 solver=args.solver,
                 target=args.target,
                 budget=args.budget,
+                max_search_nodes=args.max_solver_nodes,
             )
         except (GraphValidationError, ValueError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
@@ -154,22 +178,35 @@ def main(argv: list[str] | None = None) -> int:
         sections: list[str] = []
         out_path = Path(args.out) if args.out else None
 
-        if args.suite in ("cases", "all"):
-            from reviewgraph.benchmark.cases_eval import run_cases_benchmark
+        try:
+            if args.suite in ("cases", "all"):
+                from reviewgraph.benchmark.cases_eval import run_cases_benchmark
 
-            cases_dir = Path(args.cases_dir) if args.cases_dir else _find_default_cases_dir()
-            cases_out = out_path if args.suite == "cases" else (
-                out_path.with_name(out_path.stem + "_cases.md") if out_path else None
-            )
-            cases_res = run_cases_benchmark(cases_dir, out_md=cases_out)
-            sections.append(cases_res["markdown"])
+                cases_dir = Path(args.cases_dir) if args.cases_dir else _find_default_cases_dir()
+                cases_out = out_path if args.suite == "cases" else (
+                    out_path.with_name(out_path.stem + "_cases.md") if out_path else None
+                )
+                cases_res = run_cases_benchmark(cases_dir, out_md=cases_out)
+                sections.append(cases_res["markdown"])
 
-        if args.suite in ("performance", "all"):
-            from reviewgraph.benchmark.performance import run_performance_benchmark
+            if args.suite in ("performance", "all"):
+                from reviewgraph.benchmark.performance import run_performance_benchmark
 
-            perf_out = out_path if args.suite == "performance" else None
-            perf_res = run_performance_benchmark(out_md=perf_out, quick=args.quick)
-            sections.append(perf_res["markdown"])
+                perf_out = out_path if args.suite == "performance" else None
+                perf_res = run_performance_benchmark(out_md=perf_out, quick=args.quick)
+                sections.append(perf_res["markdown"])
+
+            if args.suite in ("llm-replay", "all"):
+                from reviewgraph.benchmark.llm_replay import replay_saved_llm_responses
+
+                llm_dir = Path(args.llm_eval_dir) if args.llm_eval_dir else _find_default_llm_eval_dir()
+                if args.suite == "llm-replay" or llm_dir.exists():
+                    replay_out = out_path if args.suite == "llm-replay" else None
+                    replay_res = replay_saved_llm_responses(llm_dir, out_md=replay_out)
+                    sections.append(replay_res["markdown"])
+        except (GraphValidationError, ValueError, OSError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
 
         combined = "\n\n---\n\n".join(sections)
         if out_path is not None:

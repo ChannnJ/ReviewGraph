@@ -1144,7 +1144,22 @@
   "exp2c": {
     "executed": true,
     "paper_count": 3,
+    "manifest_status": "frozen",
     "is_exploratory": false,
+    "checksum": {
+      "status": "passed",
+      "checked_files": 7,
+      "lf_normalized_files": [
+        "manifest.yaml",
+        "p1_lora_excerpt.yaml",
+        "p1_lora_reviewed.yaml",
+        "p2_mobilenet_excerpt.yaml",
+        "p2_mobilenet_reviewed.yaml",
+        "p3_gat_excerpt.yaml",
+        "p3_gat_reviewed.yaml"
+      ],
+      "failures": []
+    },
     "full_graph": {
       "micro": {
         "tp": 2,

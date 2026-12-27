@@ -35,6 +35,10 @@ class PlanResult:
     note: str = ""
 
 
+class _SearchLimitReached(RuntimeError):
+    """Raised internally when exact search exceeds its node budget."""
+
+
 def _build_bitmasks(
     target_weights: dict[tuple[str, str, str], int],
     actions: list[RepairAction],
@@ -113,6 +117,29 @@ def _validate_actions(actions: list[RepairAction]) -> None:
             raise ValueError(f"RepairAction '{act.id}' cost must be a finite positive number, got {act.cost}.")
 
 
+def _validate_budget(budget: float | None) -> None:
+    if budget is None:
+        return
+    if (
+        not isinstance(budget, (int, float))
+        or isinstance(budget, bool)
+        or not math.isfinite(budget)
+        or budget < 0
+    ):
+        raise ValueError(f"Repair budget must be a finite non-negative number, got {budget}.")
+
+
+def _validate_search_node_limit(max_search_nodes: int) -> None:
+    if (
+        not isinstance(max_search_nodes, int)
+        or isinstance(max_search_nodes, bool)
+        or max_search_nodes <= 0
+    ):
+        raise ValueError(
+            f"Exact solver max_search_nodes must be a positive integer, got {max_search_nodes}."
+        )
+
+
 def solve_greedy(
     target_weights: dict[tuple[str, str, str], int],
     actions: list[RepairAction],
@@ -121,6 +148,7 @@ def solve_greedy(
 ) -> PlanResult:
     """Weighted Greedy Set Cover (Min-Cost) or Budgeted Max-Weight Coverage."""
     t0 = time.perf_counter()
+    _validate_budget(budget)
     manual = list(manual_refactor_items or [])
     mode = "min_cost_cover" if budget is None else "budgeted_max_weight"
     total_target_weight = sum(target_weights.values())
@@ -271,9 +299,12 @@ def solve_exact_bnb(
     budget: float | None = None,
     max_candidates: int = 25,
     manual_refactor_items: list[Finding] | None = None,
+    max_search_nodes: int = 100_000,
 ) -> PlanResult:
     """Exact Branch & Bound solver with dominance pruning, unique-cover locking, and admissible bounds."""
     t0 = time.perf_counter()
+    _validate_budget(budget)
+    _validate_search_node_limit(max_search_nodes)
     manual = list(manual_refactor_items or [])
     mode = "min_cost_cover" if budget is None else "budgeted_max_weight"
     total_target_weight = sum(target_weights.values())
@@ -296,8 +327,10 @@ def solve_exact_bnb(
     if len(actions) > max_candidates:
         fallback = solve_greedy(target_weights, actions, budget=budget, manual_refactor_items=manual)
         fallback.fell_back_to_greedy = True
+        fallback.elapsed_ms = (time.perf_counter() - t0) * 1000.0
         fallback.note = (
-            f"候选动作数 k={len(actions)} 超过精确求解上限 ({max_candidates})，自动回退至贪心近似求解"
+            f"候选动作数 k={len(actions)} 超过精确求解上限 ({max_candidates})，自动回退至贪心近似求解；"
+            "该结果不保证全局最优。"
         )
         return fallback
 
@@ -324,6 +357,28 @@ def solve_exact_bnb(
 
     pruned_actions, pruned_masks = _dominance_prune(f_actions, f_masks)
     nodes_explored = 0
+
+    def fallback_after_search_limit() -> PlanResult:
+        fallback = solve_greedy(
+            target_weights,
+            actions,
+            budget=budget,
+            manual_refactor_items=manual,
+        )
+        fallback.fell_back_to_greedy = True
+        fallback.nodes_explored += nodes_explored
+        fallback.elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        fallback.note = (
+            f"精确搜索达到节点上限 ({max_search_nodes})，已回退至贪心近似结果；"
+            "该结果不保证全局最优。"
+        )
+        return fallback
+
+    def count_search_node() -> None:
+        nonlocal nodes_explored
+        if nodes_explored >= max_search_nodes:
+            raise _SearchLimitReached
+        nodes_explored += 1
 
     if budget is None:
         # Min-Cost Full Cover
@@ -397,7 +452,7 @@ def solve_exact_bnb(
 
             def dfs_min_cost(idx: int, cur_mask: int, cur_cost: float) -> None:
                 nonlocal best_cost, best_actions, best_mask, nodes_explored
-                nodes_explored += 1
+                count_search_node()
 
                 if cur_cost >= best_cost - 1e-12:
                     return
@@ -434,7 +489,14 @@ def solve_exact_bnb(
                 # Branch 2: skip rem_actions[idx]
                 dfs_min_cost(idx + 1, cur_mask, cur_cost)
 
-            dfs_min_cost(0, locked_mask, locked_cost)
+            try:
+                dfs_min_cost(0, locked_mask, locked_cost)
+            except _SearchLimitReached:
+                return fallback_after_search_limit()
+
+        uncovered_note = ""
+        if best_mask != full_mask:
+            uncovered_note = "候选动作并集无法完全覆盖全部目标漏洞，返回空覆盖结果。"
 
         return PlanResult(
             solver_used="exact_bnb",
@@ -447,6 +509,7 @@ def solve_exact_bnb(
             manual_refactor_items=manual,
             nodes_explored=nodes_explored,
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+            note=uncovered_note,
         )
 
     # Budgeted Max-Weight Coverage (budget is not None)
@@ -466,18 +529,18 @@ def solve_exact_bnb(
     best_weight = greedy_seed.covered_weight
     best_cost = greedy_seed.total_cost
     best_actions = list(greedy_seed.selected_actions)
+    key_to_idx = {k: i for i, k in enumerate(keys)}
     best_mask = 0
-    for a in best_actions:
-        for ra, rm in zip(rem_actions, rem_masks):
-            if ra.id == a.id:
-                best_mask |= rm
-                break
+    for cov_key in greedy_seed.covered_keys:
+        k_idx = key_to_idx.get(cov_key)
+        if k_idx is not None:
+            best_mask |= 1 << k_idx
 
     cur_pick = []
 
     def dfs_budgeted(idx: int, cur_mask: int, cur_cost: float, cur_w: int) -> None:
         nonlocal best_weight, best_cost, best_actions, best_mask, nodes_explored
-        nodes_explored += 1
+        count_search_node()
 
         if cur_w > best_weight or (cur_w == best_weight and cur_cost < best_cost - 1e-12):
             best_weight = cur_w
@@ -529,7 +592,10 @@ def solve_exact_bnb(
         # Branch 2: skip rem_actions[idx]
         dfs_budgeted(idx + 1, cur_mask, cur_cost, cur_w)
 
-    dfs_budgeted(0, 0, 0.0, 0)
+    try:
+        dfs_budgeted(0, 0, 0.0, 0)
+    except _SearchLimitReached:
+        return fallback_after_search_limit()
 
     return PlanResult(
         solver_used="exact_bnb",
@@ -553,6 +619,7 @@ def solve_brute_force(
 ) -> PlanResult:
     """Unpruned exhaustive backtracking baseline used in Experiment 3B to quantify B&B pruning."""
     t0 = time.perf_counter()
+    _validate_budget(budget)
     manual = list(manual_refactor_items or [])
     mode = "min_cost_cover" if budget is None else "budgeted_max_weight"
     total_target_weight = sum(target_weights.values())
@@ -571,6 +638,7 @@ def solve_brute_force(
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
         )
 
+    _validate_actions(actions)
     keys, weights, masks, full_mask = _build_bitmasks(target_weights, actions)
     k = len(actions)
     nodes_explored = 0
@@ -632,6 +700,7 @@ def plan_repairs(
     target: str = "all",
     budget: float | None = None,
     max_candidates: int = 25,
+    max_search_nodes: int = 100_000,
 ) -> dict[str, PlanResult]:
     """Generate repair candidates and solve via greedy, exact, or compare (both)."""
     if solver not in ("greedy", "exact", "compare"):
@@ -651,5 +720,6 @@ def plan_repairs(
             budget=budget,
             max_candidates=max_candidates,
             manual_refactor_items=manual,
+            max_search_nodes=max_search_nodes,
         )
     return results

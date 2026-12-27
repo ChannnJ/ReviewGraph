@@ -19,6 +19,7 @@ def test_fix_i1_planned_exp_with_null_context_not_ambiguous_in_reviewed() -> Non
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {
                     "id": "C1",
@@ -47,6 +48,7 @@ def test_fix_i2_unknown_exp_supporting_method_does_not_taint_depends_on_claim() 
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "M1", "type": "Method", "is_core_module": False},
                 {
@@ -79,6 +81,7 @@ def test_fix_i3_direct_only_propagation_does_not_leak_multihop_via_method() -> N
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "ctx1"},
                 {"id": "MT1", "type": "Metric", "metric_types": ["accuracy"]},
@@ -108,6 +111,7 @@ def test_fix_i4_multihop_exp_cost_and_tiny_positive_cost_no_zero_division() -> N
     g = load_graph_from_dict(
         {
             "scope": "reviewed",
+            "reviewed_range": "test fixture",
             "nodes": [
                 {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "ctx1", "cost": 10.0},
                 {"id": "MT1", "type": "Metric", "metric_types": ["accuracy"]},
@@ -171,6 +175,7 @@ def test_fix_i5_2c_paired_excerpt_analysis_and_2a_exact_suppressed(tmp_path: Pat
             {
                 "case_id": "p1_rev",
                 "scope": "reviewed",
+                "reviewed_range": "test fixture",
                 "nodes": [
                     {"id": "C1", "type": "Claim", "required_metrics": ["accuracy", "latency"], "context_id": "t1", "baseline_required": "none"},
                     {"id": "E1", "type": "Experiment", "status": "completed", "context_id": "t1"},
@@ -187,7 +192,7 @@ def test_fix_i5_2c_paired_excerpt_analysis_and_2a_exact_suppressed(tmp_path: Pat
     (hdir / "manifest.yaml").write_text(
         yaml.safe_dump(
             {
-                "status": "frozen",
+                "status": "exploratory",
                 "papers": [
                     {
                         "paper_id": "p1",

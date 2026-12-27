@@ -45,8 +45,8 @@
 
 | 求解器 | 优化模式 | 总成本 | 覆盖权重 | 探索节点数 | 耗时 (ms) | 备注 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| `greedy` (`greedy`) | `min_cost_cover` | 7.00 | 26/26 | 16 | 0.038 | - |
-| `exact` (`exact_bnb`) | `min_cost_cover` | 6.12 | 26/26 | 18 | 0.114 | - |
+| `greedy` (`greedy`) | `min_cost_cover` | 7.00 | 26/26 | 16 | 0.045 | - |
+| `exact` (`exact_bnb`) | `min_cost_cover` | 6.12 | 26/26 | 18 | 0.160 | - |
 
 ### 方案 `greedy`（greedy，总成本 `7.00`）
 

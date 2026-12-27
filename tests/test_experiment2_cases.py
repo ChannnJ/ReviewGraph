@@ -8,6 +8,7 @@ import pytest
 from reviewgraph.benchmark.cases_eval import (
     evaluate_predictions_against_gold,
     run_cases_benchmark,
+    verify_holdout_checksums,
 )
 from reviewgraph.models import Finding
 
@@ -97,7 +98,7 @@ def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path:
     assert res_empty["exp2c"]["executed"] is False
     assert "2C 未执行" in res_empty["markdown"]
 
-    # 3. Single-paper holdout in tmp_path is labeled exploratory (< 3 papers)
+    # 3. Single-paper holdout in tmp_path explicitly marked exploratory allows missing checksum
     hdir = tmp_path / "single_cases" / "holdout"
     hdir.mkdir(parents=True)
     paper_rev = hdir / "paper1_reviewed.yaml"
@@ -126,7 +127,7 @@ def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path:
     (hdir / "manifest.yaml").write_text(
         yaml.safe_dump(
             {
-                "status": "frozen",
+                "status": "exploratory",
                 "papers": [
                     {
                         "paper_id": "h1",
@@ -148,4 +149,106 @@ def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path:
     res_pop = run_cases_benchmark(tmp_path / "single_cases")
     assert res_pop["exp2c"]["executed"] is True
     assert res_pop["exp2c"]["paper_count"] == 1
-    assert "探索性试跑" in res_pop["markdown"]
+    assert res_pop["exp2c"]["is_exploratory"] is True
+    assert res_pop["exp2c"]["manifest_status"] == "exploratory"
+    assert res_pop["exp2c"]["checksum"]["status"] == "not_provided"
+    assert "显式探索模式" in res_pop["markdown"]
+    assert "未执行" in res_pop["markdown"]
+    assert "不能视为正式冻结校验通过" in res_pop["markdown"]
+
+
+def test_2c_checksum_verification_passes_on_frozen_repo_and_detects_tampering(tmp_path: Path) -> None:
+    import shutil
+
+    # 1. Real repo holdout passes all 7 frozen checksums (CRLF/LF compatible)
+    repo_chk = verify_holdout_checksums(CASES_DIR / "holdout", required=True)
+    assert repo_chk["status"] == "passed"
+    assert repo_chk["checked_files"] == 7
+    assert repo_chk["failures"] == []
+
+    # 2. Tampering a frozen file causes run_cases_benchmark to raise ValueError with explicit filename
+    cases_copy = tmp_path / "cases_tampered"
+    (cases_copy / "regression").mkdir(parents=True)
+    (cases_copy / "injection").mkdir(parents=True)
+    shutil.copytree(CASES_DIR / "holdout", cases_copy / "holdout")
+    tampered = cases_copy / "holdout" / "p1_lora_reviewed.yaml"
+    tampered.write_text(tampered.read_text(encoding="utf-8") + "\n# tampered\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="p1_lora_reviewed.yaml"):
+        run_cases_benchmark(cases_copy)
+
+    # 3. Missing a frozen file listed in FREEZE_CHECKSUMS.txt aborts evaluation with explicit filename
+    tampered.unlink()
+    chk_missing = verify_holdout_checksums(cases_copy / "holdout", required=True)
+    assert chk_missing["status"] == "failed"
+    assert any("p1_lora_reviewed.yaml" in msg for msg in chk_missing["failures"])
+    with pytest.raises(ValueError, match="p1_lora_reviewed.yaml"):
+        run_cases_benchmark(cases_copy)
+
+
+def test_2c_formal_frozen_holdout_aborts_on_missing_or_empty_checksum_file(tmp_path: Path) -> None:
+    import shutil
+
+    # 1. Formal frozen holdout (status: frozen) missing FREEZE_CHECKSUMS.txt MUST abort
+    cases_no_chk = tmp_path / "cases_missing_checksum"
+    (cases_no_chk / "regression").mkdir(parents=True)
+    (cases_no_chk / "injection").mkdir(parents=True)
+    shutil.copytree(CASES_DIR / "holdout", cases_no_chk / "holdout")
+    (cases_no_chk / "holdout" / "FREEZE_CHECKSUMS.txt").unlink()
+    chk_direct = verify_holdout_checksums(cases_no_chk / "holdout", required=True)
+    assert chk_direct["status"] == "failed"
+    with pytest.raises(ValueError, match="FREEZE_CHECKSUMS.txt"):
+        run_cases_benchmark(cases_no_chk)
+
+    # 2. Formal frozen holdout with empty / comment-only FREEZE_CHECKSUMS.txt MUST abort
+    (cases_no_chk / "holdout" / "FREEZE_CHECKSUMS.txt").write_text("# header only\n\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="未解析到有效的 SHA-256"):
+        run_cases_benchmark(cases_no_chk)
+
+
+def test_2c_exploratory_dataset_without_checksum_succeeds_and_marks_unverified(tmp_path: Path) -> None:
+    import shutil
+
+    # Exploratory dataset with 3 papers and no FREEZE_CHECKSUMS.txt succeeds but marks checksum unverified
+    cases_exp = tmp_path / "cases_exploratory"
+    (cases_exp / "regression").mkdir(parents=True)
+    (cases_exp / "injection").mkdir(parents=True)
+    shutil.copytree(CASES_DIR / "holdout", cases_exp / "holdout")
+    (cases_exp / "holdout" / "FREEZE_CHECKSUMS.txt").unlink()
+    manifest_path = cases_exp / "holdout" / "manifest.yaml"
+    manifest_data = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest_data["status"] = "exploratory"
+    manifest_path.write_text(yaml.safe_dump(manifest_data, allow_unicode=True), encoding="utf-8")
+
+    res = run_cases_benchmark(cases_exp)
+    assert res["exp2c"]["executed"] is True
+    assert res["exp2c"]["is_exploratory"] is True
+    assert res["exp2c"]["manifest_status"] == "exploratory"
+    assert res["exp2c"]["checksum"]["status"] == "not_provided"
+    assert "未执行（`not_provided`）" in res["markdown"]
+    assert "不能视为正式冻结校验通过" in res["markdown"]
+    assert "冻结完整性校验：**PASS**" not in res["markdown"]
+
+    # Even in exploratory mode, providing a corrupted FREEZE_CHECKSUMS.txt still aborts
+    (cases_exp / "holdout" / "FREEZE_CHECKSUMS.txt").write_text(
+        "0" * 64 + "  manifest.yaml\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="SHA-256 不匹配"):
+        run_cases_benchmark(cases_exp)
+
+
+def test_2c_checksum_crlf_and_lf_compatibility(tmp_path: Path) -> None:
+    import hashlib
+
+    hdir = tmp_path / "crlf_holdout"
+    hdir.mkdir()
+    lf_content = b"line1\nline2\nline3\n"
+    expected_sha = hashlib.sha256(lf_content).hexdigest().upper()
+    # Write file with Windows CRLF while checksum was recorded on LF
+    (hdir / "sample.yaml").write_bytes(lf_content.replace(b"\n", b"\r\n"))
+    (hdir / "FREEZE_CHECKSUMS.txt").write_text(f"{expected_sha}  sample.yaml\n", encoding="utf-8")
+
+    chk = verify_holdout_checksums(hdir, required=True)
+    assert chk["status"] == "passed"
+    assert chk["checked_files"] == 1
+    assert chk["lf_normalized_files"] == ["sample.yaml"]
