@@ -1,0 +1,422 @@
+title: 'Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization'
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: CNN-based model decisions require visual explanations to make them more transparent.
+  source_ref: S1
+- id: P2
+  type: Problem
+  text: Users need to establish appropriate trust in model predictions.
+  source_ref: S8
+- id: M1
+  type: Method
+  text: Gradient-weighted Class Activation Mapping (Grad-CAM) uses gradients of a
+    target concept flowing into the final convolutional layer to produce a coarse
+    localization map highlighting image regions important for predicting that concept.
+  source_ref: S2
+  is_core_module: true
+- id: M2
+  type: Method
+  text: Combine Grad-CAM with fine-grained visualizations to produce high-resolution,
+    class-discriminative visualizations.
+  source_ref: S4
+  is_core_module: true
+- id: M3
+  type: Method
+  text: Identify important neurons through Grad-CAM and combine their identities with
+    neuron names to provide textual explanations for model decisions.
+  source_ref: S7
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: Grad-CAM makes CNN-based model decisions more transparent by highlighting
+    image regions important for predicting a target concept.
+  source_ref: S1-S2
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: Grad-CAM applies to CNNs with fully connected layers, structured outputs,
+    multimodal inputs, or reinforcement learning without architectural changes or
+    retraining.
+  source_ref: S3
+  claim_types:
+  - generalization
+  required_metrics:
+  - case_study
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: Combining Grad-CAM with fine-grained visualizations produces high-resolution,
+    class-discriminative visual explanations.
+  source_ref: S4
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: image_classification_captioning_vqa
+  baseline_required: unknown
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: The proposed visualizations provide insights into image classification model
+    failure modes.
+  source_ref: S5
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: image_classification
+  baseline_required: unknown
+  importance: 1.0
+- id: C5
+  type: Claim
+  text: The proposed visualizations are robust to adversarial images in image classification.
+  source_ref: S5
+  claim_types:
+  - robustness
+  required_metrics:
+  - ood_robustness
+  context_id: image_classification_adversarial
+  baseline_required: unknown
+  importance: 1.0
+- id: C6
+  type: Claim
+  text: The proposed visualizations outperform previous methods on localization in
+    image classification.
+  source_ref: S5
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: image_classification_localization
+  baseline_required: unknown
+  importance: 1.0
+- id: C7
+  type: Claim
+  text: The proposed visualizations are more faithful to the underlying image classification
+    model.
+  source_ref: S5
+  claim_types:
+  - interpretability
+  context_id: image_classification_faithfulness
+  baseline_required: unknown
+  importance: 1.0
+- id: C8
+  type: Claim
+  text: The proposed visualizations help achieve generalization by identifying dataset
+    bias in image classification.
+  source_ref: S5
+  claim_types:
+  - generalization
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: image_classification_dataset_bias
+  baseline_required: unknown
+  importance: 1.0
+- id: C9
+  type: Claim
+  text: Grad-CAM reveals that even non-attention-based captioning and visual question
+    answering models can localize inputs.
+  source_ref: S6
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: captioning_vqa
+  baseline_required: unknown
+  importance: 1.0
+- id: C10
+  type: Claim
+  text: Combining Grad-CAM-based identification of important neurons with neuron names
+    provides textual explanations for model decisions.
+  source_ref: S7
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  baseline_required: unknown
+  importance: 1.0
+- id: C11
+  type: Claim
+  text: Grad-CAM helps untrained users distinguish a stronger model from a weaker
+    model even when both make identical predictions.
+  source_ref: S8
+  claim_types:
+  - interpretability
+  required_metrics:
+  - human_eval
+  context_id: human_trust_model_comparison
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Apply the combined high-resolution visualizations to off-the-shelf image classification,
+    captioning, and visual question answering models, including ResNet-based architectures.
+  source_ref: S4
+  status: completed
+  context_id: image_classification_captioning_vqa
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Examine image classification model failure modes using the proposed visualizations.
+  source_ref: S5
+  status: completed
+  context_id: image_classification
+  cost: 1.0
+- id: E3
+  type: Experiment
+  text: Evaluate the robustness of image classification visualizations to adversarial
+    images.
+  source_ref: S5
+  status: completed
+  context_id: image_classification_adversarial
+  cost: 1.0
+- id: E4
+  type: Experiment
+  text: Compare localization performance of the proposed visualizations against previous
+    methods in image classification.
+  source_ref: S5
+  status: completed
+  context_id: image_classification_localization
+  cost: 1.0
+- id: E5
+  type: Experiment
+  text: Assess the faithfulness of the proposed visualizations to the underlying image
+    classification model.
+  source_ref: S5
+  status: completed
+  context_id: image_classification_faithfulness
+  cost: 1.0
+- id: E6
+  type: Experiment
+  text: Use image classification visualizations to identify dataset bias and examine
+    its implications for generalization.
+  source_ref: S5
+  status: completed
+  context_id: image_classification_dataset_bias
+  cost: 1.0
+- id: E7
+  type: Experiment
+  text: Examine input localization in non-attention-based captioning and visual question
+    answering models.
+  source_ref: S6
+  status: completed
+  context_id: captioning_vqa
+  cost: 1.0
+- id: E8
+  type: Experiment
+  text: Conduct human studies measuring whether Grad-CAM helps untrained users establish
+    appropriate trust by distinguishing stronger and weaker models that make identical
+    predictions.
+  source_ref: S8
+  status: completed
+  context_id: human_trust_model_comparison
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Qualitative examination of high-resolution, class-discriminative visualizations
+    across model architectures and tasks.
+  source_ref: S4
+  metric_types:
+  - case_study
+- id: MT2
+  type: Metric
+  text: Identification of image classification model failure modes through visual
+    explanations.
+  source_ref: S5
+  metric_types:
+  - case_study
+- id: MT3
+  type: Metric
+  text: Robustness of visualizations to adversarial images.
+  source_ref: S5
+  metric_types:
+  - ood_robustness
+- id: MT4
+  type: Metric
+  text: Localization performance in image classification.
+  source_ref: S5
+  metric_types:
+  - accuracy
+- id: MT5
+  type: Metric
+  text: Faithfulness of visualizations to the underlying model.
+  source_ref: S5
+  metric_types: []
+- id: MT6
+  type: Metric
+  text: Identification of dataset bias through visual explanations.
+  source_ref: S5
+  metric_types:
+  - case_study
+- id: MT7
+  type: Metric
+  text: Evidence of input localization in non-attention-based captioning and visual
+    question answering models.
+  source_ref: S6
+  metric_types:
+  - case_study
+- id: MT8
+  type: Metric
+  text: Untrained users' success in distinguishing stronger from weaker models when
+    their predictions are identical.
+  source_ref: S8
+  metric_types:
+  - human_eval
+- id: B1
+  type: Baseline
+  text: Previous methods for localization in image classification.
+  source_ref: S5
+  strength: unknown
+edges:
+- source: M1
+  target: P1
+  type: DEPENDS_ON
+  source_ref: S1-S2
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S4
+- source: M3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S7
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S1-S2
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C3
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S4
+- source: C4
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C5
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C6
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C7
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C8
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C9
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S6
+- source: C10
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S7
+- source: C11
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C11
+  target: P2
+  type: DEPENDS_ON
+  source_ref: S8
+- source: E1
+  target: C1
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: S4
+- source: E1
+  target: C2
+  type: SUPPORTS
+  weight: 0.7
+  source_ref: S3-S4
+- source: E1
+  target: C3
+  type: SUPPORTS
+  source_ref: S4
+- source: E2
+  target: C4
+  type: SUPPORTS
+  source_ref: S5
+- source: E3
+  target: C5
+  type: SUPPORTS
+  source_ref: S5
+- source: E4
+  target: C6
+  type: SUPPORTS
+  source_ref: S5
+- source: E5
+  target: C7
+  type: SUPPORTS
+  source_ref: S5
+- source: E6
+  target: C8
+  type: SUPPORTS
+  source_ref: S5
+- source: E7
+  target: C9
+  type: SUPPORTS
+  source_ref: S6
+- source: E7
+  target: C2
+  type: SUPPORTS
+  weight: 0.7
+  source_ref: S3-S6
+- source: E8
+  target: C11
+  type: SUPPORTS
+  source_ref: S8
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S4
+- source: E2
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S5
+- source: E3
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S5
+- source: E4
+  target: MT4
+  type: MEASURED_BY
+  source_ref: S5
+- source: E5
+  target: MT5
+  type: MEASURED_BY
+  source_ref: S5
+- source: E6
+  target: MT6
+  type: MEASURED_BY
+  source_ref: S5
+- source: E7
+  target: MT7
+  type: MEASURED_BY
+  source_ref: S6
+- source: E8
+  target: MT8
+  type: MEASURED_BY
+  source_ref: S8
+- source: E4
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S5

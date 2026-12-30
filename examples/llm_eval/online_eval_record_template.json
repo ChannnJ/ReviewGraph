@@ -1,0 +1,35 @@
+{
+  "schema": "online-eval-v1",
+  "status": "TEMPLATE_ONLY_NO_ONLINE_CALL_EXECUTED",
+  "notes": "Fill with real API run outputs only after explicit authorization and secure credentials. Never overwrite 2026-12-20 historical raw snapshots.",
+  "records": [
+    {
+      "run_id": "exp4-YYYYMMDD-run1",
+      "eval_date_utc": "YYYY-MM-DDTHH:MM:SSZ",
+      "model_id": "<exact-model-identifier>",
+      "provider_endpoint_redacted": "https://<provider-host>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_tokens": 2048,
+        "seed": 42,
+        "timeout_sec": 60.0
+      },
+      "sample_id": "sample1_lora_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-YYYYMMDD-run1/sample1_lora_raw.txt",
+      "first_pass_valid": false,
+      "first_pass_error": "<exact deterministic validator error or empty string>",
+      "failure_category": "enum_as_bool",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  ]
+}

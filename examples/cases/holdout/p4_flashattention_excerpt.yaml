@@ -1,0 +1,55 @@
+title: FlashAttention (arXiv:2205.14135v2) — Abstract Excerpt
+case_id: holdout_flashattention_excerpt
+scope: excerpt
+source_id: arXiv:2205.14135v2
+nodes:
+- id: M_tiling
+  type: Method
+  text: IO-aware SRAM 分块在线 Softmax 计算 (Tiling)
+  is_core_module: true
+  source_ref: Abstract S3
+- id: M_recomp
+  type: Method
+  text: 反向传播按块重计算注意力避免 HBM 写回
+  is_core_module: true
+  source_ref: Abstract S3
+- id: C_gpt2
+  type: Claim
+  text: 在 GPT-2 训练上实现 3x 壁钟加速、线性显存并提升 0.7 困惑度
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: gpt2_1k
+  baseline_required: sota
+  source_ref: Abstract S6-S7
+- id: C_long
+  type: Claim
+  text: IO-aware 精确注意力支持扩展至更长上下文并带来建模质量收益
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: gpt2_1k
+  baseline_required: sota
+  source_ref: Abstract S7
+edges:
+- source: C_gpt2
+  target: M_tiling
+  type: DEPENDS_ON
+  source_ref: Abstract S3
+- source: C_gpt2
+  target: M_recomp
+  type: DEPENDS_ON
+  source_ref: Abstract S3
+- source: C_gpt2
+  target: C_long
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Abstract S7

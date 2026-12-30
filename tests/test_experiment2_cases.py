@@ -79,15 +79,18 @@ def test_2b_three_mother_graphs_mutations_and_negative_controls_all_pass() -> No
     assert exp2b["diamond_analysis"] is not None
 
 
-def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path: Path) -> None:
-    # 1. Default repo holdout now has 3 frozen real public CS papers (LoRA, MobileNets, GAT)
+def test_2c_runs_frozen_twenty_paper_holdout_and_handles_empty_honestly(tmp_path: Path) -> None:
+    # 1. Default repo holdout now has 20 frozen real public CS papers across 6 subfields
     result = run_cases_benchmark(CASES_DIR)
     assert result["exp2c"]["executed"] is True
-    assert result["exp2c"]["paper_count"] == 3
+    assert result["exp2c"]["paper_count"] == 20
     assert result["exp2c"]["is_exploratory"] is False
-    assert result["exp2c"]["excerpt_pairing"]["paired_count"] == 3
+    assert result["exp2c"]["excerpt_pairing"]["paired_count"] == 20
     assert result["exp2c"]["excerpt_pairing"]["excerpt_overclaims"] == 0
-    assert len(result["exp2c"]["comparison"]["fixed_by_full"]) >= 1
+    assert len(result["exp2c"]["comparison"]["fixed_by_full"]) == 6
+    assert len(result["exp2c"]["comparison"]["introduced_by_full"]) == 0
+    assert result["exp2c"]["full_graph"]["micro"]["recall"] == pytest.approx(1.0, abs=1e-6)
+    assert result["exp2c"]["full_graph"]["micro"]["f1"] > result["exp2c"]["direct_only"]["micro"]["f1"]
 
     # 2. Empty holdout directory must still honestly report "2C 未执行"
     empty_root = tmp_path / "empty_cases"
@@ -160,10 +163,10 @@ def test_2c_runs_frozen_three_paper_holdout_and_handles_empty_honestly(tmp_path:
 def test_2c_checksum_verification_passes_on_frozen_repo_and_detects_tampering(tmp_path: Path) -> None:
     import shutil
 
-    # 1. Real repo holdout passes all 7 frozen checksums (CRLF/LF compatible)
+    # 1. Real repo holdout passes all 41 frozen checksums (manifest + 40 YAMLs, CRLF/LF compatible)
     repo_chk = verify_holdout_checksums(CASES_DIR / "holdout", required=True)
     assert repo_chk["status"] == "passed"
-    assert repo_chk["checked_files"] == 7
+    assert repo_chk["checked_files"] == 41
     assert repo_chk["failures"] == []
 
     # 2. Tampering a frozen file causes run_cases_benchmark to raise ValueError with explicit filename
@@ -203,6 +206,29 @@ def test_2c_formal_frozen_holdout_aborts_on_missing_or_empty_checksum_file(tmp_p
     (cases_no_chk / "holdout" / "FREEZE_CHECKSUMS.txt").write_text("# header only\n\n", encoding="utf-8")
     with pytest.raises(ValueError, match="未解析到有效的 SHA-256"):
         run_cases_benchmark(cases_no_chk)
+
+
+def test_2c_formal_frozen_holdout_aborts_when_manifest_file_unregistered_in_checksums(tmp_path: Path) -> None:
+    import shutil
+
+    # 1. Drop one manifest-referenced paper YAML from FREEZE_CHECKSUMS.txt -> MUST abort
+    cases_unreg = tmp_path / "cases_unregistered_paper"
+    (cases_unreg / "regression").mkdir(parents=True)
+    (cases_unreg / "injection").mkdir(parents=True)
+    shutil.copytree(CASES_DIR / "holdout", cases_unreg / "holdout")
+
+    chk_path = cases_unreg / "holdout" / "FREEZE_CHECKSUMS.txt"
+    orig_lines = chk_path.read_text(encoding="utf-8").splitlines()
+    filtered_paper = [ln for ln in orig_lines if "p3_gat_reviewed.yaml" not in ln]
+    chk_path.write_text("\n".join(filtered_paper) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="未在 FREEZE_CHECKSUMS.txt 中登记.*p3_gat_reviewed.yaml"):
+        run_cases_benchmark(cases_unreg)
+
+    # 2. Drop manifest.yaml itself from FREEZE_CHECKSUMS.txt -> MUST abort
+    filtered_manifest = [ln for ln in orig_lines if "manifest.yaml" not in ln]
+    chk_path.write_text("\n".join(filtered_manifest) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="未在 FREEZE_CHECKSUMS.txt 中登记.*manifest.yaml"):
+        run_cases_benchmark(cases_unreg)
 
 
 def test_2c_exploratory_dataset_without_checksum_succeeds_and_marks_unverified(tmp_path: Path) -> None:

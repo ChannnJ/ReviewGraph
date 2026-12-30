@@ -1,0 +1,37 @@
+# Experiment 2C Disagreement & Adjudication Log Template (BLANK - NO FABRICATED DATA)
+# Preserve original annotator_a and annotator_b files untouched alongside this log.
+schema_version: "2c-adjudication-v1"
+adjudication_date_utc: "YYYY-MM-DD"
+annotator_a_id: "ANNOTATOR_A"
+annotator_b_id: "ANNOTATOR_B"
+adjudicator_id: "ADJUDICATOR_OR_CONSENSUS"
+summary_metrics:
+  paper_count: 0
+  aligned_unit_count: 0
+  raw_agreement_rate: null
+  per_rule_disagreement_counts:
+    R2: 0
+    R3: 0
+    R5: 0
+    R6: 0
+  cohens_kappa: null  # Report ONLY alongside confusion matrix and prevalence note
+  prevalence_note: "<Document class imbalance / prevalence paradox applicability here>"
+  adjudication_outcomes:
+    adopted_a: 0
+    adopted_b: 0
+    revised_new_label: 0
+    deferred_to_unknown: 0
+disagreements:
+  - paper_id: "<paper_id>"
+    unit_key:
+      case_id: "<case_id>"
+      rule: "R3"
+      node_id: "C1"
+      detail: "latency"
+    label_a: "confirmed"
+    source_ref_a: "<Annotator A evidence>"
+    label_b: "no_gap"
+    source_ref_b: "<Annotator B evidence>"
+    disagreement_category: "<evidence_missed|scope_boundary|metric_definition|context_alignment|other>"
+    final_gold_status: "confirmed"  # confirmed | no_gap | unknown
+    adjudication_rationale: "<Verifiable resolution grounded in paper text/tables>"

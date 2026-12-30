@@ -1,0 +1,29 @@
+title: ViT (arXiv:2010.11929v2) — Abstract Excerpt
+case_id: holdout_vit_excerpt
+scope: excerpt
+source_id: arXiv:2010.11929v2
+nodes:
+- id: M_patch_vit
+  type: Method
+  text: 图像块线性嵌入 + 纯标准 Transformer 编码器
+  is_core_module: true
+  source_ref: Abstract S3
+- id: C_transfer
+  type: Claim
+  text: 大规模预训练后迁移到 ImageNet/CIFAR-100/VTAB 表现优异且预训练算力更省
+  claim_types:
+  - accuracy
+  - generalization
+  - efficiency
+  required_metrics:
+  - accuracy
+  - cross_domain
+  - flops
+  context_id: jft_transfer
+  baseline_required: sota
+  source_ref: Abstract S4
+edges:
+- source: C_transfer
+  target: M_patch_vit
+  type: DEPENDS_ON
+  source_ref: Abstract S3

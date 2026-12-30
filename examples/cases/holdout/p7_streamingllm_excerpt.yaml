@@ -1,0 +1,53 @@
+title: StreamingLLM (arXiv:2309.17453v4) — Abstract Excerpt
+case_id: holdout_streamingllm_excerpt
+scope: excerpt
+source_id: arXiv:2309.17453v4
+nodes:
+- id: M_sink
+  type: Method
+  text: 保留初始 Attention Sink tokens + 近期滑动窗口 KV 缓存
+  is_core_module: true
+  source_ref: Abstract S4-S6
+- id: M_sink_tok
+  type: Method
+  text: 预训练阶段加入专用占位 Sink Token
+  is_core_module: true
+  source_ref: Abstract S8
+- id: C_stream
+  type: Claim
+  text: 免微调泛化至 400 万 token 流式建模并实现最高 22.2x 延迟加速与恒定显存
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: streaming_4m
+  baseline_required: sota
+  source_ref: Abstract S6-S9
+- id: C_deploy
+  type: Claim
+  text: 基于 Attention Sink 的固定缓存框架支撑无限长多轮对话高效部署
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  - memory
+  context_id: streaming_4m
+  baseline_required: sota
+  source_ref: Abstract S1,S6
+edges:
+- source: C_stream
+  target: M_sink
+  type: DEPENDS_ON
+  source_ref: Abstract S6
+- source: C_stream
+  target: M_sink_tok
+  type: DEPENDS_ON
+  source_ref: Abstract S8
+- source: C_stream
+  target: C_deploy
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Abstract S6-S9

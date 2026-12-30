@@ -4,7 +4,7 @@
 **复核对象**：`C:\Users\admin\Desktop\数算\assignment\assignmentP`（ReviewGraph 课程大作业仓库、源码、测试、实验数据、README、图表及课程报告 Markdown/PDF）  
 **最高依据**：`assignmentP.md`（课程大作业说明及评分标准）  
 **交叉核对材料**：`docs/reviews/2026-12-27-assignmentP-project-audit.md`、`docs/reviews/2026-12-20-reviewgraph-audit.md`、`docs/superpowers/specs/2026-12-20-reviewgraph-design.md`、`docs/superpowers/plans/2026-12-20-reviewgraph-implementation.md` 及仓库全部源码与交付件。  
-**仓库操作边界声明**：前期复核阶段严格保持零提交、零推送；在获得作者明确授权后，本轮将全部经复验的代码、测试、实验、图表、审计与修改报告纳入新提交并打新标签 `v1.1.0` 推送至 `origin/main`（原有 `v1.0.0` 与 `v1.0.1` 标签保持原状不移动、不改写；仍未发起任何在线/收费模型调用，Canvas 上传需由作者本人在课程平台完成）。
+**仓库操作边界声明**：本报告完整记录 2026-12-27 至 2026-12-28 的分阶段修订时间线（见第 7 节“统一提交时间线与状态核查”）。GitHub 远端当前线上版本为 `v1.1.0`（`70f16fd4cc458d54dec9148ce0cbdd8b0013dcc3`）；2026-12-28 收尾修订（2C 双向清单完整性校验、包版本策略统一至 `1.1.1`、历史快照声明与新复审报告）**目前仅保存在本地工作区，尚未执行 `git commit`、`git push` 或打 `v1.1.1` 标签**；历史标签 `v1.0.0`、`v1.0.1`、`v1.1.0` 均未移动或改写；全程未发起新的在线/收费模型调用，Canvas 上传状态无法核验。
 
 ---
 
@@ -125,34 +125,38 @@
 
 ---
 
-## 7. 提交状态核查
+## 7. 统一提交时间线与状态核查
 
-| 交付环节 | 当前状态 | 核查依据 |
-| :--- | :---: | :--- |
-| **本地工作区代码/测试/文档** | 已修订并完成本地全量复验（`105 passed`） | `python -m pytest -v`、`git diff --check` |
-| **GitHub 远端仓库 (`ChannnJ/ReviewGraph`)** | 已获作者授权纳入新提交与 `v1.1.0` 标签推送至 `origin/main` | `git push` + `git ls-remote origin` 核验（以推送后回填的最终 commit 为准） |
-| **历史 Git 版本标签（`v1.0.0`, `v1.0.1`）** | 保持原状（未移动、未改写） | `git tag -l -n1` 确认 `v1.0.1` 仍指向 `c78a2fe` |
-| **本地课程报告封板件 (`docs/submission/`)** | 回填 `v1.1.0` 真实 commit 哈希后重新导出 8 页最终版 PDF（不推入公开库，供 Canvas 上传） | `md_to_pdf.py` + PDF 逐页核验 |
-| **Canvas 课程系统上传** | **无法核验（待作者上传）** | 本机环境无 Canvas 平台状态记录，须由作者本人将最终版 `.pdf` 与 `.md` 上传至 Canvas |
+为避免前后阶段表述混淆，现按已核实的 Git 历史与 `git ls-remote origin` 记录，将项目从复核启动到当前的五个阶段明确区分如下：
+
+| 阶段 | 时间 | 对应 Git 状态与验证证据 | 是否已包含在当前线上 `v1.1.0` (`70f16fd`) |
+| :--- | :---: | :--- | :---: |
+| **1. 初始基线** | 2026-12-27 复核启动前 | `main` 与 `v1.0.1` 指向 `c78a2fe886f802bbad4284c37a1d6950ed40c8c1`；工作区已有 15 个已跟踪文件的 4 项未提交修复（现场复测 `85 passed`） | 是（作为 `70f16fd` 的基础） |
+| **2. 两轮本地修订与复验（提交前）** | 2026-12-27 | 第一轮完成 P0/P1 修复与文档图表同步（`102 passed`）；第二轮针对复审指出的 2C 冻结校验与随机求解器对照数量（50 个实例 × 2 模式 = 100 次比较）做追加修正（`105 passed`）。该阶段完成时尚未提交 | 是（全部已合入下述 `70f16fd`） |
+| **3. 实际提交并推送 `v1.1.0`** | 2026-12-28 00:18 | 经作者授权，将阶段 1+2 的 31 个改动文件合并提交为 `70f16fd4cc458d54dec9148ce0cbdd8b0013dcc3`，创建 annotated tag `v1.1.0`（tag 对象 `5d1602a3d608424c50581ad15aded8370a55d909`）并推送至 GitHub `origin/main`；历史标签 `v1.0.0` (`ba106cd`) 与 `v1.0.1` (`c78a2fe`) 保持不变 | **是（即当前线上发布版）** |
+| **4. 收尾修订与三项剩余风险改进（当前本地未提交）** | 2026-12-28 | 本轮在本地工作区完成：2C 双向完整性校验与扩样双盲协议模板、Prompt `v2.0` 与在线评测记录协议模板、30 次重复统计性能基准（图生成与 `tracemalloc` 严格分离）与 B&B 可选墙钟时限 `--max-solver-ms`、`pyproject.toml` 调整为 `1.1.1`、历史审核快照声明与 `2026-12-28` 复审报告（全量 `119 passed`） | **否（仅在本地工作区，尚未 commit/push 或打 `v1.1.1`）** |
+| **5. Canvas 课程系统上传** | - | 本机环境无法访问或查询 Canvas 平台提交记录；`docs/submission/` 为本地未跟踪交付材料 | **无法核验（未由工具执行）** |
+
+> 完整线上复审与按 `assignmentP.md` 五维细则的最新核验结果，请见独立复审报告：[2026-12-28-assignmentP-release-review.md](./2026-12-28-assignmentP-release-review.md)。
 
 ---
 
 ## 8. 遗留问题与后续动作
 
-### 8.1 剩余提交动作（须由作者在 Canvas 网页端完成）
-1. **上传最终封板版课程报告至 Canvas**：将已回填 `v1.1.0` 真实 commit 哈希的 `docs/submission/ReviewGraph_课程大作业报告_陈晨珏.pdf` 与同名 `.md` 原始文档上传至 Canvas 系统，并确认教师可正常访问 https://github.com/ChannnJ/ReviewGraph 的 `v1.1.0` 版本。
+### 8.1 需由作者本人确认并执行的发布与提交动作
+1. **决定是否发布 `v1.1.1`**：审查阶段 4（2026-12-28）的本地收尾修订（2C 双向清单完整性校验、`106` 项测试、`pyproject.toml` 版本 `1.1.1`、统一文档时间线与新复审报告）；若采纳，请将其提交至 `main`、打新标签 `v1.1.1` 并推送至 GitHub（保留 `v1.0.0`、`v1.0.1`、`v1.1.0` 不动），再将新 commit 号回填课程报告首页并重新导出 PDF。
+2. **完成 Canvas 网页端上传**：将最终确认版本的 `docs/submission/ReviewGraph_课程大作业报告_陈晨珏.pdf` 与同名 `.md` 原始文档上传至 Canvas 系统，并核验教师可正常访问公开仓库。
 
 ### 8.2 可接受的后续改进（非当前提交阻塞项）
 1. 在获得授权后，使用修订后的 `SYSTEM_PROMPT` 重新实跑实验 4 在线抽取，记录模型名称、日期、原始响应与新严格 Schema 通过率。
 2. 为实验 2C 引入第二名独立标注者并扩充至更多 CS 子方向（如系统、安全、理论），统计标注一致性（IAA）。
-3. 将 `pyproject.toml` 中的包版本与后续新发行标签语义对齐（如在发布新标签时一并升级 `pyproject.toml` 版本并说明）。
-4. 扩展定量统计显著性检查、重复来源证据去相关建模以及外部文献查重模块。
+3. 扩展定量统计显著性检查、重复来源证据去相关建模以及外部文献查重模块。
 
 ---
 
-## 9. 2026-12-27 复审追加修正记录
+## 9. 2026-12-27 复审追加修正记录（已合入线上 `v1.1.0` / `70f16fd`）
 
-针对复审指出的两处代码契约与文档表述不一致问题，本轮在保留全部已有未提交修改的前提下完成了以下定向修正与复验（未执行任何 `git commit`/`git push`/标签变更）：
+> **时间线说明**：本节两项修正最初在 2026-12-27 于本地工作区完成验证（当时未提交），随后已于 2026-12-28 00:18 随 `70f16fd4cc458d54dec9148ce0cbdd8b0013dcc3`（标签 `v1.1.0`）正式提交并推送至 GitHub `origin/main`。2026-12-28 进一步的 2C 双向清单完整性加强与版本策略调整见第 10 节（当前处于本地未提交状态）。
 
 ### 9.1 修正项一：实验 2C 冻结校验行为与文档契约对齐
 - **问题根因**：初版 `verify_holdout_checksums()` 在缺少 `FREEZE_CHECKSUMS.txt` 时无条件返回 `not_provided`，导致正式冻结留出集（`manifest.yaml` 标记 `status: frozen`）即使删除了 checksum 清单也能继续评测，与报告中“缺失或篡改中止评测”不符。
@@ -185,7 +189,47 @@
 - `python md_to_pdf.py` 重新生成 `docs/submission/ReviewGraph_课程大作业报告_陈晨珏.pdf` 并逐页核查文本与排版。
 - `git diff --check` → **`0`**，跨文档数字与表述一致性脚本全项 **`PASS`**。
 
-### 9.4 追加修正后的剩余风险
-1. **Canvas 上传仍需作者在网页端完成**：GitHub 仓库已获授权推送 `v1.1.0` 发布版，但本机无法代为或核验 Canvas 平台上传状态，须作者上传 `docs/submission/` 下的最终封板版 PDF 与 `.md`。
-2. **2C 冻结清单覆盖范围**：当前 `verify_holdout_checksums()` 校验 `FREEZE_CHECKSUMS.txt` 中列出的全部文件，但尚未强制要求 `manifest.yaml` 内引用的每个 `reviewed_file`/`excerpt_file` 都必须在 `FREEZE_CHECKSUMS.txt` 中登记（当前仓库 7/7 已全部登记，若后续新增正式留出论文时漏登记在清单中，可作为后续增强项补充双向集合一致性检查）。
+### 9.4 阶段总结与遗留追踪
+- 第 9.1、9.2 节改动均已随 `v1.1.0`（`70f16fd`）推送至 GitHub。
+- 原留待后续加强的“2C 正式清单反向覆盖校验（确保 `manifest.yaml` 引用的全部正式文件均已登记在 `FREEZE_CHECKSUMS.txt`）”已在第 10 节本地收尾修订中实现并验证。
+
+---
+
+## 10. 2026-12-28 收尾修订与三项剩余风险底层改进记录（已并入 2026-12-30 `v1.2.0`）
+
+1. **加强实验 2C 冻结清单双向完整性校验**（`src/reviewgraph/benchmark/cases_eval.py`、`tests/test_experiment2_cases.py`）：
+   - `verify_holdout_checksums()` 新增 `required_files` 参数，`_run_2c_holdout()` 在正式冻结模式（`status: frozen` 或默认）自动传入 `["manifest.yaml"]` 及全部论文的 `excerpt_file` / `reviewed_file`，若存在任一未在 `FREEZE_CHECKSUMS.txt` 中登记的文件则直接中止评测并明确报错。
+   - 新增回归测试 `test_2c_formal_frozen_holdout_aborts_when_manifest_file_unregistered_in_checksums`（2C 测试增至 9 项，全量测试增至 **106 项**），7 类场景（缺清单、空清单、漏登记、清单列出文件缺失、文件篡改、CRLF/LF 换行兼容、显式探索模式缺清单标“未执行”）均已通过测试证明。
+2. **统一版本号策略**（`pyproject.toml`、`src/reviewgraph/extractor/llm_extractor.py`、`README.md`）：
+   - 明确自下一次发布起 `pyproject.toml` 包版本与 Git 发行标签 `vX.Y.Z` 保持同步；本地已将 `pyproject.toml` 调整为 `1.1.1`（历史标签 `v1.0.0`/`v1.0.1`/`v1.1.0` 保持原状不移动、不改写），待作者确认后提交并推送 `v1.1.1`。
+3. **审核与修改报告时效性及时间线收口**：
+   - 在 `docs/reviews/2026-12-27-assignmentP-project-audit.md` 开头增加“历史快照声明”并指向最新复审报告；
+   - 新建 `docs/reviews/2026-12-28-assignmentP-release-review.md` 重新按 `assignmentP.md` 五大维度复审当前线上 `v1.1.0` 与本轮本地修订；
+   - 重写本报告第 7–9 节时间线，彻底消除 `v1.1.0` 已推送与早期“未提交”表述之间的冲突。
+4. **材料同步与三项剩余风险专项改进**（2026-12-28 续）：
+   - **风险一（2C 扩样与双人盲标协议）**：新增 `docs/experiments/experiment2c_expansion_protocol.md` 及空白模板 `examples/cases/holdout/templates/{annotation_record_template,adjudication_log_template}.yaml`；未虚构任何论文或标注，继续将现有 `F1=1.0` 限定为 3 篇论文案例结果，此项仍待外部新增论文与第二位独立标注者。
+   - **风险二（Prompt `v2.0` 与在线评测协议）**：在 `llm_extractor.py` 升级 `SYSTEM_PROMPT` 至 `v2.0`（附最小合法 JSON 示例），在 `llm_replay.py` 新增 `summarize_online_eval_records()` 严格分开统计首轮解析通过率与重试/修复后成功率，并新增 `docs/experiments/experiment4_online_eval_protocol.md` 与 `examples/llm_eval/online_eval_record_template.json`；历史 4 份 raw 响应保持原状且重放仍为 `0/4`，修订 Prompt 线上效果保持“尚未验证”。
+   - **风险三（30 次重复统计性能基准与 B&B 可选墙钟时限）**：在 `solver.py` 与 `cli.py` 新增可选 `--max-solver-ms`（`time_limit_ms`）与 `fallback_reason` 字段；在 `performance.py` 实现固定环境元信息、预热 3 次 + 30 次重复统计（中位数/IQR/P95）、图生成与 `tracemalloc` 严格分离、原始数据导出 `experiment3_performance_raw.json` 及 3C 困难实例双护栏验证。
+   - **验证与同步**：全量测试升至 **119 passed**，已刷新 `experiment1_unit_tests.txt`、`experiment2_cases.md`、`experiment3_performance.md`、`experiment4_llm_eval.md`、`fig1`/`fig3`、`README.md`、`2026-12-28-assignmentP-release-review.md` 及本地 `docs/submission/` 课程报告 MD/PDF。
+
+---
+
+## 11. 2026-12-30 20 篇真实论文扩样、实验 4 `v2.0` 在线实测与 `v1.2.0` 发布记录
+
+1. **实验 2C 扩充至 20 篇跨 6 大 CS 子领域 arXiv 真实论文并执行严格首次盲测**：
+   - 在保留原有 `p1_lora`、`p2_mobilenet`、`p3_gat` 不变的基础上，通过官方 arXiv API（遵循 arXiv API Terms of Use）固定版本号检索并逐表核对新增 **17 篇**公开 CS 论文（`p4_flashattention` 至 `p20_gradcam`），覆盖 NLP/LLM、CV、Systems/MLSys、Graph ML、Security/Privacy、Interpretability 六大子领域与全部 9 类 `required_metrics`（含 13 篇干净标杆论文、7 篇确认缺口论文、6 篇多跳推理论文）。
+   - 严格执行“先盲标构建 → 生成 41 个文件（`manifest.yaml` + 40 份配对 YAML）的 LF 归一化 SHA-256 清单 `FREEZE_CHECKSUMS.txt` → 首次运行 `reviewgraph benchmark --suite cases`”，**不事后篡改金标准、不针对留出集调规则**。
+   - **真实首次盲测结果**：冻结校验 **PASS (41/41)**；`direct_only`（TP=7, FP=11, FN=0, P=0.3889, R=1.0000, F1=0.5600，干净图误报率 8/13）vs `full_graph`（TP=7, FP=5, FN=0, P=0.5833, R=1.0000, **F1=0.7368**，干净图误报率 3/13）；`fixed_by_full = 6`（全部 6 篇多跳推理论文），`introduced_by_full = 0`；20 篇摘要（`excerpt`）配对产生 `81` 条 `needs_review`、**`0` 条越界 `confirmed`**。
+   - **盲测暴露的系统性规则边界**：`full_graph` 全部 5 个 FP（`p6_specdec`、`p14_h2o`、`p16_gin`、`p17_trades`、`p18_dpsgd`）均为同一根因——规则 `R5` 尚未豁免 `claim_types=["theory"]` / `is_proof=true` 的纯数学定理证明上下文；所有实证实验上下文均实现 0 FP / 0 FN。单方标注（尚无第二位独立标注者与 IAA）仍如实披露为剩余局限。
+2. **实验 4 `SYSTEM_PROMPT v2.0` 授权在线 10 样本实测（批次 `exp4-20261230-v2`）**：
+   - 在用户明确授权下，通过临时环境变量调用 OpenAI 兼容接口（模型 `gpt-6.3-astra`，`temperature=0.0`，`max_tokens=2048`，**零密钥落盘、域名已脱敏**），归档至 `examples/llm_eval/runs/exp4-20261230-v2/`；2026-12-20 历史 `sample*_raw.txt` 原样保留未动，离线重放仍为 `0/4`。
+   - **实测结果（首轮与重试后严格分列）**：
+     - 历史 4 样本同输入对照：首轮严格 Schema 通过率从 `v1` 重放 `0/4` 提升至 **`3/4 (75.0%)`**（`sample2_mobilenet` 首轮因上游外层包裹 `<escape>{...}</escape>` 触发 `json_parse_error`），经 1 次确定性错误反馈重试后达到 **`4/4 (100.0%)`**；
+     - 新增 6 篇跨子领域摘要：首轮 **`5/6 (83.33%)`**（`sample6_convnext` 因真实 API `Read timed out` 归入 `api_error` 并保留在分母中）；
+     - 总体 10 样本：首轮 **`8/10 (80.0%)`**、1 次重试后 **`9/10 (90.0%)`**（Token 消耗 `18,841` 输入 / `25,363` 输出）；9 份通过样本完全消除历史枚举布尔化/别名漂移，并修复了历史 `sample3_gat` `context_id` 失配与 `sample4_idea` 漏画 `SUPPORTS`/`is_core_module` 缺陷，零范围越界。
+3. **版本升级与全量复验（`v1.2.0`）**：
+   - `pyproject.toml` 与 `src/reviewgraph/extractor/llm_extractor.py` 统一升至 **`1.2.0`**（对齐即将打上的新 Annotated Tag `v1.2.0`，历史标签 `v1.0.0`/`v1.0.1`/`v1.1.0` 保持不可变）。
+   - 更新 `tests/test_experiment2_cases.py`（适配 20 篇 / 41 冻结文件断言）并在 `tests/test_llm_replay.py` 新增 `exp4-20261230-v2` 实测统计与历史 `0/4` 分离回归测试。
+   - 复验结果：`python -m compileall -q src tests`（退出码 `0`）、`python -m pytest -v`（**`120 passed in 9.35s`**，已同步 `docs/experiments/experiment1_unit_tests.txt`）、`benchmark --suite cases`（退出码 `0`）、`benchmark --suite llm-replay`（退出码 `0`，`0/4`）、`fig1_cli_check_and_tests.png` 已刷新至 2026-12-30 `120 passed`。
+   - 新建复审报告 `docs/reviews/2026-12-30-assignmentP-release-review.md`，将在密钥扫描与 `git diff --check` 通过后按用户授权提交并推送 `origin/main` 与 `v1.2.0`，随后回填最终 40 位 commit 哈希至本地 `docs/submission/` 课程报告并生成最终 PDF（Canvas 网页上传仍由作者本人完成）。
 

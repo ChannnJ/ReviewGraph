@@ -1,0 +1,55 @@
+title: ConvNeXt (arXiv:2201.03545v2) — Abstract Excerpt
+case_id: holdout_convnext_excerpt
+scope: excerpt
+source_id: arXiv:2201.03545v2
+nodes:
+- id: M_macro
+  type: Method
+  text: Patchify Stem + 深度大核 7x7 卷积宏设计
+  is_core_module: true
+  source_ref: Abstract S5
+- id: M_micro
+  type: Method
+  text: 倒残差 + GELU + LayerNorm 现代化微设计
+  is_core_module: true
+  source_ref: Abstract S5
+- id: C_in1k
+  type: Claim
+  text: 纯卷积 ConvNeXt 在 ImageNet 达到 87.8% Top-1 且保持高吞吐效率
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  - latency
+  context_id: imagenet_convnext
+  baseline_required: sota
+  source_ref: Abstract S6-S7
+- id: C_pure_cnn
+  type: Claim
+  text: 纯卷积骨干在现代设计下在精度与效率上可与分层 Transformer 匹敌
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  - latency
+  context_id: imagenet_convnext
+  baseline_required: sota
+  source_ref: Abstract S4,S7
+edges:
+- source: C_in1k
+  target: M_macro
+  type: DEPENDS_ON
+  source_ref: Abstract S5
+- source: C_in1k
+  target: M_micro
+  type: DEPENDS_ON
+  source_ref: Abstract S5
+- source: C_in1k
+  target: C_pure_cnn
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Abstract S7

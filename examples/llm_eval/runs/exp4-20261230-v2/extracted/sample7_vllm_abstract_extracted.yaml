@@ -1,0 +1,201 @@
+title: Efficient Memory Management for Large Language Model Serving with PagedAttention
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Existing LLM serving systems struggle to batch sufficiently many requests
+    because per-request KV cache memory is large and dynamically grows and shrinks.
+  source_ref: S1-S2
+- id: P2
+  type: Problem
+  text: Inefficient KV cache management wastes memory through fragmentation and redundant
+    duplication, limiting batch size.
+  source_ref: S3
+- id: A1
+  type: Assumption
+  text: High-throughput LLM serving requires batching sufficiently many requests at
+    a time.
+  source_ref: S1
+  verified: null
+- id: M1
+  type: Method
+  text: PagedAttention, an attention algorithm inspired by classical operating system
+    virtual memory and paging techniques.
+  source_ref: S4
+  is_core_module: true
+- id: M2
+  type: Method
+  text: vLLM, an LLM serving system built on top of PagedAttention.
+  source_ref: S5
+  is_core_module: true
+- id: M3
+  type: Method
+  text: Flexible KV cache sharing within and across requests.
+  source_ref: S5
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: vLLM achieves near-zero waste in KV cache memory.
+  source_ref: S5
+  claim_types:
+  - efficiency
+  required_metrics:
+  - memory
+  context_id: llm_serving
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: vLLM enables flexible KV cache sharing within and across requests to further
+    reduce memory usage.
+  source_ref: S5
+  claim_types:
+  - efficiency
+  required_metrics:
+  - memory
+  context_id: llm_serving
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: vLLM improves the throughput of popular LLMs by 2-4× at the same level of
+    latency compared with state-of-the-art serving systems such as FasterTransformer
+    and Orca.
+  source_ref: S6
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: llm_serving
+  baseline_required: sota
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: The throughput improvement of vLLM is more pronounced with longer sequences,
+    larger models, and more complex decoding algorithms.
+  source_ref: S6-S7
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: llm_serving
+  baseline_required: sota
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Evaluate vLLM serving throughput on popular LLMs at the same level of latency
+    as state-of-the-art systems, including FasterTransformer and Orca.
+  source_ref: S6
+  status: completed
+  context_id: llm_serving
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Evaluate how throughput improvements vary with sequence length, model size,
+    and decoding algorithm complexity.
+  source_ref: S6-S7
+  status: completed
+  context_id: llm_serving
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: LLM serving throughput and relative throughput improvement.
+  source_ref: S6
+  metric_types: []
+- id: MT2
+  type: Metric
+  text: LLM serving latency.
+  source_ref: S6
+  metric_types:
+  - latency
+- id: MT3
+  type: Metric
+  text: KV cache memory waste.
+  source_ref: S5
+  metric_types:
+  - memory
+- id: MT4
+  type: Metric
+  text: KV cache memory usage.
+  source_ref: S5
+  metric_types:
+  - memory
+- id: B1
+  type: Baseline
+  text: FasterTransformer
+  source_ref: S6
+  strength: sota
+- id: B2
+  type: Baseline
+  text: Orca
+  source_ref: S6
+  strength: sota
+edges:
+- source: P1
+  target: A1
+  type: DEPENDS_ON
+  source_ref: S1-S2
+- source: P2
+  target: P1
+  type: SUPPORTS
+  source_ref: S2-S3
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: M2
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C1
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C2
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C2
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C3
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S6
+- source: C4
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S6-S7
+- source: C4
+  target: C3
+  type: DEPENDS_ON
+  source_ref: S6-S7
+- source: E1
+  target: C3
+  type: SUPPORTS
+  source_ref: S6
+- source: E2
+  target: C4
+  type: SUPPORTS
+  source_ref: S7
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S6
+- source: E1
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S6
+- source: E2
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S6-S7
+- source: E1
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S6
+- source: E1
+  target: B2
+  type: COMPARES_WITH
+  source_ref: S6

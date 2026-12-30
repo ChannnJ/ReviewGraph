@@ -1,0 +1,55 @@
+title: Grad-CAM (arXiv:1610.02391v4) — Abstract Excerpt
+case_id: holdout_gradcam_excerpt
+scope: excerpt
+source_id: arXiv:1610.02391v4
+nodes:
+- id: M_gradcam
+  type: Method
+  text: 末层卷积梯度加权类激活映射 (Grad-CAM)
+  is_core_module: true
+  source_ref: Abstract S2
+- id: M_guided
+  type: Method
+  text: Grad-CAM × Guided Backprop 高分辨率融合
+  is_core_module: true
+  source_ref: Abstract S4
+- id: C_cls_trust
+  type: Claim
+  text: 图像分类上定位超越先前方法、通过案例揭示偏置并在人工评测中提升模型信任辨别力
+  claim_types:
+  - interpretability
+  - accuracy
+  required_metrics:
+  - accuracy
+  - human_eval
+  - case_study
+  context_id: imagenet_cls
+  baseline_required: sota
+  source_ref: Abstract S5,S8
+- id: C_vqa_cap
+  type: Claim
+  text: 无需改架构即可为非注意力图像描述与 VQA 模型提供高分辨率视觉解释
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: multimodal_vqa_cap
+  baseline_required: none
+  source_ref: Abstract S4,S6
+edges:
+- source: C_cls_trust
+  target: M_gradcam
+  type: DEPENDS_ON
+  source_ref: Abstract S2
+- source: C_cls_trust
+  target: M_guided
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_vqa_cap
+  target: M_gradcam
+  type: DEPENDS_ON
+  source_ref: Abstract S6
+- source: C_vqa_cap
+  target: M_guided
+  type: DEPENDS_ON
+  source_ref: Abstract S4

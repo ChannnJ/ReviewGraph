@@ -19,6 +19,10 @@ class ExtractionError(RuntimeError):
     """Raised when LLM extraction or deterministic schema validation fails."""
 
 
+PROMPT_VERSION = "v2.0"
+SCHEMA_VERSION = "strict-v1.1"
+
+
 SYSTEM_PROMPT = """You are a strict Computer Science research argument extractor.
 Convert the given CS paper abstract or research idea draft into a single valid JSON object matching the ReviewGraph schema.
 
@@ -32,7 +36,7 @@ Rules:
    - Leave context_id as null if task/dataset/protocol is unspecified.
 4. Allowed node types: Problem, Assumption, Method, Claim, Experiment, Metric, Baseline.
 5. Allowed edge types:
-   - SUPPORTS (source -> target, weight in (0, 1], e.g. Experiment -> Claim)
+   - SUPPORTS (source -> target, weight in (0, 1], e.g. Experiment -> Claim; ALWAYS link supporting Experiments to the Claims they evaluate)
    - DEPENDS_ON (source -> target, e.g. Claim -> Method, Method -> Assumption)
    - MEASURED_BY (Experiment -> Metric)
    - ABLATES (Experiment -> Method)
@@ -41,15 +45,33 @@ Rules:
 6. Allowed claim_types: accuracy, efficiency, generalization, robustness, interpretability, theory.
 7. Allowed required_metrics and metric_types: accuracy, latency, memory, flops, cross_domain, ood_robustness, human_eval, case_study, formal_proof.
 8. Include short source_ref (e.g. "S1", "S2") referencing sentences in the input where possible.
-9. Use only these exact field names. Every node has id, type, text, and optional source_ref. Add only the fields for its type:
-   - Problem: no additional fields.
-   - Assumption: verified.
-   - Method: is_core_module.
-   - Claim: claim_types, required_metrics, context_id, baseline_required, importance.
-   - Experiment: status, context_id, cost, is_proof.
+9. Use only these exact field names and value types. Every node has id, type, text, and optional source_ref. Add only the fields for its type:
+   - Problem: no additional fields (NEVER add context_id or description).
+   - Assumption: verified (true | false | null).
+   - Method: is_core_module (boolean; mark core proposed components true).
+   - Claim: claim_types (list of strings; never claim_type), required_metrics (list of strings; never required_metric), context_id (string or null; align granularity with Experiment.context_id), baseline_required (STRING enum "none" | "standard" | "sota" | "unknown"; NEVER boolean true/false), importance (number > 0).
+   - Experiment: status ("completed" | "planned" | "unknown"), context_id (string or null), cost (number > 0), is_proof (boolean).
    - Metric: metric_types (always a list; never metric_type).
-   - Baseline: strength.
-   Edges use source, target, type, optional weight, and optional source_ref. Do not use aliases such as claim_type or description for a node.
+   - Baseline: strength ("weak" | "standard" | "sota" | "unknown").
+   Edges use source, target, type, optional weight, and optional source_ref. Do not use aliases such as claim_type, metric_type, required_metric, or description for a node.
+
+Minimal valid JSON example:
+{
+  "title": "Example Paper Excerpt",
+  "scope": "excerpt",
+  "nodes": [
+    {"id": "P1", "type": "Problem", "text": "High inference memory", "source_ref": "S1"},
+    {"id": "M1", "type": "Method", "text": "Sparse KV router", "is_core_module": true, "source_ref": "S2"},
+    {"id": "C1", "type": "Claim", "text": "Reduces KV memory by 40%", "claim_types": ["efficiency"], "required_metrics": ["memory"], "context_id": "longbench", "baseline_required": "unknown", "source_ref": "S3"},
+    {"id": "E1", "type": "Experiment", "text": "Evaluates memory on LongBench", "status": "completed", "context_id": "longbench", "source_ref": "S4"},
+    {"id": "MT1", "type": "Metric", "text": "Peak VRAM", "metric_types": ["memory"], "source_ref": "S4"}
+  ],
+  "edges": [
+    {"source": "C1", "target": "M1", "type": "DEPENDS_ON", "source_ref": "S3"},
+    {"source": "E1", "target": "C1", "type": "SUPPORTS", "weight": 0.9, "source_ref": "S4"},
+    {"source": "E1", "target": "MT1", "type": "MEASURED_BY", "source_ref": "S4"}
+  ]
+}
 """
 
 
@@ -84,7 +106,7 @@ def _default_openai_compatible_call(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "OpenAI/Python ReviewGraph/0.1",
+            "User-Agent": "OpenAI/Python ReviewGraph/1.2.0",
         },
         method="POST",
     )

@@ -1,0 +1,73 @@
+title: SmoothQuant (arXiv:2211.10438v7) — Full-Text Reviewed
+case_id: holdout_smoothquant_reviewed
+scope: reviewed
+source_id: arXiv:2211.10438v7
+reviewed_range: Section 5：OPT/BLOOM/LLaMA 精度表、FasterTransformer 实测加速与显存压缩、α 迁移强度消融
+nodes:
+- id: M_migrate
+  type: Method
+  text: 逐通道激活异常值向权重平滑迁移等价变换 (α)
+  is_core_module: true
+  source_ref: Section 3
+- id: C_w8a8
+  type: Claim
+  text: 实现 W8A8 量化最高 1.56x 加速与 2x 显存压缩且精度损失可忽略
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: llm_w8a8
+  baseline_required: sota
+  source_ref: Section 5
+- id: E_w8a8
+  type: Experiment
+  text: OPT/BLOOM/LLaMA 零样本精度、INT8 GEMM 硬件延迟加速与显存减半实测
+  status: completed
+  context_id: llm_w8a8
+  cost: 3.0
+  source_ref: Section 5.2-5.3
+- id: E_ab_alpha
+  type: Experiment
+  text: 迁移强度超参 α ∈ [0, 1] 敏感性消融
+  status: completed
+  context_id: llm_w8a8
+  cost: 1.5
+  source_ref: Section 5.4
+- id: MT_w8a8
+  type: Metric
+  text: Zero-Shot Accuracy/Perplexity, Inference Latency (ms), Peak Memory
+  metric_types:
+  - accuracy
+  - latency
+  - memory
+  source_ref: Section 5
+- id: B_ptq
+  type: Baseline
+  text: FP16 / LLM.int8() / ZeroQuant / W8A8 Naive
+  strength: sota
+  source_ref: Section 5
+edges:
+- source: C_w8a8
+  target: M_migrate
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: E_w8a8
+  target: C_w8a8
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 5
+- source: E_w8a8
+  target: MT_w8a8
+  type: MEASURED_BY
+  source_ref: Section 5
+- source: E_w8a8
+  target: B_ptq
+  type: COMPARES_WITH
+  source_ref: Section 5
+- source: E_ab_alpha
+  target: M_migrate
+  type: ABLATES
+  source_ref: Section 5.4

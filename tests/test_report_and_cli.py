@@ -100,3 +100,13 @@ def test_cli_rejects_nan_budget_without_emitting_a_plan(capsys) -> None:
     rc = main(["check", str(EXAMPLE_YAML), "--budget", "nan"])
     assert rc == 1
     assert "finite non-negative" in capsys.readouterr().err
+
+
+def test_cli_rejects_invalid_max_solver_ms(capsys) -> None:
+    rc = main(["check", str(EXAMPLE_YAML), "--max-solver-ms", "0"])
+    assert rc == 1
+    assert "time_limit_ms" in capsys.readouterr().err
+
+    rc_nan = main(["check", str(EXAMPLE_YAML), "--max-solver-ms", "nan"])
+    assert rc_nan == 1
+    assert "time_limit_ms" in capsys.readouterr().err

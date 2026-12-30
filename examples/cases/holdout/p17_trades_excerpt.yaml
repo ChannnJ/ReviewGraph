@@ -1,0 +1,41 @@
+title: TRADES (arXiv:1901.08573v3) — Abstract Excerpt
+case_id: holdout_trades_excerpt
+scope: excerpt
+source_id: arXiv:1901.08573v3
+nodes:
+- id: M_trades
+  type: Method
+  text: 自然损失 + β 边界 KL 散度对抗正则化目标 (TRADES)
+  is_core_module: true
+  source_ref: Abstract S4
+- id: C_bound
+  type: Claim
+  text: 给出鲁棒误差分解与分类校准损失最紧一致可微上界证明
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: trades_theory
+  baseline_required: none
+  source_ref: Abstract S3
+- id: C_rob
+  type: Claim
+  text: 在真实数据集上取得优于主流对抗训练的精度-对抗鲁棒性权衡
+  claim_types:
+  - robustness
+  - accuracy
+  required_metrics:
+  - accuracy
+  - ood_robustness
+  context_id: cifar10_pgd
+  baseline_required: sota
+  source_ref: Abstract S4-S6
+edges:
+- source: C_bound
+  target: M_trades
+  type: DEPENDS_ON
+  source_ref: Abstract S3
+- source: C_rob
+  target: M_trades
+  type: DEPENDS_ON
+  source_ref: Abstract S4

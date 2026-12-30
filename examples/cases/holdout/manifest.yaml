@@ -1,72 +1,1646 @@
-# Experiment 2C: Frozen Holdout Registry of 3 Independent Public CS Papers (Spec §7.2C)
-# Frozen BEFORE first benchmark run. Single-round AI-assisted human-auditable annotation;
-# annotation provenance & single-annotator bias are explicitly disclosed in the report.
 status: frozen
-protocol_note: >-
-  3 篇公开可核查 CS 论文覆盖 3 个不同任务（NLP 参数高效微调、CV 轻量网络、Graph ML）。
-  均未参与本项目的规则设计或调参；每篇按先摘要(excerpt)后正文(reviewed)配对构建，先写人工金标准再冻结运行。
-  局限披露：本轮标注由单一协作者结合原文检索完成两轮核对，尚未经第二名独立人工评审仲裁。
+protocol_note: 20 篇公开可核查 CS 论文（原 3 篇 + 2026-12-30 新增 17 篇），覆盖 6 大 CS 子领域（NLP/LLM、CV、Systems/MLSys、Graph ML、Security/Privacy、Interpretability）及全部
+  9 类 required_metrics。所有论文均未参与规则设计或调参；每篇按先摘要(excerpt)后正文(reviewed)配对构建，先完成盲标并冻结全部 41 个文件 SHA-256 后再首次运行。局限披露：本轮 20 篇扩样仍由单方核查构建（无第二位独立人工标注者），尚未计算双人
+  IAA；保留双人盲标模板供后续交叉仲裁。
 papers:
-  - paper_id: p1_lora
-    title: "LoRA: Low-Rank Adaptation of Large Language Models"
-    source_id: "arXiv:2106.09685v2"
-    url: "https://arxiv.org/abs/2106.09685"
-    task: "NLP / Parameter-Efficient Fine-Tuning"
-    inclusion_reason: "涵盖精度、训练显存与推理延迟三类实证主张及明确消融表，检验健康标杆论文误报率"
-    excerpt_file: p1_lora_excerpt.yaml
-    reviewed_file: p1_lora_reviewed.yaml
-    is_clean: true
-    group: direct
-    gold_rows:
-      - {case_id: holdout_lora_reviewed, rule: R2, node_id: C1, detail: "", gold_status: no_gap, source_ref: "Table 4; Sec 5.1", rationale: "GPT-3 175B 主实验已完成"}
-      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 4", rationale: "WikiSQL/MNLI/SAMSum 精度已汇报"}
-      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C1, detail: memory, gold_status: no_gap, source_ref: "Sec 5.1", rationale: "VRAM 1.2TB->350GB 已汇报"}
-      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 4", rationale: "含 Full FT / Prefix / Adapter 强基线"}
-      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C1, detail: memory, gold_status: no_gap, source_ref: "Sec 5.1", rationale: "与 Full FT 显存直接对照"}
-      - {case_id: holdout_lora_reviewed, rule: R2, node_id: C2, detail: "", gold_status: no_gap, source_ref: "Table 1", rationale: "GPT-2 medium 推理延迟表已完成"}
-      - {case_id: holdout_lora_reviewed, rule: R3, node_id: C2, detail: latency, gold_status: no_gap, source_ref: "Table 1", rationale: "单批前向 ms 延迟已实测"}
-      - {case_id: holdout_lora_reviewed, rule: R6, node_id: C2, detail: latency, gold_status: no_gap, source_ref: "Table 1", rationale: "与 AdapterL/AdapterH 基线对比"}
-      - {case_id: holdout_lora_reviewed, rule: R5, node_id: M_lora, detail: gpt3_175b, gold_status: no_gap, source_ref: "Table 5-6", rationale: "对适配矩阵与秩 r 做了同条件消融"}
-      - {case_id: holdout_lora_reviewed, rule: R5, node_id: M_lora, detail: gpt2_medium_infer, gold_status: no_gap, source_ref: "Table 1", rationale: "推理阶段权重合并前后验证"}
-
-  - paper_id: p2_mobilenet
-    title: "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications"
-    source_id: "arXiv:1704.04861v1"
-    url: "https://arxiv.org/abs/1704.04861"
-    task: "Computer Vision / Efficient Architecture"
-    inclusion_reason: "经典轻量视觉论文，摘要宣称 latency/accuracy 权衡但 ImageNet 主表以 Mult-Adds (FLOPs) 代理而非毫秒延迟"
-    excerpt_file: p2_mobilenet_excerpt.yaml
-    reviewed_file: p2_mobilenet_reviewed.yaml
-    is_clean: false
-    group: direct
-    gold_rows:
-      - {case_id: holdout_mobilenet_reviewed, rule: R2, node_id: C1, detail: "", gold_status: no_gap, source_ref: "Table 8", rationale: "ImageNet 主对比表已完成"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R3, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 8", rationale: "汇报了 Top-1 Accuracy"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R3, node_id: C1, detail: latency, gold_status: confirmed, source_ref: "Abstract S4; Table 6-8", rationale: "Table 6-8 仅汇报 Mult-Adds (flops) 代理指标，未测硬件毫秒级延迟 latency"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R6, node_id: C1, detail: accuracy, gold_status: no_gap, source_ref: "Table 8", rationale: "对比了 GoogleNet / VGG-16"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_dsc, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 4", rationale: "全卷积 vs 深度可分离卷积消融"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_width, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 5-6", rationale: "变窄 vs 变浅与 α 消融"}
-      - {case_id: holdout_mobilenet_reviewed, rule: R5, node_id: M_res, detail: imagenet_224, gold_status: no_gap, source_ref: "Table 7", rationale: "分辨率乘子 ρ 消融"}
-
-  - paper_id: p3_gat
-    title: "Graph Attention Networks"
-    source_id: "arXiv:1710.10903v3"
-    url: "https://arxiv.org/abs/1710.10903"
-    task: "Graph Machine Learning"
-    inclusion_reason: "含直推/归纳双实验条件、多跳子主张支撑（检验 direct_only vs full_graph）及 Table 2 未单列 Const-GAT 消融的细粒度对照"
-    excerpt_file: p3_gat_excerpt.yaml
-    reviewed_file: p3_gat_reviewed.yaml
-    is_clean: false
-    group: multihop
-    gold_rows:
-      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_trans, detail: "", gold_status: no_gap, source_ref: "Table 2", rationale: "直推引文网对比表已完成"}
-      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_trans, detail: accuracy, gold_status: no_gap, source_ref: "Table 2", rationale: "汇报了三数据集分类精度"}
-      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_trans, detail: accuracy, gold_status: no_gap, source_ref: "Table 2", rationale: "对比 GCN/MoNet/Planetoid"}
-      - {case_id: holdout_gat_reviewed, rule: R5, node_id: M_attn, detail: citation_transductive, gold_status: confirmed, source_ref: "Table 2 vs Table 3", rationale: "Table 3 在 PPI 上列出了 Const-GAT 消融，但 Table 2 在引文网条件下未单列 Const-GAT 消融"}
-      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_ind, detail: "", gold_status: no_gap, source_ref: "Table 3", rationale: "PPI 归纳实验已完成"}
-      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_ind, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "汇报了 PPI Micro-F1"}
-      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_ind, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "对比 GraphSAGE 等强基线"}
-      - {case_id: holdout_gat_reviewed, rule: R5, node_id: M_attn, detail: ppi_inductive, gold_status: no_gap, source_ref: "Table 3", rationale: "PPI 条件下包含 Const-GAT 消融"}
-      - {case_id: holdout_gat_reviewed, rule: R2, node_id: C_general, detail: "", gold_status: no_gap, source_ref: "Table 3; Sec 3.3", rationale: "经由子主张 C_ind 多跳支撑"}
-      - {case_id: holdout_gat_reviewed, rule: R3, node_id: C_general, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "经由 C_ind -> E_tab3 覆盖精度"}
-      - {case_id: holdout_gat_reviewed, rule: R6, node_id: C_general, detail: accuracy, gold_status: no_gap, source_ref: "Table 3", rationale: "E_tab3 包含 GraphSAGE 强基线"}
+- paper_id: p1_lora
+  title: 'LoRA: Low-Rank Adaptation of Large Language Models'
+  source_id: arXiv:2106.09685v2
+  url: https://arxiv.org/abs/2106.09685
+  task: NLP / Parameter-Efficient Fine-Tuning
+  inclusion_reason: 涵盖精度、训练显存与推理延迟三类实证主张及明确消融表，检验健康标杆论文误报率
+  excerpt_file: p1_lora_excerpt.yaml
+  reviewed_file: p1_lora_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_lora_reviewed
+    rule: R2
+    node_id: C1
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 4; Sec 5.1
+    rationale: GPT-3 175B 主实验已完成
+  - case_id: holdout_lora_reviewed
+    rule: R3
+    node_id: C1
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 4
+    rationale: WikiSQL/MNLI/SAMSum 精度已汇报
+  - case_id: holdout_lora_reviewed
+    rule: R3
+    node_id: C1
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 5.1
+    rationale: VRAM 1.2TB->350GB 已汇报
+  - case_id: holdout_lora_reviewed
+    rule: R6
+    node_id: C1
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 4
+    rationale: 含 Full FT / Prefix / Adapter 强基线
+  - case_id: holdout_lora_reviewed
+    rule: R6
+    node_id: C1
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 5.1
+    rationale: 与 Full FT 显存直接对照
+  - case_id: holdout_lora_reviewed
+    rule: R2
+    node_id: C2
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: GPT-2 medium 推理延迟表已完成
+  - case_id: holdout_lora_reviewed
+    rule: R3
+    node_id: C2
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 单批前向 ms 延迟已实测
+  - case_id: holdout_lora_reviewed
+    rule: R6
+    node_id: C2
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 与 AdapterL/AdapterH 基线对比
+  - case_id: holdout_lora_reviewed
+    rule: R5
+    node_id: M_lora
+    detail: gpt3_175b
+    gold_status: no_gap
+    source_ref: Table 5-6
+    rationale: 对适配矩阵与秩 r 做了同条件消融
+  - case_id: holdout_lora_reviewed
+    rule: R5
+    node_id: M_lora
+    detail: gpt2_medium_infer
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 推理阶段权重合并前后验证
+- paper_id: p2_mobilenet
+  title: 'MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications'
+  source_id: arXiv:1704.04861v1
+  url: https://arxiv.org/abs/1704.04861
+  task: Computer Vision / Efficient Architecture
+  inclusion_reason: 经典轻量视觉论文，摘要宣称 latency/accuracy 权衡但 ImageNet 主表以 Mult-Adds (FLOPs) 代理而非毫秒延迟
+  excerpt_file: p2_mobilenet_excerpt.yaml
+  reviewed_file: p2_mobilenet_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_mobilenet_reviewed
+    rule: R2
+    node_id: C1
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: ImageNet 主对比表已完成
+  - case_id: holdout_mobilenet_reviewed
+    rule: R3
+    node_id: C1
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: 汇报了 Top-1 Accuracy
+  - case_id: holdout_mobilenet_reviewed
+    rule: R3
+    node_id: C1
+    detail: latency
+    gold_status: confirmed
+    source_ref: Abstract S4; Table 6-8
+    rationale: Table 6-8 仅汇报 Mult-Adds (flops) 代理指标，未测硬件毫秒级延迟 latency
+  - case_id: holdout_mobilenet_reviewed
+    rule: R6
+    node_id: C1
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: 对比了 GoogleNet / VGG-16
+  - case_id: holdout_mobilenet_reviewed
+    rule: R5
+    node_id: M_dsc
+    detail: imagenet_224
+    gold_status: no_gap
+    source_ref: Table 4
+    rationale: 全卷积 vs 深度可分离卷积消融
+  - case_id: holdout_mobilenet_reviewed
+    rule: R5
+    node_id: M_width
+    detail: imagenet_224
+    gold_status: no_gap
+    source_ref: Table 5-6
+    rationale: 变窄 vs 变浅与 α 消融
+  - case_id: holdout_mobilenet_reviewed
+    rule: R5
+    node_id: M_res
+    detail: imagenet_224
+    gold_status: no_gap
+    source_ref: Table 7
+    rationale: 分辨率乘子 ρ 消融
+- paper_id: p3_gat
+  title: Graph Attention Networks
+  source_id: arXiv:1710.10903v3
+  url: https://arxiv.org/abs/1710.10903
+  task: Graph Machine Learning
+  inclusion_reason: 含直推/归纳双实验条件、多跳子主张支撑（检验 direct_only vs full_graph）及 Table 2 未单列 Const-GAT 消融的细粒度对照
+  excerpt_file: p3_gat_excerpt.yaml
+  reviewed_file: p3_gat_reviewed.yaml
+  is_clean: false
+  group: multihop
+  gold_rows:
+  - case_id: holdout_gat_reviewed
+    rule: R2
+    node_id: C_trans
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 直推引文网对比表已完成
+  - case_id: holdout_gat_reviewed
+    rule: R3
+    node_id: C_trans
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报了三数据集分类精度
+  - case_id: holdout_gat_reviewed
+    rule: R6
+    node_id: C_trans
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 GCN/MoNet/Planetoid
+  - case_id: holdout_gat_reviewed
+    rule: R5
+    node_id: M_attn
+    detail: citation_transductive
+    gold_status: confirmed
+    source_ref: Table 2 vs Table 3
+    rationale: Table 3 在 PPI 上列出了 Const-GAT 消融，但 Table 2 在引文网条件下未单列 Const-GAT 消融
+  - case_id: holdout_gat_reviewed
+    rule: R2
+    node_id: C_ind
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: PPI 归纳实验已完成
+  - case_id: holdout_gat_reviewed
+    rule: R3
+    node_id: C_ind
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: 汇报了 PPI Micro-F1
+  - case_id: holdout_gat_reviewed
+    rule: R6
+    node_id: C_ind
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: 对比 GraphSAGE 等强基线
+  - case_id: holdout_gat_reviewed
+    rule: R5
+    node_id: M_attn
+    detail: ppi_inductive
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: PPI 条件下包含 Const-GAT 消融
+  - case_id: holdout_gat_reviewed
+    rule: R2
+    node_id: C_general
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 3; Sec 3.3
+    rationale: 经由子主张 C_ind 多跳支撑
+  - case_id: holdout_gat_reviewed
+    rule: R3
+    node_id: C_general
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: 经由 C_ind -> E_tab3 覆盖精度
+  - case_id: holdout_gat_reviewed
+    rule: R6
+    node_id: C_general
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: E_tab3 包含 GraphSAGE 强基线
+- paper_id: p4_flashattention
+  title: 'FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness'
+  source_id: arXiv:2205.14135v2
+  url: https://arxiv.org/abs/2205.14135
+  task: NLP / Efficient Attention & Systems
+  inclusion_reason: 涵盖精度、真实壁钟延迟、O(N) 显存、多跳长上下文主张及分块/重计算消融的健康标杆
+  excerpt_file: p4_flashattention_excerpt.yaml
+  reviewed_file: p4_flashattention_reviewed.yaml
+  is_clean: true
+  group: multihop
+  gold_rows:
+  - case_id: holdout_flashattention_reviewed
+    rule: R2
+    node_id: C_gpt2
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: GPT-2 主实验已完成
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_gpt2
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报困惑度
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_gpt2
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报真实壁钟训练时间
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_gpt2
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报线性峰值显存
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_gpt2
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比 Megatron-LM 强基线
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_gpt2
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比 Megatron-LM 速度
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_gpt2
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比标准注意力显存
+  - case_id: holdout_flashattention_reviewed
+    rule: R2
+    node_id: C_long
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4.1-4.2
+    rationale: 经由 C_gpt2 多跳支撑
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_long
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 多跳覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_long
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 多跳覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R3
+    node_id: C_long
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 多跳覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_long
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 强基线覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_long
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 强基线覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R6
+    node_id: C_long
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 经由 C_gpt2 强基线覆盖
+  - case_id: holdout_flashattention_reviewed
+    rule: R5
+    node_id: M_tiling
+    detail: gpt2_1k
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: Block Size 消融完整
+  - case_id: holdout_flashattention_reviewed
+    rule: R5
+    node_id: M_recomp
+    detail: gpt2_1k
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 重计算消融完整
+- paper_id: p5_qlora
+  title: 'QLoRA: Efficient Finetuning of Quantized LLMs'
+  source_id: arXiv:2305.14314v1
+  url: https://arxiv.org/abs/2305.14314
+  task: NLP / Quantized LLM Finetuning
+  inclusion_reason: 三项核心创新（NF4/双重量化/分页优化器），其中 Paged Optimizers 论文自述未做受控页面开销微基准/消融表
+  excerpt_file: p5_qlora_excerpt.yaml
+  reviewed_file: p5_qlora_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_qlora_reviewed
+    rule: R2
+    node_id: C_ft
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 3-4
+    rationale: 主微调实验已完成
+  - case_id: holdout_qlora_reviewed
+    rule: R3
+    node_id: C_ft
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 3-4
+    rationale: 汇报 MMLU/Vicuna 精度
+  - case_id: holdout_qlora_reviewed
+    rule: R3
+    node_id: C_ft
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 汇报单卡 48GB 显存占用
+  - case_id: holdout_qlora_reviewed
+    rule: R6
+    node_id: C_ft
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 与 16-bit 基线对比
+  - case_id: holdout_qlora_reviewed
+    rule: R6
+    node_id: C_ft
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 与 16-bit 基线显存对比
+  - case_id: holdout_qlora_reviewed
+    rule: R5
+    node_id: M_nf4
+    detail: llm_4bit_ft
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 含 NF4 vs FP4/INT4 消融
+  - case_id: holdout_qlora_reviewed
+    rule: R5
+    node_id: M_dq
+    detail: llm_4bit_ft
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 含双重量化消融
+  - case_id: holdout_qlora_reviewed
+    rule: R5
+    node_id: M_paged
+    detail: llm_4bit_ft
+    gold_status: confirmed
+    source_ref: Sec 2; Sec 3
+    rationale: 作者自述未对 Paged Optimizers 的页面换入换出开销提供受控消融微基准表
+- paper_id: p6_specdec
+  title: Fast Inference from Transformers via Speculative Decoding
+  source_id: arXiv:2211.17192v2
+  url: https://arxiv.org/abs/2211.17192
+  task: NLP / Autoregressive Decoding Acceleration
+  inclusion_reason: 包含无损输出分布形式证明与 T5-XXL 壁钟加速表，但 Table 2 仅对比标准串行 T5X 解码未同表对比其他加速基线
+  excerpt_file: p6_specdec_excerpt.yaml
+  reviewed_file: p6_specdec_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_specdec_reviewed
+    rule: R2
+    node_id: C_exact
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 2
+    rationale: 形式证明已提供
+  - case_id: holdout_specdec_reviewed
+    rule: R3
+    node_id: C_exact
+    detail: formal_proof
+    gold_status: no_gap
+    source_ref: Theorem 3.8
+    rationale: is_proof=true 满足理论证明
+  - case_id: holdout_specdec_reviewed
+    rule: R2
+    node_id: C_speed
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: T5-XXL 加速实验已完成
+  - case_id: holdout_specdec_reviewed
+    rule: R3
+    node_id: C_speed
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报实际 wall-time speedup
+  - case_id: holdout_specdec_reviewed
+    rule: R6
+    node_id: C_speed
+    detail: latency
+    gold_status: confirmed
+    source_ref: Table 2
+    rationale: Table 2 仅与标准串行自回归 T5X（standard）对比，未与同期其他加速基线同表实测
+  - case_id: holdout_specdec_reviewed
+    rule: R5
+    node_id: M_spec
+    detail: t5_xxl_infer
+    gold_status: no_gap
+    source_ref: Table 2; Sec 4
+    rationale: 含草稿规模/温度/宽容度消融
+- paper_id: p7_streamingllm
+  title: Efficient Streaming Language Models with Attention Sinks
+  source_id: arXiv:2309.17453v4
+  url: https://arxiv.org/abs/2309.17453
+  task: NLP / Long-Context Streaming LLM
+  inclusion_reason: 涵盖 4M 长文本困惑度、22.2x 延迟加速、恒定显存与 Attention Sink 数量/占位符消融的健康标杆
+  excerpt_file: p7_streamingllm_excerpt.yaml
+  reviewed_file: p7_streamingllm_reviewed.yaml
+  is_clean: true
+  group: multihop
+  gold_rows:
+  - case_id: holdout_streamingllm_reviewed
+    rule: R2
+    node_id: C_stream
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 流式主实验已完成
+  - case_id: holdout_streamingllm_reviewed
+    rule: R3
+    node_id: C_stream
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报 4M 困惑度
+  - case_id: holdout_streamingllm_reviewed
+    rule: R3
+    node_id: C_stream
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 汇报 22.2x 解码延迟加速
+  - case_id: holdout_streamingllm_reviewed
+    rule: R3
+    node_id: C_stream
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 汇报恒定 KV 显存
+  - case_id: holdout_streamingllm_reviewed
+    rule: R6
+    node_id: C_stream
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比 Dense/Window/Recomputation
+  - case_id: holdout_streamingllm_reviewed
+    rule: R6
+    node_id: C_stream
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 对比重计算基线
+  - case_id: holdout_streamingllm_reviewed
+    rule: R6
+    node_id: C_stream
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 对比基线显存
+  - case_id: holdout_streamingllm_reviewed
+    rule: R2
+    node_id: C_deploy
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 经由 C_stream 多跳支撑
+  - case_id: holdout_streamingllm_reviewed
+    rule: R3
+    node_id: C_deploy
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 经由 C_stream 多跳覆盖
+  - case_id: holdout_streamingllm_reviewed
+    rule: R3
+    node_id: C_deploy
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 经由 C_stream 多跳覆盖
+  - case_id: holdout_streamingllm_reviewed
+    rule: R6
+    node_id: C_deploy
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 经由 C_stream 基线覆盖
+  - case_id: holdout_streamingllm_reviewed
+    rule: R6
+    node_id: C_deploy
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 经由 C_stream 基线覆盖
+  - case_id: holdout_streamingllm_reviewed
+    rule: R5
+    node_id: M_sink
+    detail: streaming_4m
+    gold_status: no_gap
+    source_ref: Sec 4.4
+    rationale: 含 Sink 数量消融
+  - case_id: holdout_streamingllm_reviewed
+    rule: R5
+    node_id: M_sink_tok
+    detail: streaming_4m
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 含预训练专用 Sink Token 消融
+- paper_id: p8_shufflenet
+  title: 'ShuffleNet: An Extremely Efficient Convolutional Neural Network for Mobile Devices'
+  source_id: arXiv:1707.01083v2
+  url: https://arxiv.org/abs/1707.01083
+  task: Computer Vision / Mobile Efficient CNN
+  inclusion_reason: 与 MobileNets 形成鲜明对照：除 ImageNet FLOPs 表与 Table 3 通道混洗消融外，Table 8 实测了真实 ARM 手机推理延迟
+  excerpt_file: p8_shufflenet_excerpt.yaml
+  reviewed_file: p8_shufflenet_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_shufflenet_reviewed
+    rule: R2
+    node_id: C_cls
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 5
+    rationale: ImageNet 分类实验已完成
+  - case_id: holdout_shufflenet_reviewed
+    rule: R3
+    node_id: C_cls
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 5
+    rationale: 汇报 Top-1 误差
+  - case_id: holdout_shufflenet_reviewed
+    rule: R3
+    node_id: C_cls
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 5
+    rationale: 汇报 40 MFLOPs
+  - case_id: holdout_shufflenet_reviewed
+    rule: R6
+    node_id: C_cls
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 5
+    rationale: 对比 MobileNet 强基线
+  - case_id: holdout_shufflenet_reviewed
+    rule: R6
+    node_id: C_cls
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 5
+    rationale: 同 FLOPs 对比 MobileNet
+  - case_id: holdout_shufflenet_reviewed
+    rule: R2
+    node_id: C_arm
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: ARM 移动端实验已完成
+  - case_id: holdout_shufflenet_reviewed
+    rule: R3
+    node_id: C_arm
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: 实测真实 ARM ms 耗时
+  - case_id: holdout_shufflenet_reviewed
+    rule: R6
+    node_id: C_arm
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: 对比 AlexNet 移动耗时
+  - case_id: holdout_shufflenet_reviewed
+    rule: R5
+    node_id: M_pgconv
+    detail: imagenet_40m
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 含分组数 g 消融
+  - case_id: holdout_shufflenet_reviewed
+    rule: R5
+    node_id: M_shuffle
+    detail: imagenet_40m
+    gold_status: no_gap
+    source_ref: Table 3
+    rationale: 含 Channel Shuffle 消融
+  - case_id: holdout_shufflenet_reviewed
+    rule: R5
+    node_id: M_pgconv
+    detail: arm_mobile
+    gold_status: no_gap
+    source_ref: Table 8
+    rationale: Table 8 含 ARM 速度按分组数消融
+- paper_id: p9_convnext
+  title: A ConvNet for the 2020s
+  source_id: arXiv:2201.03545v2
+  url: https://arxiv.org/abs/2201.03545
+  task: Computer Vision / Modern ConvNet Backbone
+  inclusion_reason: 从 ResNet-50 逐步现代化消融到 ConvNeXt，含精度/FLOPs/吞吐量与 Swin 强基线及多跳纯卷积竞争力总主张
+  excerpt_file: p9_convnext_excerpt.yaml
+  reviewed_file: p9_convnext_reviewed.yaml
+  is_clean: true
+  group: multihop
+  gold_rows:
+  - case_id: holdout_convnext_reviewed
+    rule: R2
+    node_id: C_in1k
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: ImageNet 主表已完成
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_in1k
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报 87.8% Top-1
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_in1k
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报 GFLOPs
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_in1k
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报 GPU 推理吞吐
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_in1k
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 对比 Swin 强基线
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_in1k
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 同 FLOPs 对比 Swin
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_in1k
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 同设备吞吐对比 Swin
+  - case_id: holdout_convnext_reviewed
+    rule: R2
+    node_id: C_pure_cnn
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 3
+    rationale: 经由 C_in1k 多跳支撑
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_pure_cnn
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 多跳覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_pure_cnn
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 多跳覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R3
+    node_id: C_pure_cnn
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 多跳覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_pure_cnn
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 强基线覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_pure_cnn
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 强基线覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R6
+    node_id: C_pure_cnn
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_in1k 强基线覆盖
+  - case_id: holdout_convnext_reviewed
+    rule: R5
+    node_id: M_macro
+    detail: imagenet_convnext
+    gold_status: no_gap
+    source_ref: Sec 2
+    rationale: 宏设计逐步消融完整
+  - case_id: holdout_convnext_reviewed
+    rule: R5
+    node_id: M_micro
+    detail: imagenet_convnext
+    gold_status: no_gap
+    source_ref: Sec 2
+    rationale: 微设计逐步消融完整
+- paper_id: p10_vit
+  title: 'An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale'
+  source_id: arXiv:2010.11929v2
+  url: https://arxiv.org/abs/2010.11929
+  task: Computer Vision / Vision Transformer
+  inclusion_reason: 覆盖 cross_domain 迁移基准（ImageNet/CIFAR-100/VTAB）、预训练算力与位置编码/混合架构消融的健康标杆
+  excerpt_file: p10_vit_excerpt.yaml
+  reviewed_file: p10_vit_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_vit_reviewed
+    rule: R2
+    node_id: C_transfer
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: Table 2 主实验已完成
+  - case_id: holdout_vit_reviewed
+    rule: R3
+    node_id: C_transfer
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报 88.55% ImageNet Top-1
+  - case_id: holdout_vit_reviewed
+    rule: R3
+    node_id: C_transfer
+    detail: cross_domain
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报 CIFAR-100/VTAB 跨基准迁移
+  - case_id: holdout_vit_reviewed
+    rule: R3
+    node_id: C_transfer
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 2; Table 6
+    rationale: 汇报 TPUv3-core-days 与 ExaFLOPs
+  - case_id: holdout_vit_reviewed
+    rule: R6
+    node_id: C_transfer
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 BiT-L/Noisy Student
+  - case_id: holdout_vit_reviewed
+    rule: R6
+    node_id: C_transfer
+    detail: cross_domain
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 跨基准对比 BiT-L
+  - case_id: holdout_vit_reviewed
+    rule: R6
+    node_id: C_transfer
+    detail: flops
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 BiT-L 预训练算力
+  - case_id: holdout_vit_reviewed
+    rule: R5
+    node_id: M_patch_vit
+    detail: jft_transfer
+    gold_status: no_gap
+    source_ref: Sec 4.4
+    rationale: 含位置编码与混合架构消融
+- paper_id: p11_tome
+  title: 'Token Merging: Your ViT But Faster'
+  source_id: arXiv:2210.09461v3
+  url: https://arxiv.org/abs/2210.09461
+  task: Computer Vision / ViT Token Compression
+  inclusion_reason: 检验跨模态条件隔离：图像 ImageNet 下充分消融了二分软匹配算法，但视频 Kinetics 条件下未重复匹配算法消融
+  excerpt_file: p11_tome_excerpt.yaml
+  reviewed_file: p11_tome_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_tome_reviewed
+    rule: R2
+    node_id: C_img
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: ImageNet 实验已完成
+  - case_id: holdout_tome_reviewed
+    rule: R3
+    node_id: C_img
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报 Top-1 精度
+  - case_id: holdout_tome_reviewed
+    rule: R3
+    node_id: C_img
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报 images/s 吞吐
+  - case_id: holdout_tome_reviewed
+    rule: R6
+    node_id: C_img
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比 EViT/DynamicViT
+  - case_id: holdout_tome_reviewed
+    rule: R6
+    node_id: C_img
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 同硬件吞吐对比
+  - case_id: holdout_tome_reviewed
+    rule: R5
+    node_id: M_bsm
+    detail: imagenet_vit
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 图像条件下含完整匹配消融
+  - case_id: holdout_tome_reviewed
+    rule: R2
+    node_id: C_video
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 视频实验已完成
+  - case_id: holdout_tome_reviewed
+    rule: R3
+    node_id: C_video
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 汇报 Kinetics 精度
+  - case_id: holdout_tome_reviewed
+    rule: R3
+    node_id: C_video
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 汇报视频吞吐
+  - case_id: holdout_tome_reviewed
+    rule: R6
+    node_id: C_video
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 对比 ViT-L 基线
+  - case_id: holdout_tome_reviewed
+    rule: R6
+    node_id: C_video
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 对比 ViT-L 吞吐
+  - case_id: holdout_tome_reviewed
+    rule: R5
+    node_id: M_bsm
+    detail: kinetics_video
+    gold_status: confirmed
+    source_ref: Sec 4.2
+    rationale: 匹配算法消融仅在 ImageNet 条件汇报，视频条件未重复核心模块消融
+- paper_id: p12_vllm
+  title: Efficient Memory Management for Large Language Model Serving with PagedAttention
+  source_id: arXiv:2309.06180v1
+  url: https://arxiv.org/abs/2309.06180
+  task: Systems / MLSys LLM Serving
+  inclusion_reason: SOSP 2023 系统顶会代表作，覆盖吞吐/延迟、KV 显存浪费率、FasterTransformer/Orca 强基线、块大小与抢占消融及多跳系统总主张
+  excerpt_file: p12_vllm_excerpt.yaml
+  reviewed_file: p12_vllm_reviewed.yaml
+  is_clean: true
+  group: multihop
+  gold_rows:
+  - case_id: holdout_vllm_reviewed
+    rule: R2
+    node_id: C_serve
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 端到端服务实验已完成
+  - case_id: holdout_vllm_reviewed
+    rule: R3
+    node_id: C_serve
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 汇报延迟与吞吐
+  - case_id: holdout_vllm_reviewed
+    rule: R3
+    node_id: C_serve
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 汇报 KV 显存浪费率
+  - case_id: holdout_vllm_reviewed
+    rule: R6
+    node_id: C_serve
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 对比 FasterTransformer/Orca
+  - case_id: holdout_vllm_reviewed
+    rule: R6
+    node_id: C_serve
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 对比基线显存利用率
+  - case_id: holdout_vllm_reviewed
+    rule: R2
+    node_id: C_sys
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 6
+    rationale: 经由 C_serve 多跳支撑
+  - case_id: holdout_vllm_reviewed
+    rule: R3
+    node_id: C_sys
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 经由 C_serve 多跳覆盖
+  - case_id: holdout_vllm_reviewed
+    rule: R3
+    node_id: C_sys
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 经由 C_serve 多跳覆盖
+  - case_id: holdout_vllm_reviewed
+    rule: R6
+    node_id: C_sys
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 经由 C_serve 强基线覆盖
+  - case_id: holdout_vllm_reviewed
+    rule: R6
+    node_id: C_sys
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 6.2
+    rationale: 经由 C_serve 强基线覆盖
+  - case_id: holdout_vllm_reviewed
+    rule: R5
+    node_id: M_paged_attn
+    detail: sharegpt_serving
+    gold_status: no_gap
+    source_ref: Sec 6.5
+    rationale: 含 Block Size 消融
+  - case_id: holdout_vllm_reviewed
+    rule: R5
+    node_id: M_cow_preempt
+    detail: sharegpt_serving
+    gold_status: no_gap
+    source_ref: Sec 6.3, 6.5
+    rationale: 含 CoW/抢占策略消融
+- paper_id: p13_smoothquant
+  title: 'SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models'
+  source_id: arXiv:2211.10438v7
+  url: https://arxiv.org/abs/2211.10438
+  task: Systems / LLM W8A8 Quantization
+  inclusion_reason: 覆盖 W8A8 精度无损、1.56x 硬件加速、2x 显存压缩、LLM.int8() 强基线与迁移强度 α 消融的健康标杆
+  excerpt_file: p13_smoothquant_excerpt.yaml
+  reviewed_file: p13_smoothquant_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_smoothquant_reviewed
+    rule: R2
+    node_id: C_w8a8
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 5
+    rationale: 主量化实验已完成
+  - case_id: holdout_smoothquant_reviewed
+    rule: R3
+    node_id: C_w8a8
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 5.2
+    rationale: 汇报多模型族精度
+  - case_id: holdout_smoothquant_reviewed
+    rule: R3
+    node_id: C_w8a8
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 5.3
+    rationale: 汇报 1.56x 延迟加速
+  - case_id: holdout_smoothquant_reviewed
+    rule: R3
+    node_id: C_w8a8
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 5.3
+    rationale: 汇报 2x 显存压缩
+  - case_id: holdout_smoothquant_reviewed
+    rule: R6
+    node_id: C_w8a8
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 5.2
+    rationale: 对比 LLM.int8()/ZeroQuant
+  - case_id: holdout_smoothquant_reviewed
+    rule: R6
+    node_id: C_w8a8
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 5.3
+    rationale: 对比 FP16/LLM.int8() 延迟
+  - case_id: holdout_smoothquant_reviewed
+    rule: R6
+    node_id: C_w8a8
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 5.3
+    rationale: 对比 FP16 显存
+  - case_id: holdout_smoothquant_reviewed
+    rule: R5
+    node_id: M_migrate
+    detail: llm_w8a8
+    gold_status: no_gap
+    source_ref: Sec 5.4
+    rationale: 含迁移强度 α 消融
+- paper_id: p14_h2o
+  title: 'H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models'
+  source_id: arXiv:2306.14048v3
+  url: https://arxiv.org/abs/2306.14048
+  task: Systems / KV Cache Eviction
+  inclusion_reason: 兼具动态次模优化理论保证、29x 吞吐/1.9x 延迟/20% 显存系统实测与策略消融的健康标杆
+  excerpt_file: p14_h2o_excerpt.yaml
+  reviewed_file: p14_h2o_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_h2o_reviewed
+    rule: R2
+    node_id: C_theory
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 3.2
+    rationale: 理论证明已完成
+  - case_id: holdout_h2o_reviewed
+    rule: R3
+    node_id: C_theory
+    detail: formal_proof
+    gold_status: no_gap
+    source_ref: Sec 3.2
+    rationale: is_proof=true 满足
+  - case_id: holdout_h2o_reviewed
+    rule: R2
+    node_id: C_sys
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 主系统实验已完成
+  - case_id: holdout_h2o_reviewed
+    rule: R3
+    node_id: C_sys
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 汇报任务精度与困惑度
+  - case_id: holdout_h2o_reviewed
+    rule: R3
+    node_id: C_sys
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 汇报吞吐与 1.9x 延迟加速
+  - case_id: holdout_h2o_reviewed
+    rule: R3
+    node_id: C_sys
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 汇报 20% KV 显存预算
+  - case_id: holdout_h2o_reviewed
+    rule: R6
+    node_id: C_sys
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 对比全缓存基线
+  - case_id: holdout_h2o_reviewed
+    rule: R6
+    node_id: C_sys
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 对比 DeepSpeed/FlexGen
+  - case_id: holdout_h2o_reviewed
+    rule: R6
+    node_id: C_sys
+    detail: memory
+    gold_status: no_gap
+    source_ref: Sec 4.2
+    rationale: 对比主流推理系统显存
+  - case_id: holdout_h2o_reviewed
+    rule: R5
+    node_id: M_h2o
+    detail: opt_gen_infer
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 含驱逐策略与配比消融
+- paper_id: p15_graphsage
+  title: Inductive Representation Learning on Large Graphs
+  source_id: arXiv:1706.02216v4
+  url: https://arxiv.org/abs/1706.02216
+  task: Graph Machine Learning / Inductive Embeddings
+  inclusion_reason: 覆盖 Citation/Reddit/PPI 归纳 F1、100x 推理加速、聚合器与采样规模消融及多跳归纳泛化总主张
+  excerpt_file: p15_graphsage_excerpt.yaml
+  reviewed_file: p15_graphsage_reviewed.yaml
+  is_clean: true
+  group: multihop
+  gold_rows:
+  - case_id: holdout_graphsage_reviewed
+    rule: R2
+    node_id: C_ind
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 归纳主实验已完成
+  - case_id: holdout_graphsage_reviewed
+    rule: R3
+    node_id: C_ind
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报 Micro-F1
+  - case_id: holdout_graphsage_reviewed
+    rule: R3
+    node_id: C_ind
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 汇报测试期运行时间
+  - case_id: holdout_graphsage_reviewed
+    rule: R6
+    node_id: C_ind
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 对比 DeepWalk 等基线
+  - case_id: holdout_graphsage_reviewed
+    rule: R6
+    node_id: C_ind
+    detail: latency
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 对比在线 DeepWalk 耗时
+  - case_id: holdout_graphsage_reviewed
+    rule: R2
+    node_id: C_unseen
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_ind 多跳支撑
+  - case_id: holdout_graphsage_reviewed
+    rule: R3
+    node_id: C_unseen
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_ind 多跳覆盖
+  - case_id: holdout_graphsage_reviewed
+    rule: R6
+    node_id: C_unseen
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 经由 C_ind 强基线覆盖
+  - case_id: holdout_graphsage_reviewed
+    rule: R5
+    node_id: M_agg
+    detail: reddit_inductive
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 含四种聚合器消融
+  - case_id: holdout_graphsage_reviewed
+    rule: R5
+    node_id: M_sample
+    detail: reddit_inductive
+    gold_status: no_gap
+    source_ref: Sec 4.3
+    rationale: 含邻域采样规模消融
+- paper_id: p16_gin
+  title: How Powerful are Graph Neural Networks?
+  source_id: arXiv:1810.00826v3
+  url: https://arxiv.org/abs/1810.00826
+  task: Graph Machine Learning / Expressiveness Theory
+  inclusion_reason: 兼具 1-WL 表达力形式化证明（is_proof）、9 个图分类基准 SOTA 对比与 Sum/Mean/Max 消融的健康标杆
+  excerpt_file: p16_gin_excerpt.yaml
+  reviewed_file: p16_gin_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_gin_reviewed
+    rule: R2
+    node_id: C_wl
+    detail: ''
+    gold_status: no_gap
+    source_ref: Theorem 3
+    rationale: 定理证明已完成
+  - case_id: holdout_gin_reviewed
+    rule: R3
+    node_id: C_wl
+    detail: formal_proof
+    gold_status: no_gap
+    source_ref: Theorem 3
+    rationale: is_proof=true 满足
+  - case_id: holdout_gin_reviewed
+    rule: R2
+    node_id: C_gcls
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 图分类主表已完成
+  - case_id: holdout_gin_reviewed
+    rule: R3
+    node_id: C_gcls
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报 9 基准测试精度
+  - case_id: holdout_gin_reviewed
+    rule: R6
+    node_id: C_gcls
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 对比 WL/PATCHY-SAN 等强基线
+  - case_id: holdout_gin_reviewed
+    rule: R5
+    node_id: M_gin_sum
+    detail: graph_cls_9
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 含 Sum/Mean/Max 消融
+- paper_id: p17_trades
+  title: Theoretically Principled Trade-off between Robustness and Accuracy
+  source_id: arXiv:1901.08573v3
+  url: https://arxiv.org/abs/1901.08573
+  task: Security / Adversarial Robustness
+  inclusion_reason: 覆盖对抗鲁棒性（ood_robustness）、分类校准上界形式证明、Madry PGD 强基线与 β 权衡消融的健康标杆
+  excerpt_file: p17_trades_excerpt.yaml
+  reviewed_file: p17_trades_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_trades_reviewed
+    rule: R2
+    node_id: C_bound
+    detail: ''
+    gold_status: no_gap
+    source_ref: Theorem 1
+    rationale: 上界证明已完成
+  - case_id: holdout_trades_reviewed
+    rule: R3
+    node_id: C_bound
+    detail: formal_proof
+    gold_status: no_gap
+    source_ref: Theorem 1
+    rationale: is_proof=true 满足
+  - case_id: holdout_trades_reviewed
+    rule: R2
+    node_id: C_rob
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对抗评估已完成
+  - case_id: holdout_trades_reviewed
+    rule: R3
+    node_id: C_rob
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报自然测试精度
+  - case_id: holdout_trades_reviewed
+    rule: R3
+    node_id: C_rob
+    detail: ood_robustness
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报 PGD 白盒鲁棒精度
+  - case_id: holdout_trades_reviewed
+    rule: R6
+    node_id: C_rob
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 Madry 基线自然精度
+  - case_id: holdout_trades_reviewed
+    rule: R6
+    node_id: C_rob
+    detail: ood_robustness
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 Madry PGD 强基线
+  - case_id: holdout_trades_reviewed
+    rule: R5
+    node_id: M_trades
+    detail: cifar10_pgd
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 含 β 正则系数消融
+- paper_id: p18_dpsgd
+  title: Deep Learning with Differential Privacy
+  source_id: arXiv:1607.00133v2
+  url: https://arxiv.org/abs/1607.00133
+  task: Security & Privacy / Differentially Private Training
+  inclusion_reason: CCS 2016 隐私经典论文，含 Moments Accountant 紧致证明与精度-ε 评估，但摘要宣称训练效率可控而主实验缺少系统训练耗时/延迟对照表
+  excerpt_file: p18_dpsgd_excerpt.yaml
+  reviewed_file: p18_dpsgd_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_dpsgd_reviewed
+    rule: R2
+    node_id: C_priv
+    detail: ''
+    gold_status: no_gap
+    source_ref: Theorem 1
+    rationale: 隐私界证明已完成
+  - case_id: holdout_dpsgd_reviewed
+    rule: R3
+    node_id: C_priv
+    detail: formal_proof
+    gold_status: no_gap
+    source_ref: Theorem 1
+    rationale: is_proof=true 满足
+  - case_id: holdout_dpsgd_reviewed
+    rule: R2
+    node_id: C_util_eff
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 精度评估实验已完成
+  - case_id: holdout_dpsgd_reviewed
+    rule: R3
+    node_id: C_util_eff
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4; Fig 4-6
+    rationale: 汇报 MNIST/CIFAR-10 精度
+  - case_id: holdout_dpsgd_reviewed
+    rule: R3
+    node_id: C_util_eff
+    detail: latency
+    gold_status: confirmed
+    source_ref: Abstract S5; Sec 4
+    rationale: 摘要主张训练效率开销可控，但正文实验聚焦精度-ε 曲线而未提供系统训练耗时/延迟对照表
+  - case_id: holdout_dpsgd_reviewed
+    rule: R6
+    node_id: C_util_eff
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 对比非私有 SGD 精度
+  - case_id: holdout_dpsgd_reviewed
+    rule: R5
+    node_id: M_clip_noise
+    detail: mnist_cifar_dp
+    gold_status: no_gap
+    source_ref: Sec 4.1
+    rationale: 含裁剪/噪声/Lot 消融
+  - case_id: holdout_dpsgd_reviewed
+    rule: R5
+    node_id: M_moments
+    detail: mnist_cifar_dp
+    gold_status: no_gap
+    source_ref: Sec 3.2; Fig 2
+    rationale: 含 Moments Accountant vs Strong Composition 消融
+- paper_id: p19_smoothllm
+  title: 'SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks'
+  source_id: arXiv:2310.03684v4
+  url: https://arxiv.org/abs/2310.03684
+  task: Security / LLM Jailbreak Defense
+  inclusion_reason: 覆盖 LLM 越狱防御 ASR (ood_robustness)、正常效用 (accuracy)、单提示耗时 (Table 2 latency) 及扰动类型/q/N 消融的健康标杆
+  excerpt_file: p19_smoothllm_excerpt.yaml
+  reviewed_file: p19_smoothllm_reviewed.yaml
+  is_clean: true
+  group: direct
+  gold_rows:
+  - case_id: holdout_smoothllm_reviewed
+    rule: R2
+    node_id: C_def
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 主防御实验已完成
+  - case_id: holdout_smoothllm_reviewed
+    rule: R3
+    node_id: C_def
+    detail: ood_robustness
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 汇报 GCG/PAIR 等 ASR
+  - case_id: holdout_smoothllm_reviewed
+    rule: R3
+    node_id: C_def
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 汇报正常效用基准
+  - case_id: holdout_smoothllm_reviewed
+    rule: R3
+    node_id: C_def
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: Table 2 汇报不同 N 的单提示运行时间
+  - case_id: holdout_smoothllm_reviewed
+    rule: R6
+    node_id: C_def
+    detail: ood_robustness
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 对比多种越狱防御基线
+  - case_id: holdout_smoothllm_reviewed
+    rule: R6
+    node_id: C_def
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 对比基线正常效用
+  - case_id: holdout_smoothllm_reviewed
+    rule: R6
+    node_id: C_def
+    detail: latency
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比攻击/基线运行开销
+  - case_id: holdout_smoothllm_reviewed
+    rule: R5
+    node_id: M_perturb
+    detail: jailbreak_defense
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 含扰动类型与比例 q 消融
+  - case_id: holdout_smoothllm_reviewed
+    rule: R5
+    node_id: M_agg
+    detail: jailbreak_defense
+    gold_status: no_gap
+    source_ref: Sec 4; Table 2
+    rationale: 含拷贝数 N 消融
+- paper_id: p20_gradcam
+  title: 'Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization'
+  source_id: arXiv:1610.02391v4
+  url: https://arxiv.org/abs/1610.02391
+  task: Interpretability / Visual Explanations & Human Study
+  inclusion_reason: 覆盖 human_eval（AMT 人工信任评测）、case_study 与定位精度，并在多模态 VQA/Captioning 条件下检验细粒度融合模块消融
+  excerpt_file: p20_gradcam_excerpt.yaml
+  reviewed_file: p20_gradcam_reviewed.yaml
+  is_clean: false
+  group: direct
+  gold_rows:
+  - case_id: holdout_gradcam_reviewed
+    rule: R2
+    node_id: C_cls_trust
+    detail: ''
+    gold_status: no_gap
+    source_ref: Table 1-2
+    rationale: 分类定位与人工评测已完成
+  - case_id: holdout_gradcam_reviewed
+    rule: R3
+    node_id: C_cls_trust
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 汇报定位误差
+  - case_id: holdout_gradcam_reviewed
+    rule: R3
+    node_id: C_cls_trust
+    detail: human_eval
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 汇报 AMT 人工信任研究
+  - case_id: holdout_gradcam_reviewed
+    rule: R3
+    node_id: C_cls_trust
+    detail: case_study
+    gold_status: no_gap
+    source_ref: Sec 5
+    rationale: 汇报故障与偏置诊断案例
+  - case_id: holdout_gradcam_reviewed
+    rule: R6
+    node_id: C_cls_trust
+    detail: accuracy
+    gold_status: no_gap
+    source_ref: Table 1
+    rationale: 对比 CAM/c-MWP
+  - case_id: holdout_gradcam_reviewed
+    rule: R6
+    node_id: C_cls_trust
+    detail: human_eval
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 对比 Guided Backprop 人工信任
+  - case_id: holdout_gradcam_reviewed
+    rule: R6
+    node_id: C_cls_trust
+    detail: case_study
+    gold_status: no_gap
+    source_ref: Sec 5
+    rationale: 对比基线可视化案例
+  - case_id: holdout_gradcam_reviewed
+    rule: R5
+    node_id: M_gradcam
+    detail: imagenet_cls
+    gold_status: no_gap
+    source_ref: Sec 4
+    rationale: 含 ReLU 与卷积层消融
+  - case_id: holdout_gradcam_reviewed
+    rule: R5
+    node_id: M_guided
+    detail: imagenet_cls
+    gold_status: no_gap
+    source_ref: Table 2
+    rationale: 含 Guided 融合人工消融
+  - case_id: holdout_gradcam_reviewed
+    rule: R2
+    node_id: C_vqa_cap
+    detail: ''
+    gold_status: no_gap
+    source_ref: Sec 6
+    rationale: 多模态案例分析已完成
+  - case_id: holdout_gradcam_reviewed
+    rule: R3
+    node_id: C_vqa_cap
+    detail: case_study
+    gold_status: no_gap
+    source_ref: Sec 6
+    rationale: 提供 VQA/Captioning 定性案例
+  - case_id: holdout_gradcam_reviewed
+    rule: R5
+    node_id: M_gradcam
+    detail: multimodal_vqa_cap
+    gold_status: no_gap
+    source_ref: Sec 6
+    rationale: 多模态展示 Grad-CAM 定位对照
+  - case_id: holdout_gradcam_reviewed
+    rule: R5
+    node_id: M_guided
+    detail: multimodal_vqa_cap
+    gold_status: confirmed
+    source_ref: Sec 6
+    rationale: Guided Grad-CAM 融合模块的定量消融仅在分类人工评测汇报，多模态 VQA/Captioning 条件下未单独消融

@@ -1,0 +1,50 @@
+title: DP-SGD (arXiv:1607.00133v2) — Abstract Excerpt
+case_id: holdout_dpsgd_excerpt
+scope: excerpt
+source_id: arXiv:1607.00133v2
+nodes:
+- id: M_clip_noise
+  type: Method
+  text: 逐样本梯度裁剪 + 高斯噪声注入 (DP-SGD)
+  is_core_module: true
+  source_ref: Abstract S4
+- id: M_moments
+  type: Method
+  text: Moments Accountant 紧致隐私损失追踪器
+  is_core_module: true
+  source_ref: Abstract S4
+- id: C_priv
+  type: Claim
+  text: Moments Accountant 提供远紧于强组合定理的差分隐私成本理论界
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: dp_theory
+  baseline_required: none
+  source_ref: Abstract S4
+- id: C_util_eff
+  type: Claim
+  text: 在适度隐私预算下以可控的训练效率开销维持较高深度网络模型质量
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: mnist_cifar_dp
+  baseline_required: standard
+  source_ref: Abstract S5
+edges:
+- source: C_priv
+  target: M_moments
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_util_eff
+  target: M_clip_noise
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_util_eff
+  target: M_moments
+  type: DEPENDS_ON
+  source_ref: Abstract S4

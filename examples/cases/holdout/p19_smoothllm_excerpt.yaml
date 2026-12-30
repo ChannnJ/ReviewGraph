@@ -1,0 +1,38 @@
+title: SmoothLLM (arXiv:2310.03684v4) — Abstract Excerpt
+case_id: holdout_smoothllm_excerpt
+scope: excerpt
+source_id: arXiv:2310.03684v4
+nodes:
+- id: M_perturb
+  type: Method
+  text: 字符级随机扰动（Swap/Insert/Patch）
+  is_core_module: true
+  source_ref: Abstract S3
+- id: M_agg
+  type: Method
+  text: 多拷贝预测多数投票聚合检测
+  is_core_module: true
+  source_ref: Abstract S3
+- id: C_def
+  type: Claim
+  text: 在多个主流 LLM 上将 GCG/PAIR 等越狱攻击成功率降至 SOTA 水平并兼顾正常效用与推理开销
+  claim_types:
+  - robustness
+  - accuracy
+  - efficiency
+  required_metrics:
+  - ood_robustness
+  - accuracy
+  - latency
+  context_id: jailbreak_defense
+  baseline_required: sota
+  source_ref: Abstract S4-S5
+edges:
+- source: C_def
+  target: M_perturb
+  type: DEPENDS_ON
+  source_ref: Abstract S3
+- source: C_def
+  target: M_agg
+  type: DEPENDS_ON
+  source_ref: Abstract S3

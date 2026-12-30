@@ -1,0 +1,74 @@
+title: ViT (arXiv:2010.11929v2) — Full-Text Reviewed
+case_id: holdout_vit_reviewed
+scope: reviewed
+source_id: arXiv:2010.11929v2
+reviewed_range: Section 4：Table 2 跨基准迁移精度与 TPUv3-core-days 计算量、位置编码与混合架构消融
+nodes:
+- id: M_patch_vit
+  type: Method
+  text: 图像块线性嵌入 + 纯标准 Transformer 编码器
+  is_core_module: true
+  source_ref: Section 3.1
+- id: C_transfer
+  type: Claim
+  text: 大规模预训练后迁移到 ImageNet/CIFAR-100/VTAB 表现优异且预训练算力更省
+  claim_types:
+  - accuracy
+  - generalization
+  - efficiency
+  required_metrics:
+  - accuracy
+  - cross_domain
+  - flops
+  context_id: jft_transfer
+  baseline_required: sota
+  source_ref: Table 2
+- id: E_tab2
+  type: Experiment
+  text: JFT-300M 预训练后在 ImageNet/CIFAR-100/VTAB 迁移精度与 TPUv3-core-days 算力对比
+  status: completed
+  context_id: jft_transfer
+  cost: 3.0
+  source_ref: Table 2
+- id: E_ab_pos
+  type: Experiment
+  text: 纯 Patch ViT vs CNN-Hybrid 与 1D/2D/无位置编码消融
+  status: completed
+  context_id: jft_transfer
+  cost: 2.0
+  source_ref: Section 4.4; Table 8
+- id: MT_tab2
+  type: Metric
+  text: ImageNet Top-1, CIFAR-100/VTAB Cross-Domain Accuracy, Pretraining Compute (TPUv3-core-days / ExaFLOPs)
+  metric_types:
+  - accuracy
+  - cross_domain
+  - flops
+  source_ref: Table 2; Table 6
+- id: B_bit
+  type: Baseline
+  text: BiT-L (ResNet-152x4) & Noisy Student EfficientNet
+  strength: sota
+  source_ref: Table 2
+edges:
+- source: C_transfer
+  target: M_patch_vit
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: E_tab2
+  target: C_transfer
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 2
+- source: E_tab2
+  target: MT_tab2
+  type: MEASURED_BY
+  source_ref: Table 2
+- source: E_tab2
+  target: B_bit
+  type: COMPARES_WITH
+  source_ref: Table 2
+- source: E_ab_pos
+  target: M_patch_vit
+  type: ABLATES
+  source_ref: Section 4.4

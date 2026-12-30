@@ -1,0 +1,43 @@
+title: ToMe (arXiv:2210.09461v3) — Abstract Excerpt
+case_id: holdout_tome_excerpt
+scope: excerpt
+source_id: arXiv:2210.09461v3
+nodes:
+- id: M_bsm
+  type: Method
+  text: 二分软匹配 Token 合并模块 (Bipartite Soft Matching)
+  is_core_module: true
+  source_ref: Abstract S2
+- id: C_img
+  type: Claim
+  text: 图像分类上免训练提升 2x 吞吐且精度仅降 0.2-0.3%
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: imagenet_vit
+  baseline_required: sota
+  source_ref: Abstract S3
+- id: C_video
+  type: Claim
+  text: 视频任务上免训练提升 2.2x 吞吐且精度仅降 0.2-0.3%
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: kinetics_video
+  baseline_required: sota
+  source_ref: Abstract S3
+edges:
+- source: C_img
+  target: M_bsm
+  type: DEPENDS_ON
+  source_ref: Abstract S2
+- source: C_video
+  target: M_bsm
+  type: DEPENDS_ON
+  source_ref: Abstract S2

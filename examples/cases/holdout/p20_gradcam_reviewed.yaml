@@ -1,0 +1,144 @@
+title: Grad-CAM (arXiv:1610.02391v4) — Full-Text Reviewed
+case_id: holdout_gradcam_reviewed
+scope: reviewed
+source_id: arXiv:1610.02391v4
+reviewed_range: Section 4-6：Table 1 ImageNet 定位误差、Table 2 AMT 人工信任评测、ReLU/卷积层消融及 Captioning/VQA 案例
+nodes:
+- id: M_gradcam
+  type: Method
+  text: 末层卷积梯度加权类激活映射 (Grad-CAM)
+  is_core_module: true
+  source_ref: Section 3
+- id: M_guided
+  type: Method
+  text: Grad-CAM × Guided Backprop 高分辨率融合
+  is_core_module: true
+  source_ref: Section 3.1
+- id: C_cls_trust
+  type: Claim
+  text: 图像分类上定位超越先前方法、通过案例揭示偏置并在人工评测中提升模型信任辨别力
+  claim_types:
+  - interpretability
+  - accuracy
+  required_metrics:
+  - accuracy
+  - human_eval
+  - case_study
+  context_id: imagenet_cls
+  baseline_required: sota
+  source_ref: Table 1-2; Section 5
+- id: C_vqa_cap
+  type: Claim
+  text: 无需改架构即可为非注意力图像描述与 VQA 模型提供高分辨率视觉解释
+  claim_types:
+  - interpretability
+  required_metrics:
+  - case_study
+  context_id: multimodal_vqa_cap
+  baseline_required: none
+  source_ref: Section 6
+- id: E_cls
+  type: Experiment
+  text: ILSVRC-15 弱监督定位、AMT 人工信任评测与偏置诊断案例
+  status: completed
+  context_id: imagenet_cls
+  cost: 2.5
+  source_ref: Table 1-2; Section 5
+- id: E_ab_relu
+  type: Experiment
+  text: ReLU 截断与不同卷积层位置消融
+  status: completed
+  context_id: imagenet_cls
+  cost: 1.5
+  source_ref: Section 4; Appendix
+- id: E_ab_guided
+  type: Experiment
+  text: Guided Backprop vs Grad-CAM vs Guided Grad-CAM 人工判别消融
+  status: completed
+  context_id: imagenet_cls
+  cost: 1.5
+  source_ref: Table 2
+- id: E_vqa
+  type: Experiment
+  text: Image Captioning 与 VQA 视觉解释定性案例分析与 Grad-CAM 定位展示（未在多模态下单独消融 Guided 融合）
+  status: completed
+  context_id: multimodal_vqa_cap
+  cost: 2.0
+  source_ref: Section 6
+- id: E_vqa_ab_cam
+  type: Experiment
+  text: 多模态任务中基础 Grad-CAM 区域定位与非注意力模型对照
+  status: completed
+  context_id: multimodal_vqa_cap
+  cost: 1.5
+  source_ref: Section 6
+- id: MT_cls
+  type: Metric
+  text: ILSVRC Localization Error, AMT Human Trust Accuracy, Bias Case Studies
+  metric_types:
+  - accuracy
+  - human_eval
+  - case_study
+  source_ref: Table 1-2
+- id: MT_vqa
+  type: Metric
+  text: Captioning & VQA Qualitative Explanation Case Studies
+  metric_types:
+  - case_study
+  source_ref: Section 6
+- id: B_cam
+  type: Baseline
+  text: CAM / c-MWP / Guided Backpropagation
+  strength: sota
+  source_ref: Table 1-2
+edges:
+- source: C_cls_trust
+  target: M_gradcam
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: C_cls_trust
+  target: M_guided
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: C_vqa_cap
+  target: M_gradcam
+  type: DEPENDS_ON
+  source_ref: Section 6
+- source: C_vqa_cap
+  target: M_guided
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: E_cls
+  target: C_cls_trust
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 1-2
+- source: E_cls
+  target: MT_cls
+  type: MEASURED_BY
+  source_ref: Table 1-2
+- source: E_cls
+  target: B_cam
+  type: COMPARES_WITH
+  source_ref: Table 1-2
+- source: E_ab_relu
+  target: M_gradcam
+  type: ABLATES
+  source_ref: Section 4
+- source: E_ab_guided
+  target: M_guided
+  type: ABLATES
+  source_ref: Table 2
+- source: E_vqa
+  target: C_vqa_cap
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Section 6
+- source: E_vqa
+  target: MT_vqa
+  type: MEASURED_BY
+  source_ref: Section 6
+- source: E_vqa_ab_cam
+  target: M_gradcam
+  type: ABLATES
+  source_ref: Section 6

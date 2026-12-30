@@ -1,0 +1,24 @@
+# Experiment 2C Independent Annotator Record Template (BLANK - NO FABRICATED DATA)
+# Usage: Save separate read-only copies under raw_annotations/annotator_a/ and raw_annotations/annotator_b/
+# BEFORE running ReviewGraph or viewing the other annotator's labels.
+schema_version: "2c-annotation-v1"
+annotator_id: "ANNOTATOR_A_OR_B"
+annotation_date_utc: "YYYY-MM-DD"
+blind_confirmed: true  # Must be true: labeled without seeing ReviewGraph output or peer labels
+papers:
+  - paper_id: "example_paper_id"
+    title: "<Exact paper title>"
+    source_id: "arXiv:XXXX.XXXXXvn"
+    url: "https://arxiv.org/abs/XXXX.XXXXX"
+    subfield: "<NLP|CV|Systems|GraphML|Security|Theory>"
+    reviewed_range: "<Exact sections/tables inspected, e.g., Sec 4, Tables 1-4>"
+    excerpt_file: "<paper_id>_excerpt.yaml"
+    reviewed_file: "<paper_id>_reviewed.yaml"
+    gold_rows:
+      - case_id: "<reviewed_case_id>"
+        rule: "R3"  # Allowed main eval rules: R2 | R3 | R5 | R6
+        node_id: "C1"
+        detail: "latency"  # Metric name for R3/R6, context_id for R5, "" for R2
+        gold_status: "confirmed"  # Allowed: confirmed | no_gap | unknown
+        source_ref: "<Exact section/table/page reference>"
+        rationale: "<One-sentence verifiable justification>"

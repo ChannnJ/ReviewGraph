@@ -1,0 +1,109 @@
+title: StreamingLLM (arXiv:2309.17453v4) — Full-Text Reviewed
+case_id: holdout_streamingllm_reviewed
+scope: reviewed
+source_id: arXiv:2309.17453v4
+reviewed_range: Section 3-4：Llama-2/MPT/Falcon/Pythia 流式困惑度、22.2x 解码延迟、显存与 Sink 消融实验
+nodes:
+- id: M_sink
+  type: Method
+  text: 保留初始 Attention Sink tokens + 近期滑动窗口 KV 缓存
+  is_core_module: true
+  source_ref: Section 3.1
+- id: M_sink_tok
+  type: Method
+  text: 预训练阶段加入专用占位 Sink Token
+  is_core_module: true
+  source_ref: Section 3.2
+- id: C_stream
+  type: Claim
+  text: 免微调泛化至 400 万 token 流式建模并实现最高 22.2x 延迟加速与恒定显存
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: streaming_4m
+  baseline_required: sota
+  source_ref: Section 4
+- id: C_deploy
+  type: Claim
+  text: 基于 Attention Sink 的固定缓存框架支撑无限长多轮对话高效部署
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  - memory
+  context_id: streaming_4m
+  baseline_required: sota
+  source_ref: Section 4
+- id: E_stream
+  type: Experiment
+  text: 4M token 流式困惑度、单 token 解码延迟与恒定显存对比
+  status: completed
+  context_id: streaming_4m
+  cost: 3.0
+  source_ref: Section 4.1-4.3
+- id: E_ab_sink_n
+  type: Experiment
+  text: 保留 0/1/2/4 个初始 Attention Sink token 消融
+  status: completed
+  context_id: streaming_4m
+  cost: 1.5
+  source_ref: Section 4.4
+- id: E_ab_placeholder
+  type: Experiment
+  text: 预训练专用 Sink 占位符 token 消融对比
+  status: completed
+  context_id: streaming_4m
+  cost: 2.0
+  source_ref: Section 4.2
+- id: MT_stream
+  type: Metric
+  text: Perplexity, Per-Token Decoding Latency, KV Memory Footprint
+  metric_types:
+  - accuracy
+  - latency
+  - memory
+  source_ref: Section 4
+- id: B_recomp
+  type: Baseline
+  text: Dense Attention / Window Attention / Sliding-Window Recomputation
+  strength: sota
+  source_ref: Section 4
+edges:
+- source: C_stream
+  target: M_sink
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: C_stream
+  target: M_sink_tok
+  type: DEPENDS_ON
+  source_ref: Section 3.2
+- source: E_stream
+  target: C_stream
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 4
+- source: E_stream
+  target: MT_stream
+  type: MEASURED_BY
+  source_ref: Section 4
+- source: E_stream
+  target: B_recomp
+  type: COMPARES_WITH
+  source_ref: Section 4
+- source: E_ab_sink_n
+  target: M_sink
+  type: ABLATES
+  source_ref: Section 4.4
+- source: E_ab_placeholder
+  target: M_sink_tok
+  type: ABLATES
+  source_ref: Section 4.2
+- source: C_stream
+  target: C_deploy
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Section 4

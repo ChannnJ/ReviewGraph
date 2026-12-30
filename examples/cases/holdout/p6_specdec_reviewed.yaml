@@ -1,0 +1,95 @@
+title: Speculative Decoding (arXiv:2211.17192v2) — Full-Text Reviewed
+case_id: holdout_specdec_reviewed
+scope: reviewed
+source_id: arXiv:2211.17192v2
+reviewed_range: Section 2-4：Theorem 3.8 无损分布证明与 Table 2 T5-XXL 翻译/摘要壁钟加速对比
+nodes:
+- id: M_spec
+  type: Method
+  text: 草稿模型并行推测 + 无损拒绝采样验证机制
+  is_core_module: true
+  source_ref: Section 2
+- id: C_exact
+  type: Claim
+  text: 数学保证推测解码输出分布与原自回归大模型严格一致
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: spec_theory
+  baseline_required: none
+  source_ref: Section 2-3
+- id: C_speed
+  type: Claim
+  text: 无需改架构即可在 T5-XXL 上实现 2x-3x 实际壁钟推理加速
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: t5_xxl_infer
+  baseline_required: sota
+  source_ref: Table 2
+- id: E_proof
+  type: Experiment
+  text: 分布等价性与期望加速比形式化数学证明
+  status: completed
+  context_id: spec_theory
+  is_proof: true
+  cost: 1.0
+  source_ref: Section 2; Theorem 3.8
+- id: E_tab2
+  type: Experiment
+  text: T5-XXL 英德翻译与摘要任务壁钟加速对比（仅对比标准串行 T5X 解码）
+  status: completed
+  context_id: t5_xxl_infer
+  cost: 2.5
+  source_ref: Table 2
+- id: E_ab_draft
+  type: Experiment
+  text: 草稿模型规模（small/base/large）、温度与宽容度 l 消融
+  status: completed
+  context_id: t5_xxl_infer
+  cost: 2.0
+  source_ref: Table 2; Section 4
+- id: MT_wall
+  type: Metric
+  text: Wall-Time Speedup / Acceptance Rate α
+  metric_types:
+  - latency
+  source_ref: Table 2
+- id: B_t5x_serial
+  type: Baseline
+  text: Standard Serial Autoregressive T5X Decoding (非加速方法基线)
+  strength: standard
+  source_ref: Table 2
+edges:
+- source: C_exact
+  target: M_spec
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: C_speed
+  target: M_spec
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: E_proof
+  target: C_exact
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 2
+- source: E_tab2
+  target: C_speed
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Table 2
+- source: E_tab2
+  target: MT_wall
+  type: MEASURED_BY
+  source_ref: Table 2
+- source: E_tab2
+  target: B_t5x_serial
+  type: COMPARES_WITH
+  source_ref: Table 2
+- source: E_ab_draft
+  target: M_spec
+  type: ABLATES
+  source_ref: Table 2; Section 4

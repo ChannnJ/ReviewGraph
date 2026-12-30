@@ -1,0 +1,477 @@
+title: 'FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness'
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Transformers are slow and memory-hungry on long sequences because self-attention
+    has quadratic time and memory complexity in sequence length.
+  source_ref: S1
+- id: P2
+  type: Problem
+  text: Approximate attention methods trade off model quality to reduce computational
+    complexity but often fail to achieve wall-clock speedup.
+  source_ref: S2
+- id: A1
+  type: Assumption
+  text: Accounting for reads and writes between GPU memory levels is a missing principle
+    in designing efficient attention algorithms.
+  source_ref: S3
+  verified: null
+- id: M1
+  type: Method
+  text: FlashAttention, an IO-aware exact attention algorithm that uses tiling to
+    reduce memory reads and writes between GPU high bandwidth memory (HBM) and on-chip
+    SRAM.
+  source_ref: S4
+  is_core_module: true
+- id: M2
+  type: Method
+  text: Block-sparse FlashAttention, an extension of FlashAttention to block-sparse
+    attention that yields an approximate attention algorithm.
+  source_ref: S6
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: FlashAttention requires fewer HBM accesses than standard attention.
+  source_ref: S5
+  claim_types:
+  - efficiency
+  - theory
+  required_metrics:
+  - memory
+  - formal_proof
+  context_id: io_complexity
+  baseline_required: standard
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: FlashAttention has optimal IO complexity for a range of SRAM sizes.
+  source_ref: S5
+  claim_types:
+  - theory
+  - efficiency
+  required_metrics:
+  - formal_proof
+  context_id: io_complexity
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: Block-sparse FlashAttention is faster than any existing approximate attention
+    method.
+  source_ref: S6
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  baseline_required: sota
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: FlashAttention achieves a 15% end-to-end wall-clock training speedup on BERT-large
+    at sequence length 512 compared with the MLPerf 1.1 training speed record.
+  source_ref: S7
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: bert_large_512
+  baseline_required: sota
+  importance: 1.0
+- id: C5
+  type: Claim
+  text: FlashAttention achieves a 3× training speedup on GPT-2 at sequence length
+    1K.
+  source_ref: S7
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: gpt2_1k
+  baseline_required: unknown
+  importance: 1.0
+- id: C6
+  type: Claim
+  text: FlashAttention achieves a 2.4× training speedup on Long Range Arena at sequence
+    lengths of 1K–4K.
+  source_ref: S7
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: long_range_arena_1k_4k
+  baseline_required: unknown
+  importance: 1.0
+- id: C7
+  type: Claim
+  text: FlashAttention and block-sparse FlashAttention enable longer context in Transformers.
+  source_ref: S8
+  claim_types:
+  - efficiency
+  baseline_required: unknown
+  importance: 1.0
+- id: C8
+  type: Claim
+  text: Longer context enabled by FlashAttention and block-sparse FlashAttention improves
+    GPT-2 perplexity by 0.7.
+  source_ref: S8
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: gpt2_perplexity
+  baseline_required: unknown
+  importance: 1.0
+- id: C9
+  type: Claim
+  text: Longer context enabled by FlashAttention and block-sparse FlashAttention yields
+    a 6.4-point improvement on long-document classification.
+  source_ref: S8
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: long_document_classification
+  baseline_required: unknown
+  importance: 1.0
+- id: C10
+  type: Claim
+  text: Transformers enabled by FlashAttention and block-sparse FlashAttention are
+    the first to achieve better-than-chance performance on Path-X, reaching 61.4%
+    accuracy at sequence length 16K.
+  source_ref: S8
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: path_x_16k
+  baseline_required: unknown
+  importance: 1.0
+- id: C11
+  type: Claim
+  text: Transformers enabled by FlashAttention and block-sparse FlashAttention are
+    the first to achieve better-than-chance performance on Path-256, reaching 63.1%
+    accuracy at sequence length 64K.
+  source_ref: S8
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: path_256_64k
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Analyze the IO complexity of FlashAttention relative to standard attention
+    and establish IO optimality for a range of SRAM sizes.
+  source_ref: S5
+  status: completed
+  context_id: io_complexity
+  cost: 1.0
+  is_proof: true
+- id: E2
+  type: Experiment
+  text: Compare the speed of block-sparse FlashAttention with existing approximate
+    attention methods.
+  source_ref: S6
+  status: unknown
+  cost: 1.0
+- id: E3
+  type: Experiment
+  text: Evaluate end-to-end wall-clock training speed on BERT-large at sequence length
+    512 against the MLPerf 1.1 training speed record.
+  source_ref: S7
+  status: completed
+  context_id: bert_large_512
+  cost: 1.0
+- id: E4
+  type: Experiment
+  text: Evaluate Transformer training speed on GPT-2 at sequence length 1K against
+    existing baselines.
+  source_ref: S7
+  status: completed
+  context_id: gpt2_1k
+  cost: 1.0
+- id: E5
+  type: Experiment
+  text: Evaluate Transformer training speed on Long Range Arena at sequence lengths
+    of 1K–4K against existing baselines.
+  source_ref: S7
+  status: completed
+  context_id: long_range_arena_1k_4k
+  cost: 1.0
+- id: E6
+  type: Experiment
+  text: Evaluate the effect of longer context on GPT-2 perplexity.
+  source_ref: S8
+  status: completed
+  context_id: gpt2_perplexity
+  cost: 1.0
+- id: E7
+  type: Experiment
+  text: Evaluate the effect of longer context on long-document classification performance.
+  source_ref: S8
+  status: completed
+  context_id: long_document_classification
+  cost: 1.0
+- id: E8
+  type: Experiment
+  text: Evaluate Transformer accuracy on the Path-X challenge at sequence length 16K
+    relative to chance performance.
+  source_ref: S8
+  status: completed
+  context_id: path_x_16k
+  cost: 1.0
+- id: E9
+  type: Experiment
+  text: Evaluate Transformer accuracy on Path-256 at sequence length 64K relative
+    to chance performance.
+  source_ref: S8
+  status: completed
+  context_id: path_256_64k
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Number of HBM memory accesses.
+  source_ref: S5
+  metric_types:
+  - memory
+- id: MT2
+  type: Metric
+  text: Theoretical IO complexity and optimality for a range of SRAM sizes.
+  source_ref: S5
+  metric_types:
+  - formal_proof
+- id: MT3
+  type: Metric
+  text: Relative execution speed of approximate attention algorithms.
+  source_ref: S6
+  metric_types:
+  - latency
+- id: MT4
+  type: Metric
+  text: End-to-end wall-clock training speedup relative to existing baselines.
+  source_ref: S7
+  metric_types:
+  - latency
+- id: MT5
+  type: Metric
+  text: GPT-2 perplexity improvement.
+  source_ref: S8
+  metric_types:
+  - accuracy
+- id: MT6
+  type: Metric
+  text: Point improvement in long-document classification performance.
+  source_ref: S8
+  metric_types:
+  - accuracy
+- id: MT7
+  type: Metric
+  text: Classification accuracy relative to chance performance.
+  source_ref: S8
+  metric_types:
+  - accuracy
+- id: B1
+  type: Baseline
+  text: Standard attention.
+  source_ref: S5
+  strength: standard
+- id: B2
+  type: Baseline
+  text: Existing approximate attention methods.
+  source_ref: S6
+  strength: unknown
+- id: B3
+  type: Baseline
+  text: MLPerf 1.1 BERT-large training speed record.
+  source_ref: S7
+  strength: sota
+- id: B4
+  type: Baseline
+  text: Existing GPT-2 training baselines.
+  source_ref: S7
+  strength: unknown
+- id: B5
+  type: Baseline
+  text: Existing Long Range Arena training baselines.
+  source_ref: S7
+  strength: unknown
+- id: B6
+  type: Baseline
+  text: Chance performance on Path-X and Path-256.
+  source_ref: S8
+  strength: unknown
+edges:
+- source: M1
+  target: A1
+  type: DEPENDS_ON
+  source_ref: S3-S4
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S6
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C3
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S6
+- source: C4
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S7
+- source: C5
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S7
+- source: C6
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S7
+- source: C7
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C7
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C8
+  target: C7
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C9
+  target: C7
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C10
+  target: C7
+  type: DEPENDS_ON
+  source_ref: S8
+- source: C11
+  target: C7
+  type: DEPENDS_ON
+  source_ref: S8
+- source: E1
+  target: C1
+  type: SUPPORTS
+  source_ref: S5
+- source: E1
+  target: C2
+  type: SUPPORTS
+  source_ref: S5
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S5
+- source: E1
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S5
+- source: E1
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S5
+- source: E2
+  target: C3
+  type: SUPPORTS
+  source_ref: S6
+- source: E2
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S6
+- source: E2
+  target: B2
+  type: COMPARES_WITH
+  source_ref: S6
+- source: E3
+  target: C4
+  type: SUPPORTS
+  source_ref: S7
+- source: E3
+  target: MT4
+  type: MEASURED_BY
+  source_ref: S7
+- source: E3
+  target: B3
+  type: COMPARES_WITH
+  source_ref: S7
+- source: E4
+  target: C5
+  type: SUPPORTS
+  source_ref: S7
+- source: E4
+  target: MT4
+  type: MEASURED_BY
+  source_ref: S7
+- source: E4
+  target: B4
+  type: COMPARES_WITH
+  source_ref: S7
+- source: E5
+  target: C6
+  type: SUPPORTS
+  source_ref: S7
+- source: E5
+  target: MT4
+  type: MEASURED_BY
+  source_ref: S7
+- source: E5
+  target: B5
+  type: COMPARES_WITH
+  source_ref: S7
+- source: E6
+  target: C8
+  type: SUPPORTS
+  source_ref: S8
+- source: E6
+  target: MT5
+  type: MEASURED_BY
+  source_ref: S8
+- source: E7
+  target: C9
+  type: SUPPORTS
+  source_ref: S8
+- source: E7
+  target: MT6
+  type: MEASURED_BY
+  source_ref: S8
+- source: E8
+  target: C7
+  type: SUPPORTS
+  source_ref: S8
+- source: E8
+  target: C10
+  type: SUPPORTS
+  source_ref: S8
+- source: E8
+  target: MT7
+  type: MEASURED_BY
+  source_ref: S8
+- source: E8
+  target: B6
+  type: COMPARES_WITH
+  source_ref: S8
+- source: E9
+  target: C7
+  type: SUPPORTS
+  source_ref: S8
+- source: E9
+  target: C11
+  type: SUPPORTS
+  source_ref: S8
+- source: E9
+  target: MT7
+  type: MEASURED_BY
+  source_ref: S8
+- source: E9
+  target: B6
+  type: COMPARES_WITH
+  source_ref: S8

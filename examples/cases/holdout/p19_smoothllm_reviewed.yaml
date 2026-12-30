@@ -1,0 +1,94 @@
+title: SmoothLLM (arXiv:2310.03684v4) — Full-Text Reviewed
+case_id: holdout_smoothllm_reviewed
+scope: reviewed
+source_id: arXiv:2310.03684v4
+reviewed_range: Section 4：GCG/PAIR/AmpleGCG 攻击成功率 ASR、正常效用评测、Table 2 单提示耗时及 q/N/扰动类型消融
+nodes:
+- id: M_perturb
+  type: Method
+  text: 字符级随机扰动（Swap/Insert/Patch）
+  is_core_module: true
+  source_ref: Section 3
+- id: M_agg
+  type: Method
+  text: 多拷贝预测多数投票聚合检测
+  is_core_module: true
+  source_ref: Section 3
+- id: C_def
+  type: Claim
+  text: 在多个主流 LLM 上将 GCG/PAIR 等越狱攻击成功率降至 SOTA 水平并兼顾正常效用与推理开销
+  claim_types:
+  - robustness
+  - accuracy
+  - efficiency
+  required_metrics:
+  - ood_robustness
+  - accuracy
+  - latency
+  context_id: jailbreak_defense
+  baseline_required: sota
+  source_ref: Section 4
+- id: E_def
+  type: Experiment
+  text: Vicuna/Llama2 越狱 ASR、正常指令遵循效用与 Table 2 推理运行时间评测
+  status: completed
+  context_id: jailbreak_defense
+  cost: 2.5
+  source_ref: Section 4; Table 2
+- id: E_ab_pert
+  type: Experiment
+  text: Swap/Insert/Patch 扰动类型与扰动比例 q 消融
+  status: completed
+  context_id: jailbreak_defense
+  cost: 1.5
+  source_ref: Section 4
+- id: E_ab_n
+  type: Experiment
+  text: 聚合拷贝数 N (含 N=1 无聚合对照) 消融
+  status: completed
+  context_id: jailbreak_defense
+  cost: 1.5
+  source_ref: Section 4; Table 2
+- id: MT_def
+  type: Metric
+  text: Attack Success Rate (ASR), Nominal Utility, Per-Prompt Running Time (s)
+  metric_types:
+  - ood_robustness
+  - accuracy
+  - latency
+  source_ref: Section 4; Table 2
+- id: B_def
+  type: Baseline
+  text: Undefended LLM / Perplexity Filter / Prior Defenses
+  strength: sota
+  source_ref: Section 4
+edges:
+- source: C_def
+  target: M_perturb
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: C_def
+  target: M_agg
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: E_def
+  target: C_def
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 4
+- source: E_def
+  target: MT_def
+  type: MEASURED_BY
+  source_ref: Section 4
+- source: E_def
+  target: B_def
+  type: COMPARES_WITH
+  source_ref: Section 4
+- source: E_ab_pert
+  target: M_perturb
+  type: ABLATES
+  source_ref: Section 4
+- source: E_ab_n
+  target: M_agg
+  type: ABLATES
+  source_ref: Section 4

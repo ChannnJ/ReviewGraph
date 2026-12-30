@@ -1,0 +1,100 @@
+title: QLoRA (arXiv:2305.14314v1) — Full-Text Reviewed
+case_id: holdout_qlora_reviewed
+scope: reviewed
+source_id: arXiv:2305.14314v1
+reviewed_range: Section 2-4：NF4/DQ 消融表与 MMLU/Vicuna 16-bit 对照实验（Paged Optimizers 无受控消融表）
+nodes:
+- id: M_nf4
+  type: Method
+  text: 4-bit NormalFloat (NF4) 信息论最优分位数据类型
+  is_core_module: true
+  source_ref: Section 2
+- id: M_dq
+  type: Method
+  text: Double Quantization 量化常数二次量化
+  is_core_module: true
+  source_ref: Section 2
+- id: M_paged
+  type: Method
+  text: Paged Optimizers 统一内存分页优化器
+  is_core_module: true
+  source_ref: Section 2
+- id: C_ft
+  type: Claim
+  text: 大幅降低显存以单张 48GB GPU 微调 65B 模型且保持 16-bit 微调精度
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - memory
+  context_id: llm_4bit_ft
+  baseline_required: sota
+  source_ref: Section 3-4
+- id: E_main
+  type: Experiment
+  text: MMLU/Vicuna 65B 单卡微调显存与 16-bit 基线精度对比
+  status: completed
+  context_id: llm_4bit_ft
+  cost: 3.0
+  source_ref: Section 3-4
+- id: E_ab_nf4
+  type: Experiment
+  text: NF4 vs FP4 vs INT4 数据类型消融
+  status: completed
+  context_id: llm_4bit_ft
+  cost: 2.0
+  source_ref: Section 3
+- id: E_ab_dq
+  type: Experiment
+  text: 开启/关闭 Double Quantization 显存与困惑度消融
+  status: completed
+  context_id: llm_4bit_ft
+  cost: 1.5
+  source_ref: Section 3
+- id: MT_main
+  type: Metric
+  text: MMLU / Vicuna Accuracy & GPU Peak Memory Footprint
+  metric_types:
+  - accuracy
+  - memory
+  source_ref: Section 3-4
+- id: B_16bit
+  type: Baseline
+  text: 16-bit LoRA / Full 16-bit Finetuning
+  strength: sota
+  source_ref: Section 3
+edges:
+- source: C_ft
+  target: M_nf4
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: C_ft
+  target: M_dq
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: C_ft
+  target: M_paged
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: E_main
+  target: C_ft
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 3-4
+- source: E_main
+  target: MT_main
+  type: MEASURED_BY
+  source_ref: Section 3-4
+- source: E_main
+  target: B_16bit
+  type: COMPARES_WITH
+  source_ref: Section 3
+- source: E_ab_nf4
+  target: M_nf4
+  type: ABLATES
+  source_ref: Section 3
+- source: E_ab_dq
+  target: M_dq
+  type: ABLATES
+  source_ref: Section 3

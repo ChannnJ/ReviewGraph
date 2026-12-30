@@ -1143,14 +1143,13 @@
   },
   "exp2c": {
     "executed": true,
-    "paper_count": 3,
+    "paper_count": 20,
     "manifest_status": "frozen",
     "is_exploratory": false,
     "checksum": {
       "status": "passed",
-      "checked_files": 7,
+      "checked_files": 41,
       "lf_normalized_files": [
-        "manifest.yaml",
         "p1_lora_excerpt.yaml",
         "p1_lora_reviewed.yaml",
         "p2_mobilenet_excerpt.yaml",
@@ -1162,12 +1161,12 @@
     },
     "full_graph": {
       "micro": {
-        "tp": 2,
-        "fp": 0,
+        "tp": 7,
+        "fp": 5,
         "fn": 0,
-        "precision": 1.0,
+        "precision": 0.5833333333333334,
         "recall": 1.0,
-        "f1": 1.0
+        "f1": 0.7368421052631579
       },
       "per_rule": {
         "R2": {
@@ -1179,7 +1178,7 @@
           "f1": null
         },
         "R3": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0,
           "precision": 1.0,
@@ -1187,23 +1186,29 @@
           "f1": 1.0
         },
         "R5": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.4444444444444444,
+          "recall": 1.0,
+          "f1": 0.6153846153846154
+        },
+        "R6": {
           "tp": 1,
           "fp": 0,
           "fn": 0,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
-        },
-        "R6": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 0,
-          "precision": null,
-          "recall": null,
-          "f1": null
         }
       },
       "tp_keys": [
+        [
+          "holdout_dpsgd_reviewed",
+          "R3",
+          "C_util_eff",
+          "latency"
+        ],
         [
           "holdout_gat_reviewed",
           "R5",
@@ -1211,19 +1216,74 @@
           "citation_transductive"
         ],
         [
+          "holdout_gradcam_reviewed",
+          "R5",
+          "M_guided",
+          "multimodal_vqa_cap"
+        ],
+        [
           "holdout_mobilenet_reviewed",
           "R3",
           "C1",
           "latency"
+        ],
+        [
+          "holdout_qlora_reviewed",
+          "R5",
+          "M_paged",
+          "llm_4bit_ft"
+        ],
+        [
+          "holdout_specdec_reviewed",
+          "R6",
+          "C_speed",
+          "latency"
+        ],
+        [
+          "holdout_tome_reviewed",
+          "R5",
+          "M_bsm",
+          "kinetics_video"
         ]
       ],
-      "fp_keys": [],
+      "fp_keys": [
+        [
+          "holdout_dpsgd_reviewed",
+          "R5",
+          "M_moments",
+          "dp_theory"
+        ],
+        [
+          "holdout_gin_reviewed",
+          "R5",
+          "M_gin_sum",
+          "wl_theory"
+        ],
+        [
+          "holdout_h2o_reviewed",
+          "R5",
+          "M_h2o",
+          "h2o_theory"
+        ],
+        [
+          "holdout_specdec_reviewed",
+          "R5",
+          "M_spec",
+          "spec_theory"
+        ],
+        [
+          "holdout_trades_reviewed",
+          "R5",
+          "M_trades",
+          "trades_theory"
+        ]
+      ],
       "fn_keys": [],
       "duplicate_count": 0,
-      "clean_total": 1,
-      "clean_fp_cases": 0,
-      "clean_fp_rate": 0.0,
-      "known_applicable_total": 28,
+      "clean_total": 13,
+      "clean_fp_cases": 3,
+      "clean_fp_rate": 0.23076923076923078,
+      "known_applicable_total": 203,
       "known_applicable_needs_review": 0,
       "known_applicable_needs_review_rate": 0.0,
       "gold_unknown_total": 0,
@@ -1231,24 +1291,24 @@
     },
     "direct_only": {
       "micro": {
-        "tp": 2,
-        "fp": 1,
+        "tp": 7,
+        "fp": 11,
         "fn": 0,
-        "precision": 0.6666666666666666,
+        "precision": 0.3888888888888889,
         "recall": 1.0,
-        "f1": 0.8
+        "f1": 0.56
       },
       "per_rule": {
         "R2": {
           "tp": 0,
-          "fp": 1,
+          "fp": 6,
           "fn": 0,
           "precision": 0.0,
           "recall": null,
           "f1": 0.0
         },
         "R3": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0,
           "precision": 1.0,
@@ -1256,23 +1316,29 @@
           "f1": 1.0
         },
         "R5": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.4444444444444444,
+          "recall": 1.0,
+          "f1": 0.6153846153846154
+        },
+        "R6": {
           "tp": 1,
           "fp": 0,
           "fn": 0,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
-        },
-        "R6": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 0,
-          "precision": null,
-          "recall": null,
-          "f1": null
         }
       },
       "tp_keys": [
+        [
+          "holdout_dpsgd_reviewed",
+          "R3",
+          "C_util_eff",
+          "latency"
+        ],
         [
           "holdout_gat_reviewed",
           "R5",
@@ -1280,26 +1346,110 @@
           "citation_transductive"
         ],
         [
+          "holdout_gradcam_reviewed",
+          "R5",
+          "M_guided",
+          "multimodal_vqa_cap"
+        ],
+        [
           "holdout_mobilenet_reviewed",
           "R3",
           "C1",
           "latency"
+        ],
+        [
+          "holdout_qlora_reviewed",
+          "R5",
+          "M_paged",
+          "llm_4bit_ft"
+        ],
+        [
+          "holdout_specdec_reviewed",
+          "R6",
+          "C_speed",
+          "latency"
+        ],
+        [
+          "holdout_tome_reviewed",
+          "R5",
+          "M_bsm",
+          "kinetics_video"
         ]
       ],
       "fp_keys": [
+        [
+          "holdout_convnext_reviewed",
+          "R2",
+          "C_pure_cnn",
+          ""
+        ],
+        [
+          "holdout_dpsgd_reviewed",
+          "R5",
+          "M_moments",
+          "dp_theory"
+        ],
+        [
+          "holdout_flashattention_reviewed",
+          "R2",
+          "C_long",
+          ""
+        ],
         [
           "holdout_gat_reviewed",
           "R2",
           "C_general",
           ""
+        ],
+        [
+          "holdout_gin_reviewed",
+          "R5",
+          "M_gin_sum",
+          "wl_theory"
+        ],
+        [
+          "holdout_graphsage_reviewed",
+          "R2",
+          "C_unseen",
+          ""
+        ],
+        [
+          "holdout_h2o_reviewed",
+          "R5",
+          "M_h2o",
+          "h2o_theory"
+        ],
+        [
+          "holdout_specdec_reviewed",
+          "R5",
+          "M_spec",
+          "spec_theory"
+        ],
+        [
+          "holdout_streamingllm_reviewed",
+          "R2",
+          "C_deploy",
+          ""
+        ],
+        [
+          "holdout_trades_reviewed",
+          "R5",
+          "M_trades",
+          "trades_theory"
+        ],
+        [
+          "holdout_vllm_reviewed",
+          "R2",
+          "C_sys",
+          ""
         ]
       ],
       "fn_keys": [],
       "duplicate_count": 0,
-      "clean_total": 1,
-      "clean_fp_cases": 0,
-      "clean_fp_rate": 0.0,
-      "known_applicable_total": 28,
+      "clean_total": 13,
+      "clean_fp_cases": 8,
+      "clean_fp_rate": 0.6153846153846154,
+      "known_applicable_total": 203,
       "known_applicable_needs_review": 0,
       "known_applicable_needs_review_rate": 0.0,
       "gold_unknown_total": 0,
@@ -1308,14 +1458,75 @@
     "comparison": {
       "fixed_by_full": [
         [
+          "holdout_convnext_reviewed",
+          "R2",
+          "C_pure_cnn",
+          ""
+        ],
+        [
+          "holdout_flashattention_reviewed",
+          "R2",
+          "C_long",
+          ""
+        ],
+        [
           "holdout_gat_reviewed",
           "R2",
           "C_general",
           ""
+        ],
+        [
+          "holdout_graphsage_reviewed",
+          "R2",
+          "C_unseen",
+          ""
+        ],
+        [
+          "holdout_streamingllm_reviewed",
+          "R2",
+          "C_deploy",
+          ""
+        ],
+        [
+          "holdout_vllm_reviewed",
+          "R2",
+          "C_sys",
+          ""
         ]
       ],
       "introduced_by_full": [],
-      "both_wrong": []
+      "both_wrong": [
+        [
+          "holdout_dpsgd_reviewed",
+          "R5",
+          "M_moments",
+          "dp_theory"
+        ],
+        [
+          "holdout_gin_reviewed",
+          "R5",
+          "M_gin_sum",
+          "wl_theory"
+        ],
+        [
+          "holdout_h2o_reviewed",
+          "R5",
+          "M_h2o",
+          "h2o_theory"
+        ],
+        [
+          "holdout_specdec_reviewed",
+          "R5",
+          "M_spec",
+          "spec_theory"
+        ],
+        [
+          "holdout_trades_reviewed",
+          "R5",
+          "M_trades",
+          "trades_theory"
+        ]
+      ]
     },
     "paper_diffs": [
       {
@@ -1369,11 +1580,336 @@
           "excerpt_overclaims": 0,
           "excerpt_score_is_na": true
         }
+      },
+      {
+        "paper_id": "p4_flashattention",
+        "case_id": "holdout_flashattention_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_flashattention_reviewed",
+              "R2",
+              "C_long",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_flashattention_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p5_qlora",
+        "case_id": "holdout_qlora_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_qlora_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p6_specdec",
+        "case_id": "holdout_specdec_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": [
+            [
+              "holdout_specdec_reviewed",
+              "R5",
+              "M_spec",
+              "spec_theory"
+            ]
+          ]
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_specdec_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p7_streamingllm",
+        "case_id": "holdout_streamingllm_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_streamingllm_reviewed",
+              "R2",
+              "C_deploy",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_streamingllm_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p8_shufflenet",
+        "case_id": "holdout_shufflenet_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_shufflenet_excerpt",
+          "excerpt_needs_review": 6,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p9_convnext",
+        "case_id": "holdout_convnext_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_convnext_reviewed",
+              "R2",
+              "C_pure_cnn",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_convnext_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p10_vit",
+        "case_id": "holdout_vit_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_vit_excerpt",
+          "excerpt_needs_review": 2,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p11_tome",
+        "case_id": "holdout_tome_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_tome_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p12_vllm",
+        "case_id": "holdout_vllm_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_vllm_reviewed",
+              "R2",
+              "C_sys",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_vllm_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p13_smoothquant",
+        "case_id": "holdout_smoothquant_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_smoothquant_excerpt",
+          "excerpt_needs_review": 2,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p14_h2o",
+        "case_id": "holdout_h2o_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": [
+            [
+              "holdout_h2o_reviewed",
+              "R5",
+              "M_h2o",
+              "h2o_theory"
+            ]
+          ]
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_h2o_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p15_graphsage",
+        "case_id": "holdout_graphsage_reviewed",
+        "comparison": {
+          "fixed_by_full": [
+            [
+              "holdout_graphsage_reviewed",
+              "R2",
+              "C_unseen",
+              ""
+            ]
+          ],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_graphsage_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p16_gin",
+        "case_id": "holdout_gin_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": [
+            [
+              "holdout_gin_reviewed",
+              "R5",
+              "M_gin_sum",
+              "wl_theory"
+            ]
+          ]
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_gin_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p17_trades",
+        "case_id": "holdout_trades_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": [
+            [
+              "holdout_trades_reviewed",
+              "R5",
+              "M_trades",
+              "trades_theory"
+            ]
+          ]
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_trades_excerpt",
+          "excerpt_needs_review": 4,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p18_dpsgd",
+        "case_id": "holdout_dpsgd_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": [
+            [
+              "holdout_dpsgd_reviewed",
+              "R5",
+              "M_moments",
+              "dp_theory"
+            ]
+          ]
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_dpsgd_excerpt",
+          "excerpt_needs_review": 5,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p19_smoothllm",
+        "case_id": "holdout_smoothllm_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_smoothllm_excerpt",
+          "excerpt_needs_review": 3,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
+      },
+      {
+        "paper_id": "p20_gradcam",
+        "case_id": "holdout_gradcam_reviewed",
+        "comparison": {
+          "fixed_by_full": [],
+          "introduced_by_full": [],
+          "both_wrong": []
+        },
+        "excerpt_pair": {
+          "excerpt_case_id": "holdout_gradcam_excerpt",
+          "excerpt_needs_review": 6,
+          "excerpt_overclaims": 0,
+          "excerpt_score_is_na": true
+        }
       }
     ],
     "excerpt_pairing": {
-      "paired_count": 3,
-      "excerpt_needs_review_count": 13,
+      "paired_count": 20,
+      "excerpt_needs_review_count": 81,
       "excerpt_overclaims": 0
     }
   }

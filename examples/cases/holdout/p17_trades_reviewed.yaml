@@ -1,0 +1,98 @@
+title: TRADES (arXiv:1901.08573v3) — Full-Text Reviewed
+case_id: holdout_trades_reviewed
+scope: reviewed
+source_id: arXiv:1901.08573v3
+reviewed_range: Section 3-4：Theorem 1 紧致上界证明、MNIST/CIFAR-10 白盒 PGD 对抗精度表与 1/λ (β) 消融
+nodes:
+- id: M_trades
+  type: Method
+  text: 自然损失 + β 边界 KL 散度对抗正则化目标 (TRADES)
+  is_core_module: true
+  source_ref: Section 3
+- id: C_bound
+  type: Claim
+  text: 给出鲁棒误差分解与分类校准损失最紧一致可微上界证明
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: trades_theory
+  baseline_required: none
+  source_ref: Theorem 1
+- id: C_rob
+  type: Claim
+  text: 在真实数据集上取得优于主流对抗训练的精度-对抗鲁棒性权衡
+  claim_types:
+  - robustness
+  - accuracy
+  required_metrics:
+  - accuracy
+  - ood_robustness
+  context_id: cifar10_pgd
+  baseline_required: sota
+  source_ref: Section 4
+- id: E_proof
+  type: Experiment
+  text: 鲁棒误差分解与分类校准替代损失最紧上界证明
+  status: completed
+  context_id: trades_theory
+  is_proof: true
+  cost: 1.0
+  source_ref: Section 3; Theorem 1
+- id: E_cifar
+  type: Experiment
+  text: CIFAR-10/MNIST 自然精度与白盒 PGD-20 鲁棒精度对比
+  status: completed
+  context_id: cifar10_pgd
+  cost: 2.5
+  source_ref: Section 4; Table 2
+- id: E_ab_beta
+  type: Experiment
+  text: 正则化权衡系数 β (1/λ) 扫描帕累托前沿消融
+  status: completed
+  context_id: cifar10_pgd
+  cost: 1.5
+  source_ref: Section 4; Table 2
+- id: MT_rob
+  type: Metric
+  text: Natural Test Accuracy & White-Box PGD Robust Accuracy
+  metric_types:
+  - accuracy
+  - ood_robustness
+  source_ref: Table 2
+- id: B_madry
+  type: Baseline
+  text: Madry et al. PGD Adversarial Training
+  strength: sota
+  source_ref: Table 2
+edges:
+- source: C_bound
+  target: M_trades
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: C_rob
+  target: M_trades
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: E_proof
+  target: C_bound
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Theorem 1
+- source: E_cifar
+  target: C_rob
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 2
+- source: E_cifar
+  target: MT_rob
+  type: MEASURED_BY
+  source_ref: Table 2
+- source: E_cifar
+  target: B_madry
+  type: COMPARES_WITH
+  source_ref: Table 2
+- source: E_ab_beta
+  target: M_trades
+  type: ABLATES
+  source_ref: Table 2

@@ -1,0 +1,51 @@
+title: GraphSAGE (arXiv:1706.02216v4) — Abstract Excerpt
+case_id: holdout_graphsage_excerpt
+scope: excerpt
+source_id: arXiv:1706.02216v4
+nodes:
+- id: M_sample
+  type: Method
+  text: 固定大小局部邻域均匀采样机制
+  is_core_module: true
+  source_ref: Abstract S4
+- id: M_agg
+  type: Method
+  text: 可学习邻域聚合函数（Mean/LSTM/Pool）
+  is_core_module: true
+  source_ref: Abstract S4
+- id: C_ind
+  type: Claim
+  text: 在 Citation/Reddit/PPI 三个归纳基准上显著超越强基线并高效生成未见节点表示
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: reddit_inductive
+  baseline_required: sota
+  source_ref: Abstract S3-S5
+- id: C_unseen
+  type: Claim
+  text: 邻域采样与聚合框架可归纳泛化到训练期完全未见的节点与图
+  claim_types:
+  - generalization
+  required_metrics:
+  - accuracy
+  context_id: reddit_inductive
+  baseline_required: sota
+  source_ref: Abstract S3,S5
+edges:
+- source: C_ind
+  target: M_sample
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_ind
+  target: M_agg
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_ind
+  target: C_unseen
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Abstract S5

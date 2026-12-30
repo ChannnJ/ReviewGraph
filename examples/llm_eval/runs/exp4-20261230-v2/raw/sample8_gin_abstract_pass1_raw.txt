@@ -1,0 +1,311 @@
+ {
+  "title": "How Powerful are Graph Neural Networks?",
+  "scope": "excerpt",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "There is limited understanding of the representational properties and limitations of graph neural networks.",
+      "source_ref": "S4"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "A theoretical framework for analyzing the expressive power of GNNs to capture different graph structures.",
+      "is_core_module": true,
+      "source_ref": "S5"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "A simple GNN architecture developed to achieve maximal expressive power among the class of GNNs.",
+      "is_core_module": true,
+      "source_ref": "S7"
+    },
+    {
+      "id": "M3",
+      "type": "Method",
+      "text": "Neighborhood aggregation that recursively aggregates and transforms representation vectors of neighboring nodes to compute node representations.",
+      "is_core_module": false,
+      "source_ref": "S2"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "Popular GNN variants, including Graph Convolutional Networks and GraphSAGE, cannot learn to distinguish certain simple graph structures.",
+      "claim_types": [
+        "theory"
+      ],
+      "required_metrics": [
+        "formal_proof"
+      ],
+      "context_id": "graph_structure_discrimination",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S6"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "The proposed architecture is provably the most expressive among the class of GNNs.",
+      "claim_types": [
+        "theory"
+      ],
+      "required_metrics": [
+        "formal_proof"
+      ],
+      "context_id": "graph_structure_discrimination",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S7"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "The proposed architecture is as powerful as the Weisfeiler-Lehman graph isomorphism test.",
+      "claim_types": [
+        "theory"
+      ],
+      "required_metrics": [
+        "formal_proof"
+      ],
+      "context_id": "graph_structure_discrimination",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S7"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "text": "The proposed model achieves state-of-the-art performance on graph classification benchmarks.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [
+        "accuracy"
+      ],
+      "context_id": "graph_classification_benchmarks",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S8"
+    },
+    {
+      "id": "C5",
+      "type": "Claim",
+      "text": "Empirical results on graph classification benchmarks validate the theoretical findings about GNN expressive power.",
+      "claim_types": [
+        "theory"
+      ],
+      "required_metrics": [],
+      "context_id": "graph_classification_benchmarks",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S8"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Theoretical characterization of the discriminative power and structural limitations of Graph Convolutional Networks and GraphSAGE.",
+      "status": "completed",
+      "context_id": "graph_structure_discrimination",
+      "cost": 1.0,
+      "is_proof": true,
+      "source_ref": "S6"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Theoretical demonstration of the proposed architecture's maximal expressiveness among GNNs and equivalence in expressive power to the Weisfeiler-Lehman graph isomorphism test.",
+      "status": "completed",
+      "context_id": "graph_structure_discrimination",
+      "cost": 1.0,
+      "is_proof": true,
+      "source_ref": "S7"
+    },
+    {
+      "id": "E3",
+      "type": "Experiment",
+      "text": "Empirical evaluation on multiple graph classification benchmarks to validate the theoretical findings and assess the proposed model's classification performance.",
+      "status": "completed",
+      "context_id": "graph_classification_benchmarks",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S8"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "Formal characterization of the ability to distinguish different graph structures.",
+      "metric_types": [
+        "formal_proof"
+      ],
+      "source_ref": "S6"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "Provable expressive power relative to the class of GNNs and the Weisfeiler-Lehman graph isomorphism test.",
+      "metric_types": [
+        "formal_proof"
+      ],
+      "source_ref": "S7"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "text": "Graph classification performance on benchmarks.",
+      "metric_types": [
+        "accuracy"
+      ],
+      "source_ref": "S8"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "Graph Convolutional Networks (GCNs).",
+      "strength": "unknown",
+      "source_ref": "S6"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "GraphSAGE.",
+      "strength": "unknown",
+      "source_ref": "S6"
+    },
+    {
+      "id": "B3",
+      "type": "Baseline",
+      "text": "Weisfeiler-Lehman graph isomorphism test.",
+      "strength": "unknown",
+      "source_ref": "S7"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "M2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S7"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S6"
+    },
+    {
+      "source": "C2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S7"
+    },
+    {
+      "source": "C2",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S7"
+    },
+    {
+      "source": "C3",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S7"
+    },
+    {
+      "source": "C4",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S8"
+    },
+    {
+      "source": "C5",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S8"
+    },
+    {
+      "source": "C5",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S8"
+    },
+    {
+      "source": "E1",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S6"
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E1",
+      "target": "B2",
+      "type": "COMPARES_WITH",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E2",
+      "target": "C2",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S7"
+    },
+    {
+      "source": "E2",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S7"
+    },
+    {
+      "source": "E2",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S7"
+    },
+    {
+      "source": "E2",
+      "target": "B3",
+      "type": "COMPARES_WITH",
+      "source_ref": "S7"
+    },
+    {
+      "source": "E3",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S8"
+    },
+    {
+      "source": "E3",
+      "target": "C5",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S8"
+    },
+    {
+      "source": "E3",
+      "target": "MT3",
+      "type": "MEASURED_BY",
+      "source_ref": "S8"
+    }
+  ]
+}

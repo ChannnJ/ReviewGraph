@@ -1,12 +1,12 @@
-# 实验 4：LLM 文本抽取评估与失败案例分析
+# 实验 4：LLM 文本抽取评估、离线重放与 v2.0 在线实测报告
 
-> **历史实验配置**：2026-12-20 使用 OpenAI 兼容接口（模型 `gpt-6.3-astra`）与当时 `SYSTEM_PROMPT v1` 对 4 篇样本做过一次在线抽取，无人工二次提示干预。脱敏原始响应保存在 `examples/llm_eval/`。2026-12-27 使用当前严格 Schema 对这 4 份历史 raw 响应做了**纯本地离线重放**，**未发起任何新的在线模型调用**，也未修改历史响应或放宽 Schema。
+> **三类结果严格分列声明**：本报告严格区分 **(1) 2026-12-20 历史 `SYSTEM_PROMPT v1` 原始响应的离线严格重放（`0/4`）**、**(2) 本地确定性离线回归测试**、以及 **(3) 2026-12-30 在用户授权下使用 `SYSTEM_PROMPT v2.0` 执行的新一轮在线实测（10 样本：首轮 `8/10`，1 次确定性错误反馈重试后 `9/10`；历史 4 样本同输入对照首轮 `3/4`、重试后 `4/4`）**。历史 `examples/llm_eval/sample*_raw.txt` 原样保留未改写，所有失败样本（含 JSON 包裹符与真实 API 超时）全部保留在分母中，严禁放宽 Schema 或筛除失败样本。
 
 ---
 
-## 1. 可重复离线重放方法
+## 1. 可重复离线重放方法（历史 v1 快照）
 
-任意读者均可在无网络、无 API Key 环境下使用 CLI 一键复现当前严格 Schema 对历史 4 份原始响应的离线重放：
+任意读者均可在无网络、无 API Key 环境下使用 CLI 一键复现当前严格 Schema（`strict-v1.1`）对 2026-12-20 历史 4 份原始响应的离线重放：
 
 ```bash
 python -m reviewgraph.cli benchmark --suite llm-replay --out docs/experiments/experiment4_llm_replay_out.md
@@ -16,7 +16,7 @@ python -m reviewgraph.cli benchmark --suite llm-replay --out docs/experiments/ex
 
 ---
 
-## 2. 评测样本与离线重放结果汇总
+## 2. 历史 v1 原始响应离线重放结果（2026-12-20 快照 × 当前 `strict-v1.1`）
 
 | 输入样本 | 历史 Raw 文件 | 目标 `scope` | v1 宽松解析记录 | 当前严格 Schema 离线重放 | 当前首个拦截原因 | 原始响应中观察到的漂移标签 |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -25,43 +25,69 @@ python -m reviewgraph.cli benchmark --suite llm-replay --out docs/experiments/ex
 | `sample3_gat_abstract.txt` (GAT) | `sample3_gat_raw.txt` | `excerpt` | 通过 | **拦截 (FAIL)** | `Node 'C1' (Claim) contains unknown field(s): 'claim_type' (use 'claim_types')` | `alias(claim_type->claim_types)`, `disallowed_field(context_id_on_non_claim_exp)` |
 | `sample4_synthetic_idea_draft.txt` (SpecCache Idea) | `sample4_idea_raw.txt` | `idea` | 通过 | **拦截 (FAIL)** | `Node 'C1' (Claim) contains unknown field(s): 'claim_type' (use 'claim_types')` | `alias(claim_type->claim_types)`, `alias(metric_type->metric_types)` |
 
-**当前严格 Schema 离线重放通过率为 `0/4`。** 这是对旧响应快照在当前严格解析器下的兼容性复核，不能当作新一轮模型生成质量评估。旧版 v1 曾静默忽略部分未知字段，因此原记录的 `2/4` 通过已失效，不能作为当前 Schema 下的通过率。
+**当前严格 Schema 下历史 v1 离线重放通过率为 `0/4`。** 该基线证明了历史 `SYSTEM_PROMPT v1` 缺少显式字段名/枚举值约束与最小 JSON 示例时，输出存在普遍的字段别名漂移与枚举布尔化，旧版宽松解析器静默丢字段导致的 `2/4` 已经彻底废止。
 
 ---
 
-## 3. 旧版宽松校验下记录的抽取观察（历史参考）
+## 3. 历史 v1 暴露的 4 类典型失败与偏差模式
 
-1. **遵守范围与不编造事实约束（4/4）**：4 份历史输出全部保留 `excerpt` 或 `idea`，从未擅自升级为 `reviewed`；所有 `Baseline.strength` 均如实保留 `unknown`；`sample4_idea` 中隐含前置假设 `A1`（“中间层注意力分数时间稳定”）被抽出且 `verified` 保留 `null`，在历史核查中触发 `Major` 级 `R8(A1) needs_review`。
-2. **句子级出处追踪（4/4）**：模型为全部节点附上了 `source_ref`（如 `S1`–`S5`），支持人工回溯原文。
-3. **方法模块与消融关系识别**：在 `sample4_idea` 中拆分出 `M2`（eviction predictor）、`M3`（dynamic quantization）与 `E2 ABLATES M2`，以及 `E1(status=planned)` 对比 `H2O` 和 `StreamingLLM`。
-
----
-
-## 4. 真实抽取失败案例与偏差分析（4 类典型模式）
-
-### 失败案例 1：枚举字段类型漂移（Enum-to-Boolean Drift）— `sample1_lora` & `sample2_mobilenet`
-- **现象**：模型看到文本中出现对比基线（如 LoRA S3–S5、MobileNets S4），将字符串枚举字段 `baseline_required`（合法值 `none | standard | sota | unknown`）输出为布尔值 `true`（见 `examples/llm_eval/sample1_lora_raw.txt`、`sample2_mobilenet_raw.txt`）。
-- **兜底机制**：确定性 Schema 校验器在进入图算法引擎前**立即阻断**并指明具体节点与非法值，避免静默错误污染后续 `R6` 检核。
-
-### 失败案例 2：字段名单复数与别名漂移 — `sample1_lora` / `sample2_mobilenet` / `sample3_gat` / `sample4_idea`
-- **现象**：历史 `SYSTEM_PROMPT v1` 仅文字说明词表而未给出精确字段清单，导致 4 份样本普遍出现 `"claim_type"`（应为 `"claim_types"`）、`"metric_type"`（应为 `"metric_types"`）、`"description"`（应为 `"text"`）以及在 `Problem`/`Method`/`Metric` 上误加 `"context_id"`。
-- **后果与修复**：旧版宽松解析器静默丢弃这些未知键，导致 `sample4_idea_extracted.yaml` 中 `MT1/MT2/MT3` 的 `metric_types` 落盘为空列表 `[]`，进而在后续 `R3` 中引发误报。当前严格解析器（`src/reviewgraph/io.py`）改为**一律显式拒绝未知字段并给出拼写纠错提示**，杜绝静默丢字段导致的错误诊断。
-
-### 失败案例 3：多数据集 `context_id` 粒度失配 — `sample3_gat`
-- **现象**：在历史产物 `examples/llm_eval/sample3_gat_extracted.yaml` 中，模型将汇总主张 `C3` 的 `context_id` 设为合并字符串 `"graph_benchmarks_cora_citeseer_pubmed_ppi"`，而把 4 个实验 `E1..E4` 的 `context_id` 分别设为 `"cora"`、`"citeseer"`、`"pubmed"`、`"ppi"`。
-- **后果**：虽然 `E1..E4` 均有 `SUPPORTS -> C3` 边，但在严格条件匹配规则下 4 个实验均与 `C3` 条件不匹配，导致 `C3` 报出 `R2(C3) needs_review`。这说明原文一句话涵盖多数据集时，LLM 往往不会主动按条件拆分 `Claim` 或对齐 `context_id`。
-
-### 失败案例 4：核心模块标志与 `SUPPORTS` 边漏抽 — `sample4_idea`
-- **现象**：在历史产物 `examples/llm_eval/sample4_idea_extracted.yaml` 中，模型抽出了 `E1(planned)` 及其 `MEASURED_BY`/`COMPARES_WITH` 边，但**漏画了 `E1 --SUPPORTS--> C1/C3` 边**，同时未给 `M2`/`M3` 设置 `is_core_module: true`。
-- **后果**：
-  - 因漏画 `SUPPORTS` 边，引擎对 `C1/C2/C3` 全部报出 `R2 planned_gap`（尽管 `S4` 明确规划了用 `E1` 测 `C1` 显存和 `C3` 困惑度，真正缺计划的只有 `C2` 延迟）；
-  - 因漏标 `is_core_module: true`，引擎未能对未安排消融的 `M3`（动态量化模块）触发 `R5`。
+1. **枚举字段类型漂移（Enum-to-Boolean Drift）**：`sample1_lora`、`sample2_mobilenet` 将字符串枚举 `baseline_required` 输出为布尔值 `true`。
+2. **字段名单复数与别名漂移**：4 份历史响应普遍出现 `claim_type`、`metric_type`、`description`，或在 `Problem`/`Method`/`Metric` 上附加非法 `context_id`。
+3. **多数据集 `context_id` 粒度失配（`sample3_gat`）**：汇总主张 `C3` 的 `context_id` 写成合并字符串，而 4 个实验 `E1..E4` 分别写为单数据集名称，导致全部同条件匹配失败。
+4. **核心模块标志与 `SUPPORTS` 边漏抽（`sample4_idea`）**：漏画 `E1 --SUPPORTS--> C1/C3` 边且漏设 `is_core_module: true`，引发错误的 `R2 planned_gap` 与 `R5` 漏检。
 
 ---
 
-## 5. 工程结论与统计边界
+## 4. 本地确定性离线回归测试（`SYSTEM_PROMPT v2.0`）
 
-本实验以可复核的原始响应与离线重放结果说明了 **ReviewGraph 双层架构的必要性**：
-1. **不能用纯 LLM 直接充当确定性审稿器**：4 份历史响应全部存在枚举类型漂移、未知字段别名、条件粒度不对齐或边漏抽；
-2. **严格 Schema 优先防止错误诊断**：拒绝未知字段使历史快照重放通过率从旧版宽松解析的 `2/4` 降为 `0/4`，但彻底消除了“静默丢空 `metric_types` 后产生错误结论”的隐患；
-3. **尚未验证修订后 Prompt 的线上效果**：当前 `SYSTEM_PROMPT` 已写明精确字段名，但本轮未发起新的在线模型调用，因此**不能宣称当前 Prompt 已提高抽取通过率**。后续如在获得授权后重新评测，应同步记录模型标识、日期、原始响应与解析器版本。
+针对上述 4 类失败模式，`src/reviewgraph/extractor/llm_extractor.py` 已将 `SYSTEM_PROMPT` 升级至 `v2.0`（规则 9 补全逐节点精确字段白名单、禁布尔枚举与 `Problem` 禁附加字段声明，并附最小合法 JSON 示例）。`tests/test_extractor.py` 与 `tests/test_llm_replay.py` 离线验证了：
+- Prompt `v2.0` 内嵌最小示例直接通过严格 Schema；
+- 4 类历史漂移输入仍被严格拒绝；
+- `summarize_online_eval_records()` 严格分开统计 `first_pass_rate` 与 `post_repair_rate`，并可复核已归档的 `exp4-20261230-v2` 批次记录。
+
+---
+
+## 5. 2026-12-30 `SYSTEM_PROMPT v2.0` 授权在线实测结果（`exp4-20261230-v2`）
+
+在用户明确授权后，按 [experiment4_online_eval_protocol.md](./experiment4_online_eval_protocol.md) 执行新一轮在线实测（完整记录与脱敏原始输出归档于 `examples/llm_eval/runs/exp4-20261230-v2/`，接口域名已脱敏且零密钥落盘）：
+
+- **运行配置**：模型 `gpt-6.3-astra`、`prompt_version="v2.0"`、`schema_version="strict-v1.1"`、`temperature=0.0`、`max_tokens=2048`、`timeout_sec=120.0`；
+- **评测集组成（共 10 样本）**：
+  - **组 A（历史 4 样本同输入直接对照）**：`sample1_lora`、`sample2_mobilenet`、`sample3_gat`、`sample4_synthetic_idea_draft`；
+  - **组 B（新增 6 篇跨 CS 子领域 arXiv 摘要）**：`FlashAttention`（NLP）、`ConvNeXt`（CV）、`vLLM`（Systems）、`GIN`（Graph ML）、`TRADES`（Security）、`Grad-CAM`（Interpretability）。
+
+### 5.1 汇总指标（严格分开首轮与重试后通过率）
+
+| 分组 | 样本数 | 首轮严格 Schema 通过 (`first_pass_rate`) | 尝试 1 次错误反馈重试数 | 重试后累计通过 (`post_repair_rate`) | 失败类型分布 | Token 消耗 (输入 / 输出) |
+| :--- | :---: | :---: | :---: | :---: | :--- | :---: |
+| **历史 4 样本对照（`v1` 重放 `0/4` → `v2.0` 实测）** | 4 | **3 / 4 (75.00%)** | 1 | **4 / 4 (100.00%)** | `json_parse_error: 1` | 12,215 / 9,487 |
+| **新增 6 篇跨子领域摘要** | 6 | **5 / 6 (83.33%)** | 0 | **5 / 6 (83.33%)** | `api_error: 1` | 6,626 / 15,876 |
+| **总计（全 10 样本）** | **10** | **8 / 10 (80.00%)** | **1** | **9 / 10 (90.00%)** | `json_parse_error: 1`, `api_error: 1` | **18,841 / 25,363** |
+
+> **费用说明**：该实测使用用户提供的第三方 OpenAI 兼容中转接口，接口未返回计费单价字段，故记录文件中 `estimated_cost_usd` 保持 `0.0`（未知），如实记录真实 Token 消耗总计 `18,841` input tokens 与 `25,363` output tokens。
+
+### 5.2 逐样本明细与语义抽取质量核查
+
+| 样本 | 分组 | 目标 `scope` | 首轮通过 | 失败类型 | 1 次重试后 | 提取图规模 (节点/边/主张) | 引擎运行摘要（确认 / 待核实 / 计划待补 / 越界警告） |
+| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
+| `sample1_lora_abstract.txt` | 历史 4 | `excerpt` | **PASS** | `none` | — | 16 / 15 / 4 | `0 / 8 / 0 / 0` |
+| `sample2_mobilenet_abstract.txt` | 历史 4 | `excerpt` | **FAIL** | `json_parse_error` | **PASS** | 15 / 17 / 4 | `0 / 9 / 0 / 0` |
+| `sample3_gat_abstract.txt` | 历史 4 | `excerpt` | **PASS** | `none` | — | 19 / 22 / 8 | `0 / 18 / 0 / 0` |
+| `sample4_synthetic_idea_draft.txt` | 历史 4 | `idea` | **PASS** | `none` | — | 13 / 15 / 3 | `0 / 1 / 2 / 0` |
+| `sample5_flashattention_abstract.txt` | 新增 6 | `excerpt` | **PASS** | `none` | — | 38 / 43 / 11 | `0 / 24 / 0 / 0` |
+| `sample6_convnext_abstract.txt` | 新增 6 | `excerpt` | **FAIL** | `api_error` | — | — | `Read timed out`（网络超时未重试） |
+| `sample7_vllm_abstract.txt` | 新增 6 | `excerpt` | **PASS** | `none` | — | 18 / 17 / 4 | `0 / 6 / 0 / 0` |
+| `sample8_gin_abstract.txt` | 新增 6 | `excerpt` | **PASS** | `none` | — | 18 / 20 / 5 | `0 / 9 / 0 / 0` |
+| `sample9_trades_abstract.txt` | 新增 6 | `excerpt` | **PASS** | `none` | — | 21 / 24 / 7 | `0 / 13 / 0 / 0` |
+| `sample10_gradcam_abstract.txt` | 新增 6 | `excerpt` | **PASS** | `none` | — | 33 / 35 / 11 | `0 / 22 / 0 / 0` |
+
+### 5.3 实证对比发现（Prompt `v2.0` 改进与残余边界）
+
+1. **历史 4 类 Schema 漂移在实测中大幅收敛**：同模型、同 4 篇历史输入下，严格 Schema 首轮通过率从历史 `v1` 重放的 **`0/4 (0%)`** 提升至 **`3/4 (75%)`**；全部 9 份成功返回 JSON 的样本中均**未再出现** `baseline_required: true` 枚举布尔化、`claim_type`/`metric_type`/`description` 别名漂移或 `Problem` 节点误加 `context_id`。
+2. **历史语义缺陷在 `v2.0` 中得到显著改善**：
+   - `sample3_gat`：模型不再把 4 个数据集揉进单一合并 `context_id`，而是自动拆分为 `C5..C8`（分别对应 `cora`/`citeseer`/`pubmed`/`ppi`）并与 `E1..E4` 一一对齐，彻底解决了历史失败案例 3；
+   - `sample4_idea`：模型准确抽出 `A1(verified=null)`、`M1/M2(is_core_module=true)`、`E1/E2(status=planned)`、`E1 SUPPORTS C1/C3` 与 `E2 ABLATES M1`，使检核引擎精准报出 `2` 条真实 `planned_gap`（缺失延迟实验与 `M2` 消融）和 `1` 条 `R8(A1) needs_review`，解决了历史失败案例 4；
+   - **零范围越界（9/9）**：9 份通过严格 Schema 的抽取结果全部保持 `excerpt` 或 `idea`，在摘要模式下产生 **`0` 条越界 `confirmed` 误报**与 **`0` 条 `scope_warnings`**。
+3. **真实暴露的 2 类残余线上失败边界（透明保留）**：
+   - **外层非标准包装符（`sample2_mobilenet` 首轮失败）**：观察 `raw/sample2_mobilenet_abstract_pass1_raw.txt` 可见，模型在完整合法 JSON 外层包裹了上游特有标签 `<escape>{...}</escape>`，触发 `json_parse_error`；将确定性解析报错反馈给模型做 1 次重试后立即剥离标签并一次通过严格 Schema（说明未来可在解析预处理或错误反馈重试中专门处理非标准标签，但首轮统计仍必须如实记为 FAIL）；
+   - **远端 API 读超时（`sample6_convnext`）**：单次 120s 读超时触发 `api_error`，未隐藏、未剔除出分母，体现了线上 LLM 服务的真实可用性波动，也进一步印证了 ReviewGraph **以离线结构化 YAML + 确定性图算法引擎为核心、LLM 仅作可选辅助抽取层**的架构合理性。

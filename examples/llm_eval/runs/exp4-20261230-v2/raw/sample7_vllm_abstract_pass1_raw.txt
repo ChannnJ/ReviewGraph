@@ -1,0 +1,281 @@
+ {
+  "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+  "scope": "excerpt",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "Existing LLM serving systems struggle to batch sufficiently many requests because per-request KV cache memory is large and dynamically grows and shrinks.",
+      "source_ref": "S1-S2"
+    },
+    {
+      "id": "P2",
+      "type": "Problem",
+      "text": "Inefficient KV cache management wastes memory through fragmentation and redundant duplication, limiting batch size.",
+      "source_ref": "S3"
+    },
+    {
+      "id": "A1",
+      "type": "Assumption",
+      "text": "High-throughput LLM serving requires batching sufficiently many requests at a time.",
+      "verified": null,
+      "source_ref": "S1"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "PagedAttention, an attention algorithm inspired by classical operating system virtual memory and paging techniques.",
+      "is_core_module": true,
+      "source_ref": "S4"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "vLLM, an LLM serving system built on top of PagedAttention.",
+      "is_core_module": true,
+      "source_ref": "S5"
+    },
+    {
+      "id": "M3",
+      "type": "Method",
+      "text": "Flexible KV cache sharing within and across requests.",
+      "is_core_module": true,
+      "source_ref": "S5"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "vLLM achieves near-zero waste in KV cache memory.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "memory"
+      ],
+      "context_id": "llm_serving",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "vLLM enables flexible KV cache sharing within and across requests to further reduce memory usage.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "memory"
+      ],
+      "context_id": "llm_serving",
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "vLLM improves the throughput of popular LLMs by 2-4× at the same level of latency compared with state-of-the-art serving systems such as FasterTransformer and Orca.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "latency"
+      ],
+      "context_id": "llm_serving",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S6"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "text": "The throughput improvement of vLLM is more pronounced with longer sequences, larger models, and more complex decoding algorithms.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "latency"
+      ],
+      "context_id": "llm_serving",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S6-S7"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Evaluate vLLM serving throughput on popular LLMs at the same level of latency as state-of-the-art systems, including FasterTransformer and Orca.",
+      "status": "completed",
+      "context_id": "llm_serving",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S6"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Evaluate how throughput improvements vary with sequence length, model size, and decoding algorithm complexity.",
+      "status": "completed",
+      "context_id": "llm_serving",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S6-S7"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "LLM serving throughput and relative throughput improvement.",
+      "metric_types": [],
+      "source_ref": "S6"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "LLM serving latency.",
+      "metric_types": [
+        "latency"
+      ],
+      "source_ref": "S6"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "text": "KV cache memory waste.",
+      "metric_types": [
+        "memory"
+      ],
+      "source_ref": "S5"
+    },
+    {
+      "id": "MT4",
+      "type": "Metric",
+      "text": "KV cache memory usage.",
+      "metric_types": [
+        "memory"
+      ],
+      "source_ref": "S5"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "FasterTransformer",
+      "strength": "sota",
+      "source_ref": "S6"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "Orca",
+      "strength": "sota",
+      "source_ref": "S6"
+    }
+  ],
+  "edges": [
+    {
+      "source": "P1",
+      "target": "A1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S1-S2"
+    },
+    {
+      "source": "P2",
+      "target": "P1",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S2-S3"
+    },
+    {
+      "source": "M2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "M2",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "C1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "C2",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "C2",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "C3",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S6"
+    },
+    {
+      "source": "C4",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S6-S7"
+    },
+    {
+      "source": "C4",
+      "target": "C3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S6-S7"
+    },
+    {
+      "source": "E1",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S6"
+    },
+    {
+      "source": "E2",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S7"
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E1",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E2",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S6-S7"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S6"
+    },
+    {
+      "source": "E1",
+      "target": "B2",
+      "type": "COMPARES_WITH",
+      "source_ref": "S6"
+    }
+  ]
+}

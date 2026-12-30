@@ -4,7 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reviewgraph"
-version = "0.1.0"
+# Version policy: aligned with Git release tags (vX.Y.Z) starting from 1.2.0.
+# Earlier published tags v1.0.0, v1.0.1, and v1.1.0 remain immutable with legacy package version 0.1.0.
+version = "1.2.0"
 description = "Reviewer-oriented argument graph checker and repair planner for CS papers and research ideas."
 readme = "README.md"
 requires-python = ">=3.10"

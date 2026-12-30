@@ -1,0 +1,119 @@
+title: ToMe (arXiv:2210.09461v3) — Full-Text Reviewed
+case_id: holdout_tome_reviewed
+scope: reviewed
+source_id: arXiv:2210.09461v3
+reviewed_range: Section 4：ImageNet 主表与二分匹配消融、Kinetics 视频吞吐/精度对比（未在视频下重复匹配算法消融）
+nodes:
+- id: M_bsm
+  type: Method
+  text: 二分软匹配 Token 合并模块 (Bipartite Soft Matching)
+  is_core_module: true
+  source_ref: Section 3
+- id: C_img
+  type: Claim
+  text: 图像分类上免训练提升 2x 吞吐且精度仅降 0.2-0.3%
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: imagenet_vit
+  baseline_required: sota
+  source_ref: Section 4.1
+- id: C_video
+  type: Claim
+  text: 视频任务上免训练提升 2.2x 吞吐且精度仅降 0.2-0.3%
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: kinetics_video
+  baseline_required: sota
+  source_ref: Section 4.2
+- id: E_img
+  type: Experiment
+  text: ImageNet-1K 吞吐量 (images/s) 与 Top-1 精度对比
+  status: completed
+  context_id: imagenet_vit
+  cost: 2.5
+  source_ref: Section 4.1
+- id: E_ab_bsm
+  type: Experiment
+  text: ImageNet 上二分软匹配 vs 贪心/K-means/随机匹配与位置消融
+  status: completed
+  context_id: imagenet_vit
+  cost: 2.0
+  source_ref: Table 1
+- id: E_vid
+  type: Experiment
+  text: Kinetics-400 视频 ViT-L 吞吐量与精度对比（未重复匹配算法消融）
+  status: completed
+  context_id: kinetics_video
+  cost: 2.5
+  source_ref: Section 4.2
+- id: MT_img
+  type: Metric
+  text: ImageNet Top-1 Accuracy & Throughput (images/s)
+  metric_types:
+  - accuracy
+  - latency
+  source_ref: Section 4.1
+- id: MT_vid
+  type: Metric
+  text: Kinetics Top-1 Accuracy & Video Throughput
+  metric_types:
+  - accuracy
+  - latency
+  source_ref: Section 4.2
+- id: B_img
+  type: Baseline
+  text: EViT / DynamicViT / Off-the-shelf ViT-L
+  strength: sota
+  source_ref: Section 4.1
+- id: B_vid
+  type: Baseline
+  text: MAE ViT-L Video Baseline
+  strength: sota
+  source_ref: Section 4.2
+edges:
+- source: C_img
+  target: M_bsm
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: C_video
+  target: M_bsm
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: E_img
+  target: C_img
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 4.1
+- source: E_img
+  target: MT_img
+  type: MEASURED_BY
+  source_ref: Section 4.1
+- source: E_img
+  target: B_img
+  type: COMPARES_WITH
+  source_ref: Section 4.1
+- source: E_ab_bsm
+  target: M_bsm
+  type: ABLATES
+  source_ref: Table 1
+- source: E_vid
+  target: C_video
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Section 4.2
+- source: E_vid
+  target: MT_vid
+  type: MEASURED_BY
+  source_ref: Section 4.2
+- source: E_vid
+  target: B_vid
+  type: COMPARES_WITH
+  source_ref: Section 4.2

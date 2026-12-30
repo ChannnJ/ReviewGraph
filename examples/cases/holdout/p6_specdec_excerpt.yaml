@@ -1,0 +1,39 @@
+title: Speculative Decoding (arXiv:2211.17192v2) — Abstract Excerpt
+case_id: holdout_specdec_excerpt
+scope: excerpt
+source_id: arXiv:2211.17192v2
+nodes:
+- id: M_spec
+  type: Method
+  text: 草稿模型并行推测 + 无损拒绝采样验证机制
+  is_core_module: true
+  source_ref: Abstract S2-S3
+- id: C_exact
+  type: Claim
+  text: 数学保证推测解码输出分布与原自回归大模型严格一致
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: spec_theory
+  baseline_required: none
+  source_ref: Abstract S2-S3
+- id: C_speed
+  type: Claim
+  text: 无需改架构即可在 T5-XXL 上实现 2x-3x 实际壁钟推理加速
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: t5_xxl_infer
+  baseline_required: sota
+  source_ref: Abstract S4-S5
+edges:
+- source: C_exact
+  target: M_spec
+  type: DEPENDS_ON
+  source_ref: Abstract S3
+- source: C_speed
+  target: M_spec
+  type: DEPENDS_ON
+  source_ref: Abstract S3

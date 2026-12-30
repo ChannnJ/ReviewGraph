@@ -1,0 +1,340 @@
+ {
+  "title": "Graph Attention Networks (arXiv:1710.10903)",
+  "scope": "excerpt",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "Prior graph convolution methods, particularly spectral-based graph neural networks, face challenges involving neighborhood weighting, costly matrix operations, and the need to know graph structure upfront.",
+      "source_ref": "S1-S3"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "Graph attention networks (GATs), neural network architectures that operate on graph-structured data.",
+      "is_core_module": true,
+      "source_ref": "S1"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "Stacked masked self-attentional layers that allow nodes to attend over their neighborhoods' features.",
+      "is_core_module": true,
+      "source_ref": "S1-S2"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "GATs enable assigning different weights to different nodes within a neighborhood.",
+      "claim_types": [
+        "theory"
+      ],
+      "required_metrics": [],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S2"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "GATs perform neighborhood attention without requiring costly matrix operations.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S2"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "GATs do not require knowledge of the graph structure upfront.",
+      "claim_types": [
+        "generalization"
+      ],
+      "required_metrics": [],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S2"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "text": "GATs are readily applicable to both inductive and transductive problems.",
+      "claim_types": [
+        "generalization"
+      ],
+      "required_metrics": [],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C5",
+      "type": "Claim",
+      "text": "GATs achieve or match state-of-the-art results on the Cora citation network benchmark.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [],
+      "context_id": "cora",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "id": "C6",
+      "type": "Claim",
+      "text": "GATs achieve or match state-of-the-art results on the Citeseer citation network benchmark.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [],
+      "context_id": "citeseer",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "id": "C7",
+      "type": "Claim",
+      "text": "GATs achieve or match state-of-the-art results on the Pubmed citation network benchmark.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [],
+      "context_id": "pubmed",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "id": "C8",
+      "type": "Claim",
+      "text": "GATs achieve or match state-of-the-art results on the protein-protein interaction (PPI) benchmark.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [],
+      "context_id": "ppi",
+      "baseline_required": "sota",
+      "importance": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Evaluate GAT models on the Cora citation network dataset.",
+      "status": "completed",
+      "context_id": "cora",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Evaluate GAT models on the Citeseer citation network dataset.",
+      "status": "completed",
+      "context_id": "citeseer",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E3",
+      "type": "Experiment",
+      "text": "Evaluate GAT models on the Pubmed citation network dataset.",
+      "status": "completed",
+      "context_id": "pubmed",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E4",
+      "type": "Experiment",
+      "text": "Evaluate GAT models on the protein-protein interaction (PPI) dataset.",
+      "status": "completed",
+      "context_id": "ppi",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "Existing state-of-the-art results on the Cora benchmark.",
+      "strength": "sota",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "Existing state-of-the-art results on the Citeseer benchmark.",
+      "strength": "sota",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B3",
+      "type": "Baseline",
+      "text": "Existing state-of-the-art results on the Pubmed benchmark.",
+      "strength": "sota",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B4",
+      "type": "Baseline",
+      "text": "Existing state-of-the-art results on the PPI benchmark.",
+      "strength": "sota",
+      "source_ref": "S4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S1-S2"
+    },
+    {
+      "source": "C1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C2",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C3",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C4",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C4",
+      "target": "C3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2-S3"
+    },
+    {
+      "source": "C5",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "C6",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "C7",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "C8",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "C5",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "C6",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E3",
+      "target": "C7",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E4",
+      "target": "C8",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S3-S4"
+    },
+    {
+      "source": "E2",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S3-S4"
+    },
+    {
+      "source": "E3",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S3-S4"
+    },
+    {
+      "source": "E4",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S3-S4"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "B2",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E3",
+      "target": "B3",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E4",
+      "target": "B4",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    }
+  ]
+}

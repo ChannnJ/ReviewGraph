@@ -41,6 +41,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Maximum exact branch-and-bound search nodes before falling back to greedy (default: 100000).",
     )
     p_check.add_argument(
+        "--max-solver-ms",
+        type=float,
+        default=None,
+        help="Optional exact solver wall-clock time limit in milliseconds before falling back to greedy.",
+    )
+    p_check.add_argument(
         "--target",
         choices=["all", "critical"],
         default="all",
@@ -96,7 +102,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument(
         "--quick",
         action="store_true",
-        help="Run a faster subset of Experiment 3 sizes (for smoke tests).",
+        help="Run a faster subset of Experiment 3 sizes and repeats (for smoke tests).",
+    )
+    p_bench.add_argument(
+        "--repeats",
+        type=int,
+        default=None,
+        help="Timed repetitions per Experiment 3 configuration (default: 30, or 3 with --quick).",
+    )
+    p_bench.add_argument(
+        "--warmup",
+        type=int,
+        default=None,
+        help="Warmup runs before timed repetitions in Experiment 3 (default: 3, or 1 with --quick).",
     )
     return parser
 
@@ -138,6 +156,7 @@ def main(argv: list[str] | None = None) -> int:
                 target=args.target,
                 budget=args.budget,
                 max_search_nodes=args.max_solver_nodes,
+                time_limit_ms=args.max_solver_ms,
             )
         except (GraphValidationError, ValueError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
@@ -193,7 +212,12 @@ def main(argv: list[str] | None = None) -> int:
                 from reviewgraph.benchmark.performance import run_performance_benchmark
 
                 perf_out = out_path if args.suite == "performance" else None
-                perf_res = run_performance_benchmark(out_md=perf_out, quick=args.quick)
+                perf_res = run_performance_benchmark(
+                    out_md=perf_out,
+                    quick=args.quick,
+                    repeats=args.repeats,
+                    warmup=args.warmup,
+                )
                 sections.append(perf_res["markdown"])
 
             if args.suite in ("llm-replay", "all"):

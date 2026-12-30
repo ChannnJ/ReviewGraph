@@ -1,0 +1,28 @@
+title: SmoothQuant (arXiv:2211.10438v7) — Abstract Excerpt
+case_id: holdout_smoothquant_excerpt
+scope: excerpt
+source_id: arXiv:2211.10438v7
+nodes:
+- id: M_migrate
+  type: Method
+  text: 逐通道激活异常值向权重平滑迁移等价变换 (α)
+  is_core_module: true
+  source_ref: Abstract S5
+- id: C_w8a8
+  type: Claim
+  text: 实现 W8A8 量化最高 1.56x 加速与 2x 显存压缩且精度损失可忽略
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: llm_w8a8
+  baseline_required: sota
+  source_ref: Abstract S6-S7
+edges:
+- source: C_w8a8
+  target: M_migrate
+  type: DEPENDS_ON
+  source_ref: Abstract S5

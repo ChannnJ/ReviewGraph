@@ -1,3 +1,5 @@
+> **【历史快照声明】** 本文件记录的是 2026-12-27 早期阶段的代码与项目审核快照（当时远端停留在 `v1.0.1` / `c78a2fe`、本地测试为 85 项、`benchmark` 尚未接入自动 checksum 校验），**已被最新复审报告取代**。请查阅最新复审报告：[2026-12-30-assignmentP-release-review.md](./2026-12-30-assignmentP-release-review.md)，以及完整修订与时间线记录：[2026-12-27-assignmentP-modification-report.md](./2026-12-27-assignmentP-modification-report.md)。以下原文仅作为历史审计证据保留。
+
 # ReviewGraph 整项目评分与代码审核
 
 **审核日期：2026-12-27**  

@@ -1,0 +1,95 @@
+title: GIN (arXiv:1810.00826v3) — Full-Text Reviewed
+case_id: holdout_gin_reviewed
+scope: reviewed
+source_id: arXiv:1810.00826v3
+reviewed_range: Section 3-5：Theorem 3/5 形式证明、Table 1 图分类精度对比及 Sum/Mean/Max/1-Layer 消融
+nodes:
+- id: M_gin_sum
+  type: Method
+  text: 单射求和邻域聚合 + MLP 更新 (GIN)
+  is_core_module: true
+  source_ref: Section 4
+- id: C_wl
+  type: Claim
+  text: 理论证明 GIN 具有与 1-WL 图同构测试等价的最大判别表达力
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: wl_theory
+  baseline_required: none
+  source_ref: Theorem 3; Theorem 5
+- id: C_gcls
+  type: Claim
+  text: 在多个生物信息与社交图分类基准上取得 SOTA 精度
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: graph_cls_9
+  baseline_required: sota
+  source_ref: Table 1
+- id: E_proof
+  type: Experiment
+  text: 可数多重集单射函数与 1-WL 等价性定理证明
+  status: completed
+  context_id: wl_theory
+  is_proof: true
+  cost: 1.0
+  source_ref: Theorem 3; Lemma 5
+- id: E_tab1
+  type: Experiment
+  text: 9 个生物信息与社交图分类基准 10 折交叉验证精度对比
+  status: completed
+  context_id: graph_cls_9
+  cost: 2.5
+  source_ref: Table 1
+- id: E_ab_pool
+  type: Experiment
+  text: Sum vs Mean vs Max 聚合器及 MLP vs 1-Layer 消融
+  status: completed
+  context_id: graph_cls_9
+  cost: 1.5
+  source_ref: Table 1; Figure 4
+- id: MT_acc
+  type: Metric
+  text: 10-Fold CV Graph Classification Accuracy (%)
+  metric_types:
+  - accuracy
+  source_ref: Table 1
+- id: B_gnn
+  type: Baseline
+  text: WL Subtree Kernel / PATCHY-SAN / DCNN / DGCNN
+  strength: sota
+  source_ref: Table 1
+edges:
+- source: C_wl
+  target: M_gin_sum
+  type: DEPENDS_ON
+  source_ref: Section 4
+- source: C_gcls
+  target: M_gin_sum
+  type: DEPENDS_ON
+  source_ref: Section 4
+- source: E_proof
+  target: C_wl
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Theorem 3
+- source: E_tab1
+  target: C_gcls
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 1
+- source: E_tab1
+  target: MT_acc
+  type: MEASURED_BY
+  source_ref: Table 1
+- source: E_tab1
+  target: B_gnn
+  type: COMPARES_WITH
+  source_ref: Table 1
+- source: E_ab_pool
+  target: M_gin_sum
+  type: ABLATES
+  source_ref: Table 1

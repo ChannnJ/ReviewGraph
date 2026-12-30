@@ -1,0 +1,180 @@
+title: 'LoRA: Low-Rank Adaptation of Large Language Models (arXiv:2106.09685)'
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Full fine-tuning of large pre-trained language models such as GPT-3 175B for
+    particular tasks or domains becomes prohibitively expensive.
+  source_ref: S1
+- id: M1
+  type: Method
+  text: Low-Rank Adaptation (LoRA) freezes pre-trained model weights and injects trainable
+    rank decomposition matrices into each Transformer layer.
+  source_ref: S2
+  is_core_module: true
+- id: M2
+  type: Method
+  text: Merge the learned matrices into the frozen model weights at deployment.
+  source_ref: S5
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: LoRA can reduce the number of trainable parameters by a factor of 10,000 compared
+    to GPT-3 175B fine-tuned with Adam.
+  source_ref: S3
+  claim_types:
+  - efficiency
+  context_id: gpt3_175b_adam
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: LoRA can reduce GPU memory requirements by a factor of 3 compared to GPT-3
+    175B fine-tuned with Adam.
+  source_ref: S3
+  claim_types:
+  - efficiency
+  required_metrics:
+  - memory
+  context_id: gpt3_175b_adam
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: LoRA achieves model quality on par with or better than full fine-tuning on
+    RoBERTa, DeBERTa, GPT-2, and GPT-3 despite having fewer trainable parameters.
+  source_ref: S4
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  context_id: roberta_deberta_gpt2_gpt3_finetuning
+  baseline_required: unknown
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: Unlike adapters, LoRA introduces no additional inference latency because its
+    learned matrices can be merged into the frozen weights at deployment.
+  source_ref: S5
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Compare the number of trainable parameters and GPU memory requirements of
+    LoRA against GPT-3 175B fine-tuned with Adam.
+  source_ref: S3
+  status: unknown
+  context_id: gpt3_175b_adam
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Compare LoRA and full fine-tuning in model quality and trainable parameter
+    count across RoBERTa, DeBERTa, GPT-2, and GPT-3.
+  source_ref: S4
+  status: completed
+  context_id: roberta_deberta_gpt2_gpt3_finetuning
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Number of trainable parameters.
+  source_ref: S3
+  metric_types: []
+- id: MT2
+  type: Metric
+  text: GPU memory requirement.
+  source_ref: S3
+  metric_types:
+  - memory
+- id: MT3
+  type: Metric
+  text: Model quality.
+  source_ref: S4
+  metric_types:
+  - accuracy
+- id: MT4
+  type: Metric
+  text: Additional inference latency.
+  source_ref: S5
+  metric_types:
+  - latency
+- id: B1
+  type: Baseline
+  text: GPT-3 175B fully fine-tuned with Adam.
+  source_ref: S3
+  strength: unknown
+- id: B2
+  type: Baseline
+  text: Full fine-tuning of RoBERTa, DeBERTa, GPT-2, and GPT-3.
+  source_ref: S4
+  strength: unknown
+- id: B3
+  type: Baseline
+  text: Adapter-based model adaptation.
+  source_ref: S5
+  strength: unknown
+edges:
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S4
+- source: C4
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C4
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S5
+- source: E1
+  target: C1
+  type: SUPPORTS
+  source_ref: S3
+- source: E1
+  target: C2
+  type: SUPPORTS
+  source_ref: S3
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S3
+- source: E1
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S3
+- source: E1
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S3
+- source: E2
+  target: C3
+  type: SUPPORTS
+  source_ref: S4
+- source: E2
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S4
+- source: E2
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S4
+- source: E2
+  target: B2
+  type: COMPARES_WITH
+  source_ref: S4

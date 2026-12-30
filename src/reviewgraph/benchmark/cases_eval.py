@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 import yaml
 
@@ -358,19 +358,27 @@ def _run_2b_injection(inj_dir: Path) -> dict[str, Any]:
     }
 
 
-def verify_holdout_checksums(hold_dir: Path, *, required: bool = False) -> dict[str, Any]:
+def verify_holdout_checksums(
+    hold_dir: Path,
+    *,
+    required: bool = False,
+    required_files: Iterable[str] | None = None,
+) -> dict[str, Any]:
     """Verify SHA-256 checksums in `FREEZE_CHECKSUMS.txt` with CRLF/LF compatibility.
 
     Args:
         hold_dir: Directory containing the holdout manifest and frozen files.
         required: If True (formal frozen holdout), missing `FREEZE_CHECKSUMS.txt`
             returns status="failed" so evaluation aborts instead of proceeding silently.
+        required_files: Optional collection of relative file paths (e.g. `manifest.yaml`
+            and every `reviewed_file`/`excerpt_file` referenced by a formal frozen manifest)
+            that MUST be registered in `FREEZE_CHECKSUMS.txt`.
 
     Returns a structured status dictionary:
       - status: "passed" | "failed" | "not_provided"
       - checked_files: number of checksum entries verified
       - lf_normalized_files: files matched after normalizing CRLF -> LF
-      - failures: list of human-readable error strings (missing or mismatched files)
+      - failures: list of human-readable error strings (missing, unregistered, or mismatched files)
     """
     checksum_file = hold_dir / "FREEZE_CHECKSUMS.txt"
     if not checksum_file.exists():
@@ -393,6 +401,7 @@ def verify_holdout_checksums(hold_dir: Path, *, required: bool = False) -> dict[
     checked = 0
     lf_normalized: list[str] = []
     failures: list[str] = []
+    listed_files: set[str] = set()
 
     for line_no, raw_line in enumerate(checksum_file.read_text(encoding="utf-8").splitlines(), 1):
         stripped = raw_line.strip()
@@ -402,6 +411,8 @@ def verify_holdout_checksums(hold_dir: Path, *, required: bool = False) -> dict[
         if len(parts) == 2 and len(parts[0]) == 64 and all(c in "0123456789abcdefABCDEF" for c in parts[0]):
             expected_hash = parts[0].upper()
             rel_name = parts[1]
+            norm_name = Path(rel_name).as_posix()
+            listed_files.add(norm_name)
             checked += 1
             target = hold_dir / rel_name
             if not target.exists():
@@ -427,6 +438,16 @@ def verify_holdout_checksums(hold_dir: Path, *, required: bool = False) -> dict[
             "lf_normalized_files": [],
             "failures": ["FREEZE_CHECKSUMS.txt 中未解析到有效的 SHA-256 校验记录。"],
         }
+
+    if required_files is not None:
+        seen_req: set[str] = set()
+        for req_name in required_files:
+            norm_req = Path(req_name).as_posix()
+            if norm_req in seen_req:
+                continue
+            seen_req.add(norm_req)
+            if norm_req not in listed_files:
+                failures.append(f"manifest.yaml 引用的正式冻结文件未在 FREEZE_CHECKSUMS.txt 中登记: {req_name}")
 
     return {
         "status": "passed" if not failures else "failed",
@@ -466,14 +487,23 @@ def _run_2c_holdout(hold_dir: Path, *, verify_checksums: bool = True) -> dict[st
 
     is_exploratory_manifest = manifest_status == "exploratory"
     require_checksums = not is_exploratory_manifest
+    required_files: list[str] | None = None
+    if require_checksums:
+        required_files = ["manifest.yaml"]
+        for p in papers:
+            if p.get("excerpt_file"):
+                required_files.append(str(p["excerpt_file"]))
+            if p.get("reviewed_file"):
+                required_files.append(str(p["reviewed_file"]))
+
     checksum_info = (
-        verify_holdout_checksums(hold_dir, required=require_checksums)
+        verify_holdout_checksums(hold_dir, required=require_checksums, required_files=required_files)
         if verify_checksums
         else {"status": "skipped", "checked_files": 0, "lf_normalized_files": [], "failures": []}
     )
     if checksum_info["status"] == "failed":
         raise ValueError(
-            "实验 2C 冻结文件 SHA-256 校验失败，已中止评测以防使用缺失或被改动的数据：\n- "
+            "实验 2C 冻结文件 SHA-256 校验失败，已中止评测以防使用缺失、未登记或被改动的数据：\n- "
             + "\n- ".join(checksum_info["failures"])
         )
 

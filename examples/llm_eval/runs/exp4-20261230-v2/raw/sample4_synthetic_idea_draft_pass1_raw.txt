@@ -1,0 +1,225 @@
+ {
+  "title": "SpecCache: Predictive KV-Cache Eviction for Edge LLMs",
+  "scope": "idea",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "KV-cache memory growth during long-context generation bottlenecks deployment of large language models on edge GPUs.",
+      "source_ref": "S1"
+    },
+    {
+      "id": "A1",
+      "type": "Assumption",
+      "text": "Attention scores in middle layers remain temporally stable across consecutive decoding steps.",
+      "verified": null,
+      "source_ref": "S2"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "Lightweight eviction predictor module.",
+      "is_core_module": true,
+      "source_ref": "S2"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "Dynamic quantization module.",
+      "is_core_module": true,
+      "source_ref": "S2"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "The proposed method aims to cut peak memory usage by 50%.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "memory"
+      ],
+      "context_id": "LongBench",
+      "baseline_required": "standard",
+      "importance": 1,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "The proposed method aims to achieve faster end-to-end decoding latency.",
+      "claim_types": [
+        "efficiency"
+      ],
+      "required_metrics": [
+        "latency"
+      ],
+      "context_id": "LongBench",
+      "baseline_required": "standard",
+      "importance": 1,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "The proposed method aims to avoid degrading perplexity on LongBench.",
+      "claim_types": [
+        "accuracy"
+      ],
+      "required_metrics": [
+        "accuracy"
+      ],
+      "context_id": "LongBench",
+      "baseline_required": "standard",
+      "importance": 1,
+      "source_ref": "S3"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Evaluate perplexity and peak memory on LongBench against H2O and StreamingLLM baselines.",
+      "status": "planned",
+      "context_id": "LongBench",
+      "cost": 1,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Conduct an ablation on the eviction predictor.",
+      "status": "planned",
+      "context_id": "LongBench",
+      "cost": 1,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "Perplexity",
+      "metric_types": [
+        "accuracy"
+      ],
+      "source_ref": "S4"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "Peak memory",
+      "metric_types": [
+        "memory"
+      ],
+      "source_ref": "S4"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "H2O",
+      "strength": "standard",
+      "source_ref": "S4"
+    },
+    {
+      "id": "B2",
+      "type": "Baseline",
+      "text": "StreamingLLM",
+      "strength": "standard",
+      "source_ref": "S4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "A1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C1",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C2",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C3",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "C3",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S2"
+    },
+    {
+      "source": "E1",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "B2",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "M1",
+      "type": "ABLATES",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 0.5,
+      "source_ref": "S4"
+    }
+  ]
+}

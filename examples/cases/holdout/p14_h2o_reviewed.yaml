@@ -1,0 +1,100 @@
+title: H2O (arXiv:2306.14048v3) — Full-Text Reviewed
+case_id: holdout_h2o_reviewed
+scope: reviewed
+source_id: arXiv:2306.14048v3
+reviewed_range: Section 3-4：动态次模理论证明、OPT/LLaMA 精度、吞吐与延迟实测及驱逐策略/配比消融
+nodes:
+- id: M_h2o
+  type: Method
+  text: Recent + Heavy-Hitter (H2) 动态平衡 KV 驱逐策略
+  is_core_module: true
+  source_ref: Section 3
+- id: C_theory
+  type: Claim
+  text: 将 KV 驱逐建模为动态次模问题并证明理论近似保证
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: h2o_theory
+  baseline_required: none
+  source_ref: Section 3.2
+- id: C_sys
+  type: Claim
+  text: 20% 缓存预算下吞吐提升最高 29x、延迟降低 1.9x 且保持生成精度
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: opt_gen_infer
+  baseline_required: sota
+  source_ref: Section 4
+- id: E_proof
+  type: Experiment
+  text: 动态次模优化近似界形式化证明
+  status: completed
+  context_id: h2o_theory
+  is_proof: true
+  cost: 1.0
+  source_ref: Section 3.2
+- id: E_sys
+  type: Experiment
+  text: OPT/LLaMA 生成精度、20% KV 显存、吞吐与单批延迟评测
+  status: completed
+  context_id: opt_gen_infer
+  cost: 3.0
+  source_ref: Section 4.1-4.2
+- id: E_ab_policy
+  type: Experiment
+  text: H2O vs Random/LRU/Recent-only 驱逐策略与 H2/Recent 预算配比消融
+  status: completed
+  context_id: opt_gen_infer
+  cost: 2.0
+  source_ref: Section 4.3
+- id: MT_sys
+  type: Metric
+  text: Task Accuracy/Perplexity, Throughput & Latency, KV Cache Footprint
+  metric_types:
+  - accuracy
+  - latency
+  - memory
+  source_ref: Section 4
+- id: B_infer
+  type: Baseline
+  text: DeepSpeed Zero-Inference / HuggingFace Accelerate / FlexGen
+  strength: sota
+  source_ref: Section 4.2
+edges:
+- source: C_theory
+  target: M_h2o
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: C_sys
+  target: M_h2o
+  type: DEPENDS_ON
+  source_ref: Section 3
+- source: E_proof
+  target: C_theory
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 3.2
+- source: E_sys
+  target: C_sys
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Section 4
+- source: E_sys
+  target: MT_sys
+  type: MEASURED_BY
+  source_ref: Section 4
+- source: E_sys
+  target: B_infer
+  type: COMPARES_WITH
+  source_ref: Section 4.2
+- source: E_ab_policy
+  target: M_h2o
+  type: ABLATES
+  source_ref: Section 4.3

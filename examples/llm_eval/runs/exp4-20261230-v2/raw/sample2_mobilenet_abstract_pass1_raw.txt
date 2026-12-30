@@ -1,0 +1,244 @@
+ <escape>{
+  "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications",
+  "scope": "excerpt",
+  "nodes": [
+    {
+      "id": "P1",
+      "type": "Problem",
+      "text": "Developing efficient convolutional neural networks suitable for mobile and embedded vision applications.",
+      "source_ref": "S1"
+    },
+    {
+      "id": "M1",
+      "type": "Method",
+      "text": "MobileNets architecture based on depthwise separable convolutions to build lightweight deep neural networks.",
+      "is_core_module": true,
+      "source_ref": "S2"
+    },
+    {
+      "id": "M2",
+      "type": "Method",
+      "text": "Width multiplier, a global hyperparameter that trades off model latency and accuracy.",
+      "is_core_module": true,
+      "source_ref": "S3"
+    },
+    {
+      "id": "M3",
+      "type": "Method",
+      "text": "Resolution multiplier, a global hyperparameter that trades off model latency and accuracy.",
+      "is_core_module": true,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C1",
+      "type": "Claim",
+      "text": "MobileNets provide efficient models for mobile and embedded vision applications.",
+      "claim_types": ["efficiency"],
+      "required_metrics": ["latency", "memory", "flops"],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S1"
+    },
+    {
+      "id": "C2",
+      "type": "Claim",
+      "text": "Width and resolution multipliers efficiently trade off between latency and accuracy.",
+      "claim_types": ["efficiency", "accuracy"],
+      "required_metrics": ["latency", "accuracy"],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S3"
+    },
+    {
+      "id": "C3",
+      "type": "Claim",
+      "text": "MobileNets demonstrate strong performance compared to other popular models on ImageNet classification.",
+      "claim_types": ["accuracy"],
+      "required_metrics": ["accuracy", "latency"],
+      "context_id": "ImageNet classification",
+      "baseline_required": "standard",
+      "importance": 1.0,
+      "source_ref": "S4"
+    },
+    {
+      "id": "C4",
+      "type": "Claim",
+      "text": "MobileNets are effective across object detection, fine-grain classification, face attributes, and large-scale geo-localization.",
+      "claim_types": ["generalization"],
+      "required_metrics": ["accuracy", "cross_domain"],
+      "context_id": null,
+      "baseline_required": "unknown",
+      "importance": 1.0,
+      "source_ref": "S5"
+    },
+    {
+      "id": "E1",
+      "type": "Experiment",
+      "text": "Experiments evaluating resource and accuracy tradeoffs of MobileNets.",
+      "status": "completed",
+      "context_id": null,
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E2",
+      "type": "Experiment",
+      "text": "Evaluation of MobileNets against other popular models on ImageNet classification.",
+      "status": "completed",
+      "context_id": "ImageNet classification",
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S4"
+    },
+    {
+      "id": "E3",
+      "type": "Experiment",
+      "text": "Demonstrations of MobileNets across object detection, fine-grain classification, face attributes, and large-scale geo-localization.",
+      "status": "completed",
+      "context_id": null,
+      "cost": 1.0,
+      "is_proof": false,
+      "source_ref": "S5"
+    },
+    {
+      "id": "MT1",
+      "type": "Metric",
+      "text": "Model inference latency.",
+      "metric_types": ["latency"],
+      "source_ref": "S3"
+    },
+    {
+      "id": "MT2",
+      "type": "Metric",
+      "text": "Model accuracy.",
+      "metric_types": ["accuracy"],
+      "source_ref": "S3"
+    },
+    {
+      "id": "MT3",
+      "type": "Metric",
+      "text": "Computational and resource requirements.",
+      "metric_types": ["memory", "flops"],
+      "source_ref": "S4"
+    },
+    {
+      "id": "B1",
+      "type": "Baseline",
+      "text": "Other popular convolutional neural network models used for comparison on ImageNet classification.",
+      "strength": "unknown",
+      "source_ref": "S4"
+    }
+  ],
+  "edges": [
+    {
+      "source": "M1",
+      "target": "P1",
+      "type": "SUPPORTS",
+      "weight": 1.0,
+      "source_ref": "S2"
+    },
+    {
+      "source": "M2",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "M3",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C1",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S1"
+    },
+    {
+      "source": "C2",
+      "target": "M2",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C2",
+      "target": "M3",
+      "type": "DEPENDS_ON",
+      "source_ref": "S3"
+    },
+    {
+      "source": "C3",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S4"
+    },
+    {
+      "source": "C4",
+      "target": "M1",
+      "type": "DEPENDS_ON",
+      "source_ref": "S5"
+    },
+    {
+      "source": "E1",
+      "target": "C1",
+      "type": "SUPPORTS",
+      "weight": 0.8,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "C2",
+      "type": "SUPPORTS",
+      "weight": 0.9,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT1",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E1",
+      "target": "MT3",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "C3",
+      "type": "SUPPORTS",
+      "weight": 0.9,
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "B1",
+      "type": "COMPARES_WITH",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E2",
+      "target": "MT2",
+      "type": "MEASURED_BY",
+      "source_ref": "S4"
+    },
+    {
+      "source": "E3",
+      "target": "C4",
+      "type": "SUPPORTS",
+      "weight": 0.8,
+      "source_ref": "S5"
+    }
+  ]
+}</escape>

@@ -1,0 +1,54 @@
+title: ShuffleNet (arXiv:1707.01083v2) — Abstract Excerpt
+case_id: holdout_shufflenet_excerpt
+scope: excerpt
+source_id: arXiv:1707.01083v2
+nodes:
+- id: M_pgconv
+  type: Method
+  text: 逐点分组卷积 (Pointwise Group Convolution)
+  is_core_module: true
+  source_ref: Abstract S2
+- id: M_shuffle
+  type: Method
+  text: 通道混洗 (Channel Shuffle)
+  is_core_module: true
+  source_ref: Abstract S2
+- id: C_cls
+  type: Claim
+  text: 40 MFLOPs 预算下 ImageNet Top-1 误差比 MobileNet 低 7.8%
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  context_id: imagenet_40m
+  baseline_required: sota
+  source_ref: Abstract S3
+- id: C_arm
+  type: Claim
+  text: 在真实 ARM 移动设备上相对 AlexNet 达到约 13x 实际推理加速
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: arm_mobile
+  baseline_required: standard
+  source_ref: Abstract S4
+edges:
+- source: C_cls
+  target: M_pgconv
+  type: DEPENDS_ON
+  source_ref: Abstract S2
+- source: C_cls
+  target: M_shuffle
+  type: DEPENDS_ON
+  source_ref: Abstract S2
+- source: C_arm
+  target: M_pgconv
+  type: DEPENDS_ON
+  source_ref: Abstract S2
+- source: C_arm
+  target: M_shuffle
+  type: DEPENDS_ON
+  source_ref: Abstract S2

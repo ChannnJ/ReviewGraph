@@ -1,0 +1,189 @@
+title: 'MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications'
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Developing efficient neural networks for mobile and embedded vision applications.
+  source_ref: S1
+- id: M1
+  type: Method
+  text: MobileNets use a streamlined architecture based on depthwise separable convolutions
+    to build lightweight deep neural networks.
+  source_ref: S2
+  is_core_module: true
+- id: M2
+  type: Method
+  text: Width multiplier, a global hyperparameter for controlling the latency and
+    accuracy tradeoff.
+  source_ref: S3
+  is_core_module: true
+- id: M3
+  type: Method
+  text: Resolution multiplier, a global hyperparameter for controlling the latency
+    and accuracy tradeoff.
+  source_ref: S3
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: MobileNets provide efficient models for mobile and embedded vision applications.
+  source_ref: S1
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: Width and resolution multipliers efficiently trade off between latency and
+    accuracy.
+  source_ref: S3
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - latency
+  - accuracy
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: MobileNets demonstrate strong performance compared to other popular models
+    on ImageNet classification.
+  source_ref: S4
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: ImageNet classification
+  baseline_required: unknown
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: MobileNets are effective across object detection, fine-grained classification,
+    face attributes, and large-scale geo-localization.
+  source_ref: S5
+  claim_types:
+  - generalization
+  required_metrics:
+  - cross_domain
+  context_id: Multiple vision applications
+  baseline_required: unknown
+  importance: 1.0
+- id: E1
+  type: Experiment
+  text: Experiments evaluating resource and accuracy tradeoffs of MobileNets.
+  source_ref: S4
+  status: completed
+  cost: 1.0
+- id: E2
+  type: Experiment
+  text: Comparison of MobileNets with other popular models on ImageNet classification.
+  source_ref: S4
+  status: completed
+  context_id: ImageNet classification
+  cost: 1.0
+- id: E3
+  type: Experiment
+  text: Evaluation of MobileNets across object detection, fine-grained classification,
+    face attributes, and large-scale geo-localization.
+  source_ref: S5
+  status: completed
+  context_id: Multiple vision applications
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Model latency.
+  source_ref: S3
+  metric_types:
+  - latency
+- id: MT2
+  type: Metric
+  text: Model accuracy.
+  source_ref: S3
+  metric_types:
+  - accuracy
+- id: MT3
+  type: Metric
+  text: Effectiveness across multiple vision applications.
+  source_ref: S5
+  metric_types:
+  - cross_domain
+- id: B1
+  type: Baseline
+  text: Other popular models used for comparison on ImageNet classification.
+  source_ref: S4
+  strength: unknown
+edges:
+- source: M1
+  target: P1
+  type: SUPPORTS
+  source_ref: S2
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: M3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S2
+- source: C2
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C2
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S4
+- source: C4
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S5
+- source: E1
+  target: C1
+  type: SUPPORTS
+  weight: 0.8
+  source_ref: S4
+- source: E1
+  target: C2
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: S4
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S3
+- source: E1
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S4
+- source: E2
+  target: C3
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: S4
+- source: E2
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S4
+- source: E2
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S4
+- source: E3
+  target: C4
+  type: SUPPORTS
+  weight: 0.8
+  source_ref: S5
+- source: E3
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S5

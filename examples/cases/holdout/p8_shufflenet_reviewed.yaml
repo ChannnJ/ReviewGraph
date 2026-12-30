@@ -1,0 +1,140 @@
+title: ShuffleNet (arXiv:1707.01083v2) — Full-Text Reviewed
+case_id: holdout_shufflenet_reviewed
+scope: reviewed
+source_id: arXiv:1707.01083v2
+reviewed_range: Section 4：ImageNet 主表、Table 2-3 分组与通道混洗消融、Table 8 ARM 真实手机延迟测试
+nodes:
+- id: M_pgconv
+  type: Method
+  text: 逐点分组卷积 (Pointwise Group Convolution)
+  is_core_module: true
+  source_ref: Section 3.1
+- id: M_shuffle
+  type: Method
+  text: 通道混洗 (Channel Shuffle)
+  is_core_module: true
+  source_ref: Section 3.1
+- id: C_cls
+  type: Claim
+  text: 40 MFLOPs 预算下 ImageNet Top-1 误差比 MobileNet 低 7.8%
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  context_id: imagenet_40m
+  baseline_required: sota
+  source_ref: Table 5
+- id: C_arm
+  type: Claim
+  text: 在真实 ARM 移动设备上相对 AlexNet 达到约 13x 实际推理加速
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  context_id: arm_mobile
+  baseline_required: standard
+  source_ref: Table 8
+- id: E_cls
+  type: Experiment
+  text: ImageNet 分类精度与 MFLOPs 对比 MobileNet
+  status: completed
+  context_id: imagenet_40m
+  cost: 2.5
+  source_ref: Table 5
+- id: E_ab_g
+  type: Experiment
+  text: 分组数 g=1..8 消融实验
+  status: completed
+  context_id: imagenet_40m
+  cost: 1.5
+  source_ref: Table 2
+- id: E_ab_shuf
+  type: Experiment
+  text: 有无 Channel Shuffle 对照消融
+  status: completed
+  context_id: imagenet_40m
+  cost: 1.5
+  source_ref: Table 3
+- id: E_arm
+  type: Experiment
+  text: ARM 移动端单线程真实推理耗时 (ms) 评测与不同 g 分组速度消融
+  status: completed
+  context_id: arm_mobile
+  cost: 2.0
+  source_ref: Table 8
+- id: MT_cls
+  type: Metric
+  text: ImageNet Top-1 Error (%) & MFLOPs
+  metric_types:
+  - accuracy
+  - flops
+  source_ref: Table 5
+- id: MT_arm
+  type: Metric
+  text: ARM Mobile Actual Inference Time (ms)
+  metric_types:
+  - latency
+  source_ref: Table 8
+- id: B_mobilenet
+  type: Baseline
+  text: MobileNetV1 / VGG / GoogLeNet
+  strength: sota
+  source_ref: Table 5
+- id: B_alexnet
+  type: Baseline
+  text: AlexNet on ARM Mobile
+  strength: standard
+  source_ref: Table 8
+edges:
+- source: C_cls
+  target: M_pgconv
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: C_cls
+  target: M_shuffle
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: C_arm
+  target: M_pgconv
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: E_cls
+  target: C_cls
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 5
+- source: E_cls
+  target: MT_cls
+  type: MEASURED_BY
+  source_ref: Table 5
+- source: E_cls
+  target: B_mobilenet
+  type: COMPARES_WITH
+  source_ref: Table 5
+- source: E_ab_g
+  target: M_pgconv
+  type: ABLATES
+  source_ref: Table 2
+- source: E_ab_shuf
+  target: M_shuffle
+  type: ABLATES
+  source_ref: Table 3
+- source: E_arm
+  target: C_arm
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 8
+- source: E_arm
+  target: MT_arm
+  type: MEASURED_BY
+  source_ref: Table 8
+- source: E_arm
+  target: B_alexnet
+  type: COMPARES_WITH
+  source_ref: Table 8
+- source: E_arm
+  target: M_pgconv
+  type: ABLATES
+  source_ref: Table 8

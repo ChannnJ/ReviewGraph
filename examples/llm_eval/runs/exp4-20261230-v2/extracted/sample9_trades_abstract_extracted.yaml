@@ -1,0 +1,275 @@
+title: Theoretically Principled Trade-off between Robustness and Accuracy
+scope: excerpt
+nodes:
+- id: P1
+  type: Problem
+  text: Designing defenses against adversarial examples requires addressing the trade-off
+    between robustness and accuracy.
+  source_ref: S1
+- id: P2
+  type: Problem
+  text: The theoretical foundations of the robustness-accuracy trade-off remain insufficiently
+    understood despite extensive empirical study.
+  source_ref: S2
+- id: M1
+  type: Method
+  text: Decompose robust error into the sum of natural classification error and boundary
+    error.
+  source_ref: S3
+  is_core_module: true
+- id: M2
+  type: Method
+  text: Derive a differentiable upper bound using the theory of classification-calibrated
+    loss.
+  source_ref: S3
+  is_core_module: true
+- id: M3
+  type: Method
+  text: TRADES, a defense method inspired by the theoretical analysis that trades
+    adversarial robustness off against accuracy.
+  source_ref: S4
+  is_core_module: true
+- id: C1
+  type: Claim
+  text: A trade-off between robustness and accuracy provides a guiding principle for
+    designing defenses against adversarial examples.
+  source_ref: S1
+  claim_types:
+  - theory
+  - robustness
+  - accuracy
+  required_metrics:
+  - formal_proof
+  baseline_required: unknown
+  importance: 1.0
+- id: C2
+  type: Claim
+  text: Robust error equals the sum of natural classification error and boundary error.
+  source_ref: S3
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  baseline_required: unknown
+  importance: 1.0
+- id: C3
+  type: Claim
+  text: The differentiable upper bound derived using classification-calibrated loss
+    is the tightest possible upper bound uniformly over all probability distributions
+    and measurable predictors.
+  source_ref: S3
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  baseline_required: unknown
+  importance: 1.0
+- id: C4
+  type: Claim
+  text: TRADES provides a mechanism for trading adversarial robustness off against
+    accuracy.
+  source_ref: S4
+  claim_types:
+  - robustness
+  - accuracy
+  required_metrics:
+  - accuracy
+  - ood_robustness
+  baseline_required: unknown
+  importance: 1.0
+- id: C5
+  type: Claim
+  text: TRADES performs well experimentally on real-world datasets.
+  source_ref: S5
+  claim_types:
+  - robustness
+  - accuracy
+  required_metrics:
+  - accuracy
+  - ood_robustness
+  baseline_required: unknown
+  importance: 0.9
+- id: C6
+  type: Claim
+  text: The challenge entry based on TRADES won first place among approximately 2,000
+    submissions in the NeurIPS 2018 Adversarial Vision Challenge.
+  source_ref: S6
+  claim_types:
+  - robustness
+  required_metrics:
+  - ood_robustness
+  context_id: neurips_2018_adversarial_vision_challenge
+  baseline_required: unknown
+  importance: 0.9
+- id: C7
+  type: Claim
+  text: The TRADES-based challenge entry surpassed the runner-up approach by 11.41%
+    in mean ℓ₂ perturbation distance.
+  source_ref: S6
+  claim_types:
+  - robustness
+  required_metrics:
+  - ood_robustness
+  context_id: neurips_2018_adversarial_vision_challenge
+  baseline_required: unknown
+  importance: 0.9
+- id: E1
+  type: Experiment
+  text: Theoretical derivation decomposing robust error into natural classification
+    error and boundary error.
+  source_ref: S3
+  status: completed
+  cost: 1.0
+  is_proof: true
+- id: E2
+  type: Experiment
+  text: Theoretical demonstration that the differentiable upper bound is uniformly
+    tightest over all probability distributions and measurable predictors.
+  source_ref: S3
+  status: completed
+  cost: 1.0
+  is_proof: true
+- id: E3
+  type: Experiment
+  text: Empirical evaluation of TRADES on real-world datasets.
+  source_ref: S5
+  status: completed
+  cost: 1.0
+- id: E4
+  type: Experiment
+  text: Evaluation of the TRADES-based entry in the NeurIPS 2018 Adversarial Vision
+    Challenge against approximately 2,000 submissions.
+  source_ref: S6
+  status: completed
+  context_id: neurips_2018_adversarial_vision_challenge
+  cost: 1.0
+- id: MT1
+  type: Metric
+  text: Formal verification of the robust error decomposition.
+  source_ref: S3
+  metric_types:
+  - formal_proof
+- id: MT2
+  type: Metric
+  text: Formal verification of uniform tightness of the differentiable upper bound
+    over all probability distributions and measurable predictors.
+  source_ref: S3
+  metric_types:
+  - formal_proof
+- id: MT3
+  type: Metric
+  text: Mean ℓ₂ perturbation distance.
+  source_ref: S6
+  metric_types:
+  - ood_robustness
+- id: MT4
+  type: Metric
+  text: Competition ranking in the NeurIPS 2018 Adversarial Vision Challenge.
+  source_ref: S6
+  metric_types:
+  - ood_robustness
+- id: B1
+  type: Baseline
+  text: Runner-up approach in the NeurIPS 2018 Adversarial Vision Challenge.
+  source_ref: S6
+  strength: unknown
+edges:
+- source: M1
+  target: P2
+  type: DEPENDS_ON
+  source_ref: S3
+- source: M2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: M3
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S4
+- source: M3
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S4
+- source: M3
+  target: P1
+  type: DEPENDS_ON
+  source_ref: S4
+- source: C1
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C2
+  target: M1
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C3
+  target: M2
+  type: DEPENDS_ON
+  source_ref: S3
+- source: C4
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S4
+- source: C5
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S5
+- source: C6
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S6
+- source: C7
+  target: M3
+  type: DEPENDS_ON
+  source_ref: S6
+- source: E1
+  target: C1
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: S3
+- source: E1
+  target: C2
+  type: SUPPORTS
+  source_ref: S3
+- source: E2
+  target: C3
+  type: SUPPORTS
+  source_ref: S3
+- source: E3
+  target: C4
+  type: SUPPORTS
+  weight: 0.7
+  source_ref: S5
+- source: E3
+  target: C5
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: S5
+- source: E4
+  target: C6
+  type: SUPPORTS
+  source_ref: S6
+- source: E4
+  target: C7
+  type: SUPPORTS
+  source_ref: S6
+- source: E1
+  target: MT1
+  type: MEASURED_BY
+  source_ref: S3
+- source: E2
+  target: MT2
+  type: MEASURED_BY
+  source_ref: S3
+- source: E4
+  target: MT3
+  type: MEASURED_BY
+  source_ref: S6
+- source: E4
+  target: MT4
+  type: MEASURED_BY
+  source_ref: S6
+- source: E4
+  target: B1
+  type: COMPARES_WITH
+  source_ref: S6

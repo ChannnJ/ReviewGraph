@@ -1,0 +1,42 @@
+title: H2O (arXiv:2306.14048v3) — Abstract Excerpt
+case_id: holdout_h2o_excerpt
+scope: excerpt
+source_id: arXiv:2306.14048v3
+nodes:
+- id: M_h2o
+  type: Method
+  text: Recent + Heavy-Hitter (H2) 动态平衡 KV 驱逐策略
+  is_core_module: true
+  source_ref: Abstract S6
+- id: C_theory
+  type: Claim
+  text: 将 KV 驱逐建模为动态次模问题并证明理论近似保证
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: h2o_theory
+  baseline_required: none
+  source_ref: Abstract S7
+- id: C_sys
+  type: Claim
+  text: 20% 缓存预算下吞吐提升最高 29x、延迟降低 1.9x 且保持生成精度
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - latency
+  - memory
+  context_id: opt_gen_infer
+  baseline_required: sota
+  source_ref: Abstract S8-S10
+edges:
+- source: C_theory
+  target: M_h2o
+  type: DEPENDS_ON
+  source_ref: Abstract S7
+- source: C_sys
+  target: M_h2o
+  type: DEPENDS_ON
+  source_ref: Abstract S6

@@ -1,0 +1,111 @@
+title: ConvNeXt (arXiv:2201.03545v2) — Full-Text Reviewed
+case_id: holdout_convnext_reviewed
+scope: reviewed
+source_id: arXiv:2201.03545v2
+reviewed_range: Section 2-3：ResNet-50 逐步现代化消融路线图、ImageNet 精度/FLOPs/吞吐量主表
+nodes:
+- id: M_macro
+  type: Method
+  text: Patchify Stem + 深度大核 7x7 卷积宏设计
+  is_core_module: true
+  source_ref: Section 2
+- id: M_micro
+  type: Method
+  text: 倒残差 + GELU + LayerNorm 现代化微设计
+  is_core_module: true
+  source_ref: Section 2
+- id: C_in1k
+  type: Claim
+  text: 纯卷积 ConvNeXt 在 ImageNet 达到 87.8% Top-1 且保持高吞吐效率
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  - latency
+  context_id: imagenet_convnext
+  baseline_required: sota
+  source_ref: Table 1
+- id: C_pure_cnn
+  type: Claim
+  text: 纯卷积骨干在现代设计下在精度与效率上可与分层 Transformer 匹敌
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - flops
+  - latency
+  context_id: imagenet_convnext
+  baseline_required: sota
+  source_ref: Section 3
+- id: E_tab1
+  type: Experiment
+  text: ImageNet-1K/22K 精度、FLOPs 与推理吞吐量 (images/s) 对照
+  status: completed
+  context_id: imagenet_convnext
+  cost: 3.0
+  source_ref: Table 1
+- id: E_ab_macro
+  type: Experiment
+  text: 逐步现代化宏设计（Patchify / Depthwise / 7x7 大核）消融
+  status: completed
+  context_id: imagenet_convnext
+  cost: 2.0
+  source_ref: Section 2; Figure 2
+- id: E_ab_micro
+  type: Experiment
+  text: 微设计（GELU / 少激活 / LayerNorm）逐步消融
+  status: completed
+  context_id: imagenet_convnext
+  cost: 2.0
+  source_ref: Section 2; Figure 2
+- id: MT_in1k
+  type: Metric
+  text: Top-1 Accuracy, GFLOPs, GPU Inference Throughput
+  metric_types:
+  - accuracy
+  - flops
+  - latency
+  source_ref: Table 1
+- id: B_swin
+  type: Baseline
+  text: Swin Transformer (T/S/B/L) & RegNet
+  strength: sota
+  source_ref: Table 1
+edges:
+- source: C_in1k
+  target: M_macro
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: C_in1k
+  target: M_micro
+  type: DEPENDS_ON
+  source_ref: Section 2
+- source: E_tab1
+  target: C_in1k
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Table 1
+- source: E_tab1
+  target: MT_in1k
+  type: MEASURED_BY
+  source_ref: Table 1
+- source: E_tab1
+  target: B_swin
+  type: COMPARES_WITH
+  source_ref: Table 1
+- source: E_ab_macro
+  target: M_macro
+  type: ABLATES
+  source_ref: Section 2
+- source: E_ab_micro
+  target: M_micro
+  type: ABLATES
+  source_ref: Section 2
+- source: C_in1k
+  target: C_pure_cnn
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Section 3

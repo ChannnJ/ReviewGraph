@@ -6,7 +6,30 @@ import json
 from pathlib import Path
 from typing import Any
 
-from reviewgraph.extractor.llm_extractor import ExtractionError, extract_from_text
+from reviewgraph.extractor.llm_extractor import (
+    ExtractionError,
+    PROMPT_VERSION,
+    SCHEMA_VERSION,
+    extract_from_text,
+)
+
+ONLINE_EVAL_RECORD_SCHEMA_VERSION = "online-eval-v1"
+REQUIRED_ONLINE_EVAL_FIELDS: tuple[str, ...] = (
+    "run_id",
+    "eval_date_utc",
+    "model_id",
+    "prompt_version",
+    "schema_version",
+    "parameters",
+    "sample_id",
+    "target_scope",
+    "raw_response_file",
+    "first_pass_valid",
+    "failure_category",
+    "retry_or_repair_attempted",
+    "post_repair_valid",
+    "usage",
+)
 
 DEFAULT_REPLAY_MANIFEST: tuple[tuple[str, str, str], ...] = (
     ("sample1_lora_abstract.txt", "sample1_lora_raw.txt", "excerpt"),
@@ -144,6 +167,80 @@ def replay_saved_llm_responses(
         "total": total,
         "passed": passed_count,
         "failed": total - passed_count,
+        "prompt_version_current": PROMPT_VERSION,
+        "schema_version_current": SCHEMA_VERSION,
         "records": records,
         "markdown": md,
+    }
+
+
+def summarize_online_eval_records(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize future online LLM extraction runs with strict separation of first-pass vs post-repair rates.
+
+    Validates that every record includes required provenance fields (model, prompt/schema version,
+    date, parameters, raw response reference, failure type, and usage/cost).
+    """
+    if not records:
+        return {
+            "total": 0,
+            "first_pass_passed": 0,
+            "first_pass_rate": None,
+            "retry_or_repair_attempted": 0,
+            "post_repair_passed": 0,
+            "post_repair_rate": None,
+            "failure_categories": {},
+            "total_input_tokens": 0,
+            "total_output_tokens": 0,
+            "total_estimated_cost_usd": 0.0,
+        }
+
+    first_pass = 0
+    retry_attempted = 0
+    post_repair_passed = 0
+    failure_categories: dict[str, int] = {}
+    total_in_tokens = 0
+    total_out_tokens = 0
+    total_cost_usd = 0.0
+
+    for idx, rec in enumerate(records):
+        missing = [f for f in REQUIRED_ONLINE_EVAL_FIELDS if f not in rec]
+        if missing:
+            raise ValueError(f"Online eval record #{idx} missing required field(s): {', '.join(missing)}.")
+        if not isinstance(rec["first_pass_valid"], bool):
+            raise ValueError(f"Online eval record #{idx} field 'first_pass_valid' must be boolean.")
+        if not isinstance(rec["retry_or_repair_attempted"], bool):
+            raise ValueError(f"Online eval record #{idx} field 'retry_or_repair_attempted' must be boolean.")
+
+        fp = rec["first_pass_valid"]
+        retried = rec["retry_or_repair_attempted"]
+        pr = rec["post_repair_valid"]
+
+        if fp:
+            first_pass += 1
+            post_repair_passed += 1
+        else:
+            cat = str(rec["failure_category"] or "unspecified_error")
+            failure_categories[cat] = failure_categories.get(cat, 0) + 1
+            if retried:
+                retry_attempted += 1
+                if pr is True:
+                    post_repair_passed += 1
+
+        usage = rec["usage"] if isinstance(rec["usage"], dict) else {}
+        total_in_tokens += int(usage.get("input_tokens") or 0)
+        total_out_tokens += int(usage.get("output_tokens") or 0)
+        total_cost_usd += float(usage.get("estimated_cost_usd") or 0.0)
+
+    total = len(records)
+    return {
+        "total": total,
+        "first_pass_passed": first_pass,
+        "first_pass_rate": round(first_pass / total, 4),
+        "retry_or_repair_attempted": retry_attempted,
+        "post_repair_passed": post_repair_passed,
+        "post_repair_rate": round(post_repair_passed / total, 4),
+        "failure_categories": dict(sorted(failure_categories.items())),
+        "total_input_tokens": total_in_tokens,
+        "total_output_tokens": total_out_tokens,
+        "total_estimated_cost_usd": round(total_cost_usd, 6),
     }

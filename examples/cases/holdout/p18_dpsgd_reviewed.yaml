@@ -1,0 +1,117 @@
+title: DP-SGD (arXiv:1607.00133v2) — Full-Text Reviewed
+case_id: holdout_dpsgd_reviewed
+scope: reviewed
+source_id: arXiv:1607.00133v2
+reviewed_range: Section 3-4：Theorem 1 Moments Accountant 证明、MNIST/CIFAR-10 精度-ε 曲线与裁剪/噪声/批次消融（主评估未含系统训练延迟对照表）
+nodes:
+- id: M_clip_noise
+  type: Method
+  text: 逐样本梯度裁剪 + 高斯噪声注入 (DP-SGD)
+  is_core_module: true
+  source_ref: Section 3.1
+- id: M_moments
+  type: Method
+  text: Moments Accountant 紧致隐私损失追踪器
+  is_core_module: true
+  source_ref: Section 3.2
+- id: C_priv
+  type: Claim
+  text: Moments Accountant 提供远紧于强组合定理的差分隐私成本理论界
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: dp_theory
+  baseline_required: none
+  source_ref: Theorem 1
+- id: C_util_eff
+  type: Claim
+  text: 在适度隐私预算下以可控的训练效率开销维持较高深度网络模型质量
+  claim_types:
+  - accuracy
+  - efficiency
+  required_metrics:
+  - accuracy
+  - latency
+  context_id: mnist_cifar_dp
+  baseline_required: standard
+  source_ref: Abstract S5; Section 4
+- id: E_proof
+  type: Experiment
+  text: Moments Accountant 隐私放大与 O(q√T/σ) 上界证明
+  status: completed
+  context_id: dp_theory
+  is_proof: true
+  cost: 1.0
+  source_ref: Section 3.2; Theorem 1
+- id: E_acc
+  type: Experiment
+  text: MNIST (97%) 与 CIFAR-10 (73%) 在 ε=2,4,8 下的测试精度对比（未系统汇报训练时间/延迟表）
+  status: completed
+  context_id: mnist_cifar_dp
+  cost: 2.5
+  source_ref: Section 4; Figure 4-6
+- id: E_ab_clip
+  type: Experiment
+  text: 裁剪阈值 C、噪声乘子 σ 与 Lot Size 敏感性消融
+  status: completed
+  context_id: mnist_cifar_dp
+  cost: 1.5
+  source_ref: Section 4.1; Figure 5
+- id: E_ab_mom
+  type: Experiment
+  text: Moments Accountant vs Strong Composition 隐私预算对比消融
+  status: completed
+  context_id: mnist_cifar_dp
+  cost: 1.5
+  source_ref: Section 3.2; Figure 2
+- id: MT_acc
+  type: Metric
+  text: Test Classification Accuracy (%) under (ε, δ)-DP
+  metric_types:
+  - accuracy
+  source_ref: Section 4
+- id: B_nonpriv
+  type: Baseline
+  text: Non-Private SGD Baseline
+  strength: standard
+  source_ref: Section 4
+edges:
+- source: C_priv
+  target: M_moments
+  type: DEPENDS_ON
+  source_ref: Section 3.2
+- source: C_util_eff
+  target: M_clip_noise
+  type: DEPENDS_ON
+  source_ref: Section 3.1
+- source: C_util_eff
+  target: M_moments
+  type: DEPENDS_ON
+  source_ref: Section 3.2
+- source: E_proof
+  target: C_priv
+  type: SUPPORTS
+  weight: 0.95
+  source_ref: Theorem 1
+- source: E_acc
+  target: C_util_eff
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Section 4
+- source: E_acc
+  target: MT_acc
+  type: MEASURED_BY
+  source_ref: Section 4
+- source: E_acc
+  target: B_nonpriv
+  type: COMPARES_WITH
+  source_ref: Section 4
+- source: E_ab_clip
+  target: M_clip_noise
+  type: ABLATES
+  source_ref: Section 4.1
+- source: E_ab_mom
+  target: M_moments
+  type: ABLATES
+  source_ref: Section 3.2

@@ -32,11 +32,16 @@ class PlanResult:
     nodes_explored: int
     elapsed_ms: float
     fell_back_to_greedy: bool = False
+    fallback_reason: str = ""  # "" | "max_candidates" | "max_search_nodes" | "time_limit"
     note: str = ""
 
 
 class _SearchLimitReached(RuntimeError):
     """Raised internally when exact search exceeds its node budget."""
+
+
+class _SearchTimeLimitReached(RuntimeError):
+    """Raised internally when exact search exceeds its optional wall-clock time limit."""
 
 
 def _build_bitmasks(
@@ -137,6 +142,20 @@ def _validate_search_node_limit(max_search_nodes: int) -> None:
     ):
         raise ValueError(
             f"Exact solver max_search_nodes must be a positive integer, got {max_search_nodes}."
+        )
+
+
+def _validate_time_limit_ms(time_limit_ms: float | None) -> None:
+    if time_limit_ms is None:
+        return
+    if (
+        not isinstance(time_limit_ms, (int, float))
+        or isinstance(time_limit_ms, bool)
+        or not math.isfinite(time_limit_ms)
+        or time_limit_ms <= 0
+    ):
+        raise ValueError(
+            f"Exact solver time_limit_ms must be a finite positive number, got {time_limit_ms}."
         )
 
 
@@ -300,11 +319,18 @@ def solve_exact_bnb(
     max_candidates: int = 25,
     manual_refactor_items: list[Finding] | None = None,
     max_search_nodes: int = 100_000,
+    time_limit_ms: float | None = None,
 ) -> PlanResult:
-    """Exact Branch & Bound solver with dominance pruning, unique-cover locking, and admissible bounds."""
+    """Exact Branch & Bound solver with dominance pruning, unique-cover locking, and admissible bounds.
+
+    Worst-case complexity remains exponential O(2^k). Both `max_search_nodes` and optional
+    `time_limit_ms` are runtime safety guards that explicitly fall back to greedy approximation
+    without guaranteeing global optimality.
+    """
     t0 = time.perf_counter()
     _validate_budget(budget)
     _validate_search_node_limit(max_search_nodes)
+    _validate_time_limit_ms(time_limit_ms)
     manual = list(manual_refactor_items or [])
     mode = "min_cost_cover" if budget is None else "budgeted_max_weight"
     total_target_weight = sum(target_weights.values())
@@ -327,6 +353,7 @@ def solve_exact_bnb(
     if len(actions) > max_candidates:
         fallback = solve_greedy(target_weights, actions, budget=budget, manual_refactor_items=manual)
         fallback.fell_back_to_greedy = True
+        fallback.fallback_reason = "max_candidates"
         fallback.elapsed_ms = (time.perf_counter() - t0) * 1000.0
         fallback.note = (
             f"候选动作数 k={len(actions)} 超过精确求解上限 ({max_candidates})，自动回退至贪心近似求解；"
@@ -357,8 +384,9 @@ def solve_exact_bnb(
 
     pruned_actions, pruned_masks = _dominance_prune(f_actions, f_masks)
     nodes_explored = 0
+    deadline = (t0 + time_limit_ms / 1000.0) if time_limit_ms is not None else None
 
-    def fallback_after_search_limit() -> PlanResult:
+    def fallback_after_guard(reason: str) -> PlanResult:
         fallback = solve_greedy(
             target_weights,
             actions,
@@ -366,18 +394,27 @@ def solve_exact_bnb(
             manual_refactor_items=manual,
         )
         fallback.fell_back_to_greedy = True
+        fallback.fallback_reason = reason
         fallback.nodes_explored += nodes_explored
         fallback.elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        fallback.note = (
-            f"精确搜索达到节点上限 ({max_search_nodes})，已回退至贪心近似结果；"
-            "该结果不保证全局最优。"
-        )
+        if reason == "time_limit":
+            fallback.note = (
+                f"精确搜索达到墙钟时限 ({time_limit_ms:g}ms)，已回退至贪心近似结果；"
+                "该结果不保证全局最优。"
+            )
+        else:
+            fallback.note = (
+                f"精确搜索达到节点上限 ({max_search_nodes})，已回退至贪心近似结果；"
+                "该结果不保证全局最优。"
+            )
         return fallback
 
     def count_search_node() -> None:
         nonlocal nodes_explored
         if nodes_explored >= max_search_nodes:
             raise _SearchLimitReached
+        if deadline is not None and time.perf_counter() >= deadline:
+            raise _SearchTimeLimitReached
         nodes_explored += 1
 
     if budget is None:
@@ -492,7 +529,9 @@ def solve_exact_bnb(
             try:
                 dfs_min_cost(0, locked_mask, locked_cost)
             except _SearchLimitReached:
-                return fallback_after_search_limit()
+                return fallback_after_guard("max_search_nodes")
+            except _SearchTimeLimitReached:
+                return fallback_after_guard("time_limit")
 
         uncovered_note = ""
         if best_mask != full_mask:
@@ -595,7 +634,9 @@ def solve_exact_bnb(
     try:
         dfs_budgeted(0, 0, 0.0, 0)
     except _SearchLimitReached:
-        return fallback_after_search_limit()
+        return fallback_after_guard("max_search_nodes")
+    except _SearchTimeLimitReached:
+        return fallback_after_guard("time_limit")
 
     return PlanResult(
         solver_used="exact_bnb",
@@ -701,6 +742,7 @@ def plan_repairs(
     budget: float | None = None,
     max_candidates: int = 25,
     max_search_nodes: int = 100_000,
+    time_limit_ms: float | None = None,
 ) -> dict[str, PlanResult]:
     """Generate repair candidates and solve via greedy, exact, or compare (both)."""
     if solver not in ("greedy", "exact", "compare"):
@@ -721,5 +763,6 @@ def plan_repairs(
             max_candidates=max_candidates,
             manual_refactor_items=manual,
             max_search_nodes=max_search_nodes,
+            time_limit_ms=time_limit_ms,
         )
     return results

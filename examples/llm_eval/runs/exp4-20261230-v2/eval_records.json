@@ -1,0 +1,473 @@
+{
+  "schema": "online-eval-v1",
+  "run_id": "exp4-20261230-v2",
+  "model_id": "gpt-6.3-astra",
+  "prompt_version": "v2.0",
+  "schema_version": "strict-v1.1",
+  "summary_all": {
+    "total": 10,
+    "first_pass_passed": 8,
+    "first_pass_rate": 0.8,
+    "retry_or_repair_attempted": 1,
+    "post_repair_passed": 9,
+    "post_repair_rate": 0.9,
+    "failure_categories": {
+      "api_error": 1,
+      "json_parse_error": 1
+    },
+    "total_input_tokens": 18841,
+    "total_output_tokens": 25363,
+    "total_estimated_cost_usd": 0.0
+  },
+  "summary_historical_4": {
+    "total": 4,
+    "first_pass_passed": 3,
+    "first_pass_rate": 0.75,
+    "retry_or_repair_attempted": 1,
+    "post_repair_passed": 4,
+    "post_repair_rate": 1.0,
+    "failure_categories": {
+      "json_parse_error": 1
+    },
+    "total_input_tokens": 12215,
+    "total_output_tokens": 9487,
+    "total_estimated_cost_usd": 0.0
+  },
+  "summary_new_cross_subfield_6": {
+    "total": 6,
+    "first_pass_passed": 5,
+    "first_pass_rate": 0.8333,
+    "retry_or_repair_attempted": 0,
+    "post_repair_passed": 5,
+    "post_repair_rate": 0.8333,
+    "failure_categories": {
+      "api_error": 1
+    },
+    "total_input_tokens": 6626,
+    "total_output_tokens": 15876,
+    "total_estimated_cost_usd": 0.0
+  },
+  "records": [
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:10:23Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "historical_4",
+      "sample_id": "sample1_lora_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample1_lora_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1229,
+        "output_tokens": 1923,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 16,
+        "edges": 15,
+        "claims": 4,
+        "core_methods": [
+          "M1",
+          "M2"
+        ],
+        "supports_edges": 3,
+        "confirmed_findings": 0,
+        "needs_review_findings": 8,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:11:06Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "historical_4",
+      "sample_id": "sample2_mobilenet_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample2_mobilenet_abstract_pass1_raw.txt",
+      "retry_response_file": "runs/exp4-20261230-v2/raw/sample2_mobilenet_abstract_retry1_raw.txt",
+      "first_pass_valid": false,
+      "first_pass_error": "LLM output is neither valid JSON nor valid YAML: mapping values are not allowed here\n  in \"<unicode string>\", line 2, column 10:\n      \"title\": \"MobileNets: Efficient Convolu ... \n             ^",
+      "failure_category": "json_parse_error",
+      "retry_or_repair_attempted": true,
+      "post_repair_valid": true,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 8618,
+        "output_tokens": 3377,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 15,
+        "edges": 17,
+        "claims": 4,
+        "core_methods": [
+          "M1",
+          "M2",
+          "M3"
+        ],
+        "supports_edges": 5,
+        "confirmed_findings": 0,
+        "needs_review_findings": 9,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:12:34Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "historical_4",
+      "sample_id": "sample3_gat_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample3_gat_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1205,
+        "output_tokens": 2458,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 19,
+        "edges": 22,
+        "claims": 8,
+        "core_methods": [
+          "M1",
+          "M2"
+        ],
+        "supports_edges": 8,
+        "confirmed_findings": 0,
+        "needs_review_findings": 18,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:13:15Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "historical_4",
+      "sample_id": "sample4_synthetic_idea_draft.txt",
+      "target_scope": "idea",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample4_synthetic_idea_draft_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1163,
+        "output_tokens": 1729,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 13,
+        "edges": 15,
+        "claims": 3,
+        "core_methods": [
+          "M1",
+          "M2"
+        ],
+        "supports_edges": 3,
+        "confirmed_findings": 0,
+        "needs_review_findings": 1,
+        "planned_gap_findings": 2,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:13:52Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample5_flashattention_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample5_flashattention_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1406,
+        "output_tokens": 4808,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 38,
+        "edges": 43,
+        "claims": 11,
+        "core_methods": [
+          "M1",
+          "M2"
+        ],
+        "supports_edges": 12,
+        "confirmed_findings": 0,
+        "needs_review_findings": 24,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:15:36Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample6_convnext_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample6_convnext_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": false,
+      "first_pass_error": "API call failed: The read operation timed out",
+      "failure_category": "api_error",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": null
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:17:38Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample7_vllm_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample7_vllm_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1269,
+        "output_tokens": 1999,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 18,
+        "edges": 17,
+        "claims": 4,
+        "core_methods": [
+          "M1",
+          "M2",
+          "M3"
+        ],
+        "supports_edges": 3,
+        "confirmed_findings": 0,
+        "needs_review_findings": 6,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:18:10Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample8_gin_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample8_gin_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1254,
+        "output_tokens": 2210,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 18,
+        "edges": 20,
+        "claims": 5,
+        "core_methods": [
+          "M1",
+          "M2"
+        ],
+        "supports_edges": 5,
+        "confirmed_findings": 0,
+        "needs_review_findings": 9,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:18:47Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample9_trades_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample9_trades_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1258,
+        "output_tokens": 2738,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 21,
+        "edges": 24,
+        "claims": 7,
+        "core_methods": [
+          "M1",
+          "M2",
+          "M3"
+        ],
+        "supports_edges": 7,
+        "confirmed_findings": 0,
+        "needs_review_findings": 13,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    },
+    {
+      "run_id": "exp4-20261230-v2",
+      "eval_date_utc": "2026-12-30T06:19:31Z",
+      "model_id": "gpt-6.3-astra",
+      "provider_endpoint_redacted": "https://<redacted-openai-compatible-endpoint>/v1",
+      "prompt_version": "v2.0",
+      "schema_version": "strict-v1.1",
+      "parameters": {
+        "temperature": 0.0,
+        "max_tokens": 2048,
+        "timeout_sec": 120.0
+      },
+      "group": "new_cross_subfield_6",
+      "sample_id": "sample10_gradcam_abstract.txt",
+      "target_scope": "excerpt",
+      "raw_response_file": "runs/exp4-20261230-v2/raw/sample10_gradcam_abstract_pass1_raw.txt",
+      "retry_response_file": null,
+      "first_pass_valid": true,
+      "first_pass_error": "",
+      "failure_category": "none",
+      "retry_or_repair_attempted": false,
+      "post_repair_valid": null,
+      "retry_error": "",
+      "usage": {
+        "input_tokens": 1439,
+        "output_tokens": 4121,
+        "estimated_cost_usd": 0.0
+      },
+      "semantic_check": {
+        "nodes": 33,
+        "edges": 35,
+        "claims": 11,
+        "core_methods": [
+          "M1",
+          "M2",
+          "M3"
+        ],
+        "supports_edges": 11,
+        "confirmed_findings": 0,
+        "needs_review_findings": 22,
+        "planned_gap_findings": 0,
+        "scope_warnings": []
+      }
+    }
+  ]
+}

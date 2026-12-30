@@ -1,0 +1,51 @@
+title: vLLM / PagedAttention (arXiv:2309.06180v1) — Abstract Excerpt
+case_id: holdout_vllm_excerpt
+scope: excerpt
+source_id: arXiv:2309.06180v1
+nodes:
+- id: M_paged_attn
+  type: Method
+  text: 受虚拟内存分页启发的 PagedAttention 非连续 KV 块管理
+  is_core_module: true
+  source_ref: Abstract S4
+- id: M_cow_preempt
+  type: Method
+  text: 写时复制 (CoW) KV 共享与换出/重计算抢占机制
+  is_core_module: true
+  source_ref: Abstract S5
+- id: C_serve
+  type: Claim
+  text: 在同等延迟下吞吐比 FasterTransformer/Orca 提升 2-4x 且 KV 显存浪费近零
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  - memory
+  context_id: sharegpt_serving
+  baseline_required: sota
+  source_ref: Abstract S5-S6
+- id: C_sys
+  type: Claim
+  text: OS 虚拟内存分页思想可系统性突破 LLM 服务的 KV 显存瓶颈
+  claim_types:
+  - efficiency
+  required_metrics:
+  - latency
+  - memory
+  context_id: sharegpt_serving
+  baseline_required: sota
+  source_ref: Abstract S4-S7
+edges:
+- source: C_serve
+  target: M_paged_attn
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_serve
+  target: M_cow_preempt
+  type: DEPENDS_ON
+  source_ref: Abstract S5
+- source: C_serve
+  target: C_sys
+  type: SUPPORTS
+  weight: 0.9
+  source_ref: Abstract S6

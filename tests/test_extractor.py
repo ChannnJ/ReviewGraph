@@ -3,7 +3,13 @@ from __future__ import annotations
 import json
 import pytest
 
-from reviewgraph.extractor.llm_extractor import ExtractionError, SYSTEM_PROMPT, extract_from_text
+from reviewgraph.extractor.llm_extractor import (
+    ExtractionError,
+    PROMPT_VERSION,
+    SCHEMA_VERSION,
+    SYSTEM_PROMPT,
+    extract_from_text,
+)
 
 
 def test_extractor_parses_valid_json_and_prevents_reviewed_scope_upgrade() -> None:
@@ -82,3 +88,70 @@ def test_extractor_missing_api_key_raises_clear_error_without_network_call(monke
     with pytest.raises(ExtractionError, match="REVIEWGRAPH_API_KEY"):
         extract_from_text("Some abstract")
     assert len(SYSTEM_PROMPT) > 100
+
+
+def test_prompt_v2_documents_all_four_drift_guardrails_and_valid_example() -> None:
+    assert PROMPT_VERSION == "v2.0"
+    assert SCHEMA_VERSION == "strict-v1.1"
+    assert "NEVER boolean true/false" in SYSTEM_PROMPT
+    assert "NEVER add context_id or description" in SYSTEM_PROMPT
+    assert "never claim_type" in SYSTEM_PROMPT
+    assert "never metric_type" in SYSTEM_PROMPT
+    assert "ALWAYS link supporting Experiments to the Claims" in SYSTEM_PROMPT
+    # Extract the embedded minimal JSON example from SYSTEM_PROMPT and verify it passes strict schema!
+    example_start = SYSTEM_PROMPT.index("Minimal valid JSON example:")
+    example_json = SYSTEM_PROMPT[SYSTEM_PROMPT.index("{", example_start) :].strip()
+    gdict, warnings = extract_from_text(
+        "dummy",
+        client_fn=lambda _s, _u: example_json,
+        force_scope="excerpt",
+    )
+    assert warnings == []
+    assert gdict["scope"] == "excerpt"
+    assert len(gdict["nodes"]) == 5
+    assert len(gdict["edges"]) == 3
+
+
+@pytest.mark.parametrize(
+    "bad_payload,expected_msg",
+    [
+        (
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "C1", "type": "Claim", "text": "x", "baseline_required": True}],
+                "edges": [],
+            },
+            "baseline_required",
+        ),
+        (
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "P1", "type": "Problem", "description": "x"}],
+                "edges": [],
+            },
+            "description",
+        ),
+        (
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "C1", "type": "Claim", "text": "x", "claim_type": ["efficiency"]}],
+                "edges": [],
+            },
+            "claim_type",
+        ),
+        (
+            {
+                "scope": "excerpt",
+                "nodes": [{"id": "MT1", "type": "Metric", "text": "lat", "metric_type": ["latency"]}],
+                "edges": [],
+            },
+            "metric_type",
+        ),
+    ],
+)
+def test_strict_schema_rejects_all_four_historical_drift_modes_offline(
+    bad_payload: dict, expected_msg: str
+) -> None:
+    raw = json.dumps(bad_payload)
+    with pytest.raises(ExtractionError, match=expected_msg):
+        extract_from_text("abstract", client_fn=lambda _s, _u: raw, force_scope="excerpt")

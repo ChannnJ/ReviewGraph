@@ -1,0 +1,45 @@
+title: QLoRA (arXiv:2305.14314v1) — Abstract Excerpt
+case_id: holdout_qlora_excerpt
+scope: excerpt
+source_id: arXiv:2305.14314v1
+nodes:
+- id: M_nf4
+  type: Method
+  text: 4-bit NormalFloat (NF4) 信息论最优分位数据类型
+  is_core_module: true
+  source_ref: Abstract S4
+- id: M_dq
+  type: Method
+  text: Double Quantization 量化常数二次量化
+  is_core_module: true
+  source_ref: Abstract S4
+- id: M_paged
+  type: Method
+  text: Paged Optimizers 统一内存分页优化器
+  is_core_module: true
+  source_ref: Abstract S4
+- id: C_ft
+  type: Claim
+  text: 大幅降低显存以单张 48GB GPU 微调 65B 模型且保持 16-bit 微调精度
+  claim_types:
+  - efficiency
+  - accuracy
+  required_metrics:
+  - accuracy
+  - memory
+  context_id: llm_4bit_ft
+  baseline_required: sota
+  source_ref: Abstract S1-S3
+edges:
+- source: C_ft
+  target: M_nf4
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_ft
+  target: M_dq
+  type: DEPENDS_ON
+  source_ref: Abstract S4
+- source: C_ft
+  target: M_paged
+  type: DEPENDS_ON
+  source_ref: Abstract S4

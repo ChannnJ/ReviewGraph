@@ -1,0 +1,39 @@
+title: GIN (arXiv:1810.00826v3) — Abstract Excerpt
+case_id: holdout_gin_excerpt
+scope: excerpt
+source_id: arXiv:1810.00826v3
+nodes:
+- id: M_gin_sum
+  type: Method
+  text: 单射求和邻域聚合 + MLP 更新 (GIN)
+  is_core_module: true
+  source_ref: Abstract S5
+- id: C_wl
+  type: Claim
+  text: 理论证明 GIN 具有与 1-WL 图同构测试等价的最大判别表达力
+  claim_types:
+  - theory
+  required_metrics:
+  - formal_proof
+  context_id: wl_theory
+  baseline_required: none
+  source_ref: Abstract S5
+- id: C_gcls
+  type: Claim
+  text: 在多个生物信息与社交图分类基准上取得 SOTA 精度
+  claim_types:
+  - accuracy
+  required_metrics:
+  - accuracy
+  context_id: graph_cls_9
+  baseline_required: sota
+  source_ref: Abstract S6
+edges:
+- source: C_wl
+  target: M_gin_sum
+  type: DEPENDS_ON
+  source_ref: Abstract S5
+- source: C_gcls
+  target: M_gin_sum
+  type: DEPENDS_ON
+  source_ref: Abstract S5

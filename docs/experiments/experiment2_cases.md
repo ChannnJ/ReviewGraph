@@ -35,17 +35,17 @@
 
 ## 2C 真实论文留出评测
 
-- 状态：已执行，独立论文数 `3` （满足 >= 3 篇独立留出案例数；小样本单人标注仅用于案例分析，不宣称泛化能力）
-- 冻结完整性校验：**PASS**（`7/7` 项 SHA-256 匹配（其中 7 个文件经 CRLF→LF 归一化匹配））
+- 状态：已执行，独立论文数 `20` （满足 >= 3 篇独立留出案例数；小样本单人标注仅用于案例分析，不宣称泛化能力）
+- 冻结完整性校验：**PASS**（`41/41` 项 SHA-256 匹配（其中 6 个文件经 CRLF→LF 归一化匹配））
 
 | 方法 | TP | FP | FN | Precision | Recall | F1 | 干净图误报率 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `direct_only` | 2 | 1 | 0 | 0.6667 | 1.0000 | 0.8000 | 0/1 (0.0000) |
-| `full_graph` | 2 | 0 | 0 | 1.0000 | 1.0000 | 1.0000 | 0/1 (0.0000) |
+| `direct_only` | 7 | 11 | 0 | 0.3889 | 1.0000 | 0.5600 | 8/13 (0.6154) |
+| `full_graph` | 7 | 5 | 0 | 0.5833 | 1.0000 | 0.7368 | 3/13 (0.2308) |
 
 ### 2C 摘要 (`excerpt`) 与全文 (`reviewed`) 配对分析
-- 配对论文数：`3`
-- 摘要模式下标记为待核实（`needs_review`）的主规则条目数：`13`
+- 配对论文数：`20`
+- 摘要模式下标记为待核实（`needs_review`）的主规则条目数：`81`
 - 摘要模式下越界断言为确认缺陷（`confirmed`）的次数：`0`
 
 ### 2C 逐篇差异对照（`direct_only` vs `full_graph`）
@@ -55,3 +55,20 @@
 | `p1_lora` | `[]` | `[]` | `[]` | 4 / 0 |
 | `p2_mobilenet` | `[]` | `[]` | `[]` | 4 / 0 |
 | `p3_gat` | `[('holdout_gat_reviewed', 'R2', 'C_general', '')]` | `[]` | `[]` | 5 / 0 |
+| `p4_flashattention` | `[('holdout_flashattention_reviewed', 'R2', 'C_long', '')]` | `[]` | `[]` | 4 / 0 |
+| `p5_qlora` | `[]` | `[]` | `[]` | 4 / 0 |
+| `p6_specdec` | `[]` | `[]` | `[('holdout_specdec_reviewed', 'R5', 'M_spec', 'spec_theory')]` | 4 / 0 |
+| `p7_streamingllm` | `[('holdout_streamingllm_reviewed', 'R2', 'C_deploy', '')]` | `[]` | `[]` | 4 / 0 |
+| `p8_shufflenet` | `[]` | `[]` | `[]` | 6 / 0 |
+| `p9_convnext` | `[('holdout_convnext_reviewed', 'R2', 'C_pure_cnn', '')]` | `[]` | `[]` | 4 / 0 |
+| `p10_vit` | `[]` | `[]` | `[]` | 2 / 0 |
+| `p11_tome` | `[]` | `[]` | `[]` | 4 / 0 |
+| `p12_vllm` | `[('holdout_vllm_reviewed', 'R2', 'C_sys', '')]` | `[]` | `[]` | 4 / 0 |
+| `p13_smoothquant` | `[]` | `[]` | `[]` | 2 / 0 |
+| `p14_h2o` | `[]` | `[]` | `[('holdout_h2o_reviewed', 'R5', 'M_h2o', 'h2o_theory')]` | 4 / 0 |
+| `p15_graphsage` | `[('holdout_graphsage_reviewed', 'R2', 'C_unseen', '')]` | `[]` | `[]` | 4 / 0 |
+| `p16_gin` | `[]` | `[]` | `[('holdout_gin_reviewed', 'R5', 'M_gin_sum', 'wl_theory')]` | 4 / 0 |
+| `p17_trades` | `[]` | `[]` | `[('holdout_trades_reviewed', 'R5', 'M_trades', 'trades_theory')]` | 4 / 0 |
+| `p18_dpsgd` | `[]` | `[]` | `[('holdout_dpsgd_reviewed', 'R5', 'M_moments', 'dp_theory')]` | 5 / 0 |
+| `p19_smoothllm` | `[]` | `[]` | `[]` | 3 / 0 |
+| `p20_gradcam` | `[]` | `[]` | `[]` | 6 / 0 |

@@ -179,6 +179,56 @@ def test_exact_rejects_invalid_search_node_budget(limit: object) -> None:
         solve_exact_bnb({key: 1}, [action], max_search_nodes=limit)  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize("limit_ms", [0, -1.5, float("nan"), float("inf"), True])
+def test_exact_rejects_invalid_time_limit_ms(limit_ms: object) -> None:
+    key = ("R3", "C1", "latency")
+    action = RepairAction("a1", "Cover C1", 1.0, frozenset({key}), "auto")
+    with pytest.raises(ValueError, match="time_limit_ms must be a finite positive"):
+        solve_exact_bnb({key: 1}, [action], time_limit_ms=limit_ms)  # type: ignore[arg-type]
+
+
+def test_hard_instance_triggers_both_node_limit_and_wall_clock_time_limit_fallbacks() -> None:
+    from reviewgraph.benchmark.performance import make_hard_bnb_instance
+
+    _name, target_w, actions = make_hard_bnb_instance(seed=20261228)
+
+    res_nodes = solve_exact_bnb(target_w, actions, budget=None, max_candidates=25, max_search_nodes=200)
+    assert res_nodes.fell_back_to_greedy is True
+    assert res_nodes.fallback_reason == "max_search_nodes"
+    assert res_nodes.solver_used == "greedy"
+    assert "节点上限" in res_nodes.note
+    assert "不保证全局最优" in res_nodes.note
+
+    # Tiny positive wall-clock limit on the hard k=24 instance must trigger time_limit fallback
+    res_time = solve_exact_bnb(
+        target_w,
+        actions,
+        budget=None,
+        max_candidates=25,
+        max_search_nodes=10_000_000,
+        time_limit_ms=0.05,
+    )
+    assert res_time.fell_back_to_greedy is True
+    assert res_time.fallback_reason == "time_limit"
+    assert res_time.solver_used == "greedy"
+    assert "墙钟时限" in res_time.note
+    assert "不保证全局最优" in res_time.note
+
+    # Budgeted mode also respects wall-clock time limit
+    res_time_bg = solve_exact_bnb(
+        target_w,
+        actions,
+        budget=12.0,
+        max_candidates=25,
+        max_search_nodes=10_000_000,
+        time_limit_ms=0.05,
+    )
+    assert res_time_bg.fell_back_to_greedy is True
+    assert res_time_bg.fallback_reason == "time_limit"
+    assert res_time_bg.solver_used == "greedy"
+    assert res_time_bg.total_cost <= 12.0 + 1e-6
+
+
 def test_candidate_repairs_yaml_override_and_append_and_experiment_cost_reference() -> None:
     g = load_graph_from_dict(
         {
